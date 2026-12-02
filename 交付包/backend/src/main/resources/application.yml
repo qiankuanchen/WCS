@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: wcs
+  datasource:
+    # 连接信息支持环境变量覆盖：本地默认值可直接跑，部署时用 DB_* 注入，避免把凭据写进仓库
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/wcs?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      # 地图文件导入：与弹窗提示「单文件不超过 50 MB」一致
+      max-file-size: 50MB
+      max-request-size: 55MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+logging:
+  level:
+    com.qingcang.wcs: DEBUG

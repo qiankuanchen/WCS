@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<title>任务生成与导入 · WCS 调度平台</title>
+<meta name="generator" content="WorkBuddy 原型生成器 · D3 基础功能 P0 · #12">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+ background:#F5F7FA;color:#1D2129;font-size:12px;-webkit-font-smoothing:antialiased}
+.app{--sbw:200px}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sbw);background:#0D1726;
+ overflow-y:auto;overflow-x:hidden;transition:width .18s ease}
+.logo{display:flex;align-items:center;gap:8px;padding:16px;height:56px;white-space:nowrap}
+.logo .mark{width:22px;height:22px;border-radius:5px;background:#1E5EFF;color:#fff;flex:none;
+ font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.logo .name{color:#fff;font-size:14px;font-weight:600}
+.nav{padding-top:2px}
+.nav-parent{display:flex;align-items:center;gap:10px;height:34px;margin:1px 8px;padding:0 12px;
+ border-radius:4px;color:#A8B3C4;font-size:13px;cursor:pointer;user-select:none;white-space:nowrap}
+.nav-parent:hover{background:rgba(255,255,255,.06)}
+.nav-parent.active{color:#fff}
+.nav-parent .ic{width:14px;height:14px;border-radius:3px;background:#2A3A50;flex:none;position:relative}
+.nav-parent.active .ic{background:#1E5EFF}
+.nav-parent.active .ic::after{content:"";position:absolute;left:4px;top:4px;width:6px;height:6px;
+ border-radius:1px;background:#fff}
+.nav-parent .caret{margin-left:auto;font-size:10px;color:#7A8AA0;transition:transform .15s}
+.nav-parent.open .caret{transform:rotate(180deg)}
+.nav-sub{overflow:hidden}
+.nav-sub.hide{display:none}
+.nav-leaf{display:flex;align-items:center;height:30px;margin:1px 8px;padding:0 12px 0 36px;
+ border-radius:4px;color:#93A1B5;font-size:13px;text-decoration:none;white-space:nowrap}
+/* 三级菜单：二级为可折叠分组，三级为叶子 */
+.nav-parent.lv2{height:30px;padding:0 12px 0 30px;font-size:12.5px;color:#93A1B5;gap:0}
+.nav-parent.lv2 .caret{font-size:9px;color:#6B7C93}
+.nav-parent.lv2.open .caret{color:#B4C0D2}
+.nav-parent.lv2.open,.nav-parent.lv2.active{color:#D6DEEA}
+.nav-sub.lv3 .nav-leaf,.nav-leaf.lv3{padding-left:52px;font-size:12.5px}
+.nav-leaf:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-leaf.on{background:#1E5EFF;color:#fff;font-weight:500}
+.side-foot{position:absolute;bottom:14px;left:20px;font-size:11px;color:#4A5A70;white-space:nowrap}
+/* 收起态 */
+.app.collapsed .sidebar{width:60px}
+.app.collapsed .logo{padding:16px 19px}
+.app.collapsed .logo .name{display:none}
+.app.collapsed .nav-parent{padding:0;margin:1px 8px;justify-content:center}
+.app.collapsed .nav-parent .ic{width:16px;height:16px;border-radius:4px}
+.app.collapsed .nav-parent .ic::after{display:none}
+.app.collapsed .nav-parent .name,.app.collapsed .nav-parent .caret{display:none}
+.app.collapsed .nav-sub,.app.collapsed .nav-parent.lv2{display:none}
+.app.collapsed .side-foot{display:none}
+.app.collapsed .main{margin-left:60px}
+.main{margin-left:var(--sbw);transition:margin-left .18s ease}
+.topbar{height:56px;background:#fff;border-bottom:1px solid #E9ECF2;display:flex;
+ align-items:center;padding:0 24px;gap:12px}
+.icon-btn{width:32px;height:32px;border:1px solid #E0E4EB;background:#fff;border-radius:4px;
+ cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.icon-btn:hover{background:#F7F8FB}
+.icon-btn svg{display:block}
+.crumb{font-size:13px;color:#86909C;display:flex;gap:8px;align-items:center;margin-left:6px}
+.crumb .last{color:#1D2129;font-weight:500}
+.crumb .sep{color:#C9CDD4}
+.spacer{flex:1}
+.pill{display:flex;align-items:center;gap:6px;background:#F7F8FB;border-radius:4px;padding:4px 10px;font-size:12px}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+.user{display:flex;align-items:center;gap:8px;font-size:13px}
+.avatar{width:22px;height:22px;border-radius:50%;background:#1E5EFF;color:#fff;font-size:11px;
+ display:flex;align-items:center;justify-content:center}
+.content{padding:16px 24px}
+h1{font-size:16px;font-weight:600;margin-bottom:4px}
+.desc{font-size:12px;color:#86909C;margin-bottom:16px}
+.card{background:#fff;border:1px solid #E9ECF2;border-radius:8px;margin-bottom:12px}
+/* KPI 指标条（导入校验等页面的顶部汇总） */
+.kpi-row{display:flex;gap:12px;margin-bottom:12px}
+.kpi{flex:1;background:#fff;border:1px solid #E9ECF2;border-radius:8px;padding:14px 16px;min-width:0}
+.kpi .kn{font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.2px}
+.kpi .kn em{font-size:12px;font-style:normal;font-weight:400;color:#86909C;margin-left:4px}
+.kpi .kl{font-size:12px;color:#86909C;margin-top:3px}
+.card-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;
+ padding:6px 20px;gap:10px;flex-wrap:wrap}
+.card-head h2{font-size:14px;font-weight:600;flex:none}
+.head-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.filter{display:inline-flex;align-items:center;height:28px;border:1px solid #E0E4EB;border-radius:4px;
+ background:#fff;padding:0 8px 0 10px;font-size:12px;color:#86909C;white-space:nowrap;flex:none}
+.filter select{border:none;background:transparent;height:26px;padding:0 4px;font-size:12px;
+ color:#4E5969;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.filter i{font-style:normal;color:#C9CDD4;font-size:9px;margin-left:2px}
+.search{height:28px;width:168px;flex:none;border:1px solid #E0E4EB;border-radius:4px;background:#fff;
+ font-size:12px;color:#1D2129;padding:0 10px;font-family:inherit;outline:none}
+.search::placeholder{color:#C9CDD4}
+.search:focus{border-color:#1E5EFF}
+.filter:focus-within{border-color:#1E5EFF}
+.filter select.chg{color:#1E5EFF;font-weight:500}
+.empty-row td{text-align:center;color:#86909C;font-size:12px;height:132px!important}
+.fld.hide{display:none}
+.fld input.ro,.fld input[readonly]{background:#F7F8FB;color:#4E5969;cursor:default}
+.tool-btn{height:28px;padding:0 10px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;
+ font-size:12px;color:#4E5969;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn{height:32px;padding:0 16px;border-radius:4px;border:1px solid #E0E4EB;background:#fff;
+ font-size:13px;color:#1D2129;cursor:pointer;font-family:inherit}
+.btn.pri{background:#1E5EFF;border-color:#1E5EFF;color:#fff;font-weight:500;height:28px;font-size:12px}
+.notice{display:flex;gap:10px;align-items:flex-start;background:#F7F8FB;border:1px solid #E9ECF2;
+ border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#4E5969;line-height:1.6}
+.notice .ndot{width:6px;height:6px;border-radius:50%;background:#1E5EFF;margin-top:6px;flex:none}
+.notice .nt+.nt{margin-top:3px;color:#86909C;font-size:11px}
+.notice .nt:first-child{color:#1D2129;font-weight:500}
+.row2{display:flex;gap:12px;padding:0 20px 12px}
+.row2 .card{flex:1;margin:0}
+.state-tabs{display:flex;gap:8px;padding:16px 20px 0}
+.tab{height:32px;padding:0 16px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;
+ font-size:13px;color:#4E5969;display:flex;align-items:center;cursor:pointer}
+.tab.on{background:#EBF1FF;border-color:#1E5EFF;color:#1E5EFF;font-weight:500}
+.note{font-size:11px;color:#86909C;padding:12px 20px 0}
+.rule{padding:12px 20px 16px;border-top:1px solid #F0F2F5;margin-top:12px}
+.rule b{font-size:12px;font-weight:500;display:block;margin-bottom:6px}
+.rule p{font-size:11px;color:#86909C;line-height:1.6}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px 20px}
+.stat .num{font-size:24px;font-weight:600;line-height:1.3}
+.stat .unit{font-size:12px;color:#86909C;margin-left:3px}
+.stat .lab{font-size:12px;color:#86909C;margin-top:4px}
+.tips{padding:0 20px 18px;font-size:11px;color:#86909C;line-height:1.9}
+.table-wrap{position:relative}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{background:#F7F8FB;height:40px;text-align:left;padding:0 8px;font-size:12px;font-weight:500;
+ color:#86909C;position:relative;white-space:nowrap}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:#1E5EFF}
+th .sort{display:inline-flex;flex-direction:column;margin-left:4px;vertical-align:middle;line-height:0;opacity:.85}
+th .sort i{font-style:normal;font-size:6px;color:#D6DAE1;line-height:5px}
+th.asc .sort i:first-child,th.desc .sort i:last-child{color:#1E5EFF}
+th:first-child,td:first-child{padding-left:20px}
+th:last-child,td:last-child{padding-right:20px}
+td{height:40px;padding:0 8px;border-bottom:1px solid #F0F2F5;font-size:12px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tbody tr:nth-child(odd){background:#FCFCFD}
+td.k{font-size:13px;font-weight:500}
+.st{display:inline-flex;align-items:center;gap:7px}
+.bar{width:52px;height:4px;border-radius:2px;background:#F2F3F5;display:inline-block;
+ vertical-align:middle;margin-right:8px;overflow:hidden}
+.bar span{display:block;height:4px;border-radius:2px}
+.op a{color:#1E5EFF;text-decoration:none;margin-right:6px}
+.op .divider{color:#E9ECF2;margin-right:6px}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;
+ font-size:12px;color:#4E5969;border-top:1px solid #F0F2F5}
+.pager .left{display:flex;gap:12px;align-items:center}
+.pager .left b{font-weight:500;color:#1D2129}
+.psel{height:26px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;font-size:12px;
+ color:#4E5969;padding:0 4px;font-family:inherit;outline:none;cursor:pointer}
+.pager .pages{display:flex;gap:4px;align-items:center}
+.pg{min-width:26px;height:26px;padding:0 7px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;
+ color:#4E5969;font-size:12px;font-family:inherit;cursor:pointer;line-height:1}
+.pg:hover:not(:disabled){border-color:#1E5EFF;color:#1E5EFF}
+.pg:disabled{color:#C9CDD4;cursor:not-allowed;background:#FAFBFC}
+.pg.on{border-color:#1E5EFF;color:#1E5EFF;font-weight:600}
+.pg.el{min-width:20px;border:none;background:transparent;color:#C9CDD4;cursor:default;padding:0}
+.jump{display:flex;align-items:center;gap:5px;margin-left:10px;color:#4E5969;white-space:nowrap}
+.jump input{width:40px;height:26px;border:1px solid #E0E4EB;border-radius:4px;text-align:center;
+ font-size:12px;font-family:inherit;color:#1D2129;outline:none}
+.jump input:focus{border-color:#1E5EFF}
+/* 列设置弹层 */
+.colset{position:absolute;right:20px;top:46px;width:190px;background:#fff;border:1px solid #E9ECF2;
+ border-radius:6px;box-shadow:0 4px 16px rgba(29,33,41,.10);padding:8px;display:none;z-index:20;
+ max-height:330px;overflow-y:auto}
+.colset.show{display:block}
+.colset .t{font-size:11px;color:#86909C;padding:4px 8px 8px}
+.colset label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;
+ font-size:12px;cursor:pointer;color:#1D2129}
+.colset label:hover{background:#F7F8FB}
+.colset input{cursor:pointer}
+/* 居中弹窗 */
+.overlay{position:fixed;inset:0;background:rgba(29,33,41,.45);display:none;
+ align-items:center;justify-content:center;z-index:100}
+.overlay.show{display:flex}
+.modal{width:600px;max-height:84vh;background:#fff;border-radius:8px;display:flex;flex-direction:column;
+ box-shadow:0 8px 32px rgba(29,33,41,.18);animation:pop .14s ease-out}
+@keyframes pop{from{transform:translateY(8px)}to{transform:none}}
+.m-head{height:52px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 20px;border-bottom:1px solid #F0F2F5;flex:none}
+.m-head h3{font-size:15px;font-weight:600}
+.m-x{width:26px;height:26px;border:none;background:transparent;font-size:18px;color:#86909C;
+ cursor:pointer;line-height:1;border-radius:4px;font-family:inherit}
+.m-x:hover{background:#F7F8FB;color:#1D2129}
+.m-body{padding:20px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld.w2{grid-column:1 / -1}
+.fld label{font-size:12px;color:#4E5969}
+.fld label em{color:#F53F3F;font-style:normal;margin-left:2px}
+.fld input,.fld select,.fld textarea{height:32px;border:1px solid #E0E4EB;border-radius:4px;
+ padding:0 10px;font-size:13px;font-family:inherit;color:#1D2129;outline:none;background:#fff}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#1E5EFF}
+.fld input[readonly]{background:#F7F8FB;color:#86909C}
+.fld textarea{height:64px;padding:8px 10px;resize:vertical;line-height:1.6}
+.m-foot{height:60px;display:flex;align-items:center;justify-content:flex-end;gap:10px;
+ padding:0 20px;border-top:1px solid #F0F2F5;flex:none}
+.m-foot .hint{margin-right:auto;font-size:11px;color:#86909C}
+.btn-sub{height:32px;padding:0 18px;border-radius:4px;border:1px solid #1E5EFF;background:#1E5EFF;
+ color:#fff;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn-can{height:32px;padding:0 18px;border-radius:4px;border:1px solid #E0E4EB;background:#fff;
+ color:#1D2129;font-size:13px;cursor:pointer;font-family:inherit}
+.toast{position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#1D2129;color:#fff;
+ font-size:13px;padding:9px 18px;border-radius:4px;z-index:200;display:none}
+.toast.show{display:block}
+</style></head><body>
+<div class="app" id="app">
+<aside class="sidebar">
+  <div class="logo"><div class="mark">W</div><div class="name">WCS 调度平台</div></div>
+  <div class="nav">
+<div class="nav-parent open active" data-lv="1" title="任务管理"><i class="ic"></i><span class="name">任务管理</span><i class="caret">▾</i></div>
+<div class="nav-sub">
+<a class="nav-leaf" href="P01_任务接入.html">任务接入</a>
+<a class="nav-leaf on" href="P02_任务生成与导入.html">任务生成与导入</a>
+<a class="nav-leaf" href="P16_任务导入校验.html">任务导入校验</a>
+<a class="nav-leaf" href="P15_机器人任务.html">机器人任务</a>
+<a class="nav-leaf" href="P03_作业日志查询.html">作业日志查询</a>
+</div>
+<div class="nav-parent" data-lv="1" title="设备管理"><i class="ic"></i><span class="name">设备管理</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<div class="nav-parent lv2" data-lv="2" title="机器人"><span class="name">机器人</span><i class="caret">▾</i></div>
+<div class="nav-sub lv3 hide">
+<a class="nav-leaf lv3" href="P04_机器人管理.html">机器人管理</a>
+<a class="nav-leaf lv3" href="P12_机器人型号配置.html">机器人型号配置</a>
+<a class="nav-leaf lv3" href="P05_自身库配置.html">自身库配置</a>
+</div>
+<div class="nav-parent lv2 open" data-lv="2" title="充电桩"><span class="name">充电桩</span><i class="caret">▾</i></div>
+<div class="nav-sub lv3">
+<a class="nav-leaf lv3" href="P11_充电桩配置.html">充电桩配置</a>
+</div>
+</div>
+<div class="nav-parent" data-lv="1" title="库位管理"><i class="ic"></i><span class="name">库位管理</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P06_库位与点位绑定.html">库位与点位绑定</a>
+<a class="nav-leaf" href="P08_库存管理.html">库存管理</a>
+</div>
+<div class="nav-parent" data-lv="1" title="载具管理"><i class="ic"></i><span class="name">载具管理</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P17_载具类型.html">载具类型</a>
+<a class="nav-leaf" href="P07_载具维护.html">载具维护</a>
+</div>
+<div class="nav-parent" data-lv="1" title="地图管理"><i class="ic"></i><span class="name">地图管理</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P09_地图版本管理.html">地图版本管理</a>
+<a class="nav-leaf" href="P14_中控地图.html">中控地图</a>
+</div>
+<div class="nav-parent" data-lv="1" title="调度策略"><i class="ic"></i><span class="name">调度策略</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P10_调度策略设置.html">调度策略设置</a>
+<a class="nav-leaf" href="P13_智能充电配置.html">智能充电配置</a>
+</div>
+<div class="nav-parent" data-lv="1" title="系统维护"><i class="ic"></i><span class="name">系统维护</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P18_用户维护.html">用户维护</a>
+<a class="nav-leaf" href="P19_角色维护.html">角色维护</a>
+<a class="nav-leaf" href="P20_权限维护.html">权限维护</a>
+</div>
+  </div>
+  <div class="side-foot">v1.0 · 生产环境</div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <button class="icon-btn" id="btn-nav" title="收起 / 展开菜单">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4E5969" stroke-width="1.4" stroke-linecap="round">
+        <path d="M2 4h12M2 8h12M2 12h12"/></svg>
+    </button>
+    <div class="crumb">任务管理<span class="sep">/</span><span class="last">任务生成与导入</span></div>
+    <div class="spacer"></div>
+    <div class="pill"><span class="dot" style="background:#00B42A"></span>在线 16 / 18</div>
+    <button class="icon-btn" id="btn-full" title="全屏">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4E5969" stroke-width="1.4" stroke-linecap="round">
+        <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>
+    </button>
+    <div class="user"><span class="avatar">张</span>张工</div>
+  </div>
+  <div class="content">
+    <h1>任务生成与导入</h1>
+    <div class="desc">按订单批量生成订单任务，或导入 Excel 清单；目标库位取自订单行或清单列，生成后由调度算法拆分为机器人任务</div>
+    <div class="notice"><i class="ndot"></i><div><div class="nt">本页产出的是订单任务（OTK），不直接派车；机器人任务（RTK）由调度算法按巷道合单生成，见「机器人任务」页</div><div class="nt">「目标库位」取自上游订单行或导入清单列，WCS 不提供人工改库位入口；清单缺少该列时整批阻断</div><div class="nt">目标库位须已存在于库位主数据且已完成点位绑定，否则该行校验失败并回写原因，不进入调度池</div><div class="nt">Excel 上传后自动进入「任务导入校验」按「字段 → 库位 → 库存」三级校验，逐行返回结果；存在失败行时整批不落库</div></div></div>
+    
+    
+    <div class="card table-wrap">
+      <div class="card-head"><h2>导入批次</h2><div class="head-tools"><label class="filter"><span>生成方式：</span><select data-col="1" data-label="生成方式"><option>全部</option><option>订单生成</option><option>Excel 导入</option><option>接口生成</option></select><i>▾</i></label><label class="filter"><span>批次状态：</span><select data-col="8" data-label="批次状态"><option>全部</option><option>处理中</option><option>已完成</option><option>部分失败</option></select><i>▾</i></label><input class="search" id="q" placeholder="搜索批次号 / 源文件名" aria-label="搜索批次号 / 源文件名"><button class="tool-btn" id="btn-reset" title="清空全部筛选条件与搜索词">重置</button><button class="tool-btn" id="btn-cols">自定义字段 ▾</button><button class="tool-btn" id="btn-alt">下载模板</button><button class="btn pri" id="btn-main">新建导入</button></div></div>
+      <div class="colset" id="colset">
+        <div class="t">自定义字段 · 勾选需要显示的列</div>
+        <label><input type="checkbox" data-c="0" checked>批次号</label><label><input type="checkbox" data-c="1" checked>生成方式</label><label><input type="checkbox" data-c="2" checked>源文件 / 订单范围</label><label><input type="checkbox" data-c="3" checked>订单任务数</label><label><input type="checkbox" data-c="4" checked>成功</label><label><input type="checkbox" data-c="5" checked>失败</label><label><input type="checkbox" data-c="6" checked>生成时间</label><label><input type="checkbox" data-c="7" checked>操作人</label><label><input type="checkbox" data-c="8" checked>批次状态</label>
+      </div>
+      <table data-labels="[&quot;批次号&quot;, &quot;生成方式&quot;, &quot;源文件 / 订单范围&quot;, &quot;订单任务数&quot;, &quot;成功&quot;, &quot;失败&quot;, &quot;生成时间&quot;, &quot;操作人&quot;, &quot;批次状态&quot;]"><colgroup><col style="width:11.81%"><col style="width:9.03%"><col style="width:16.15%"><col style="width:7.64%"><col style="width:5.73%"><col style="width:5.73%"><col style="width:14.24%"><col style="width:7.99%"><col style="width:8.33%"><col style="width:13.37%"></colgroup>
+        <thead><tr><th class="sortable asc" data-i="0">批次号<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="1">生成方式<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="2">源文件 / 订单范围<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="3">订单任务数<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="4">成功<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="5">失败<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="6">生成时间<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="7">操作人<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="8">批次状态<span class="sort"><i>▲</i><i>▼</i></span></th><th>操作</th></tr></thead>
+        <tbody><tr data-cells="[&quot;IMP-20261124-07&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0031 ~ 0035&quot;, &quot;24&quot;, &quot;24&quot;, &quot;0&quot;, &quot;2026-11-24 16:40:02&quot;, &quot;张工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-07</td><td>订单生成</td><td>WO-20261124-0031 ~ 0035</td><td data-ro="1">24</td><td data-ro="1">24</td><td data-ro="1">0</td><td>2026-11-24 16:40:02</td><td>张工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-06&quot;, &quot;Excel 导入&quot;, &quot;1124 补货任务清单.xlsx&quot;, &quot;60&quot;, &quot;58&quot;, &quot;2&quot;, &quot;2026-11-24 15:12:31&quot;, &quot;李工&quot;, &quot;部分失败&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-06</td><td>Excel 导入</td><td>1124 补货任务清单.xlsx</td><td data-ro="1">60</td><td data-ro="1">58</td><td data-ro="1">2</td><td>2026-11-24 15:12:31</td><td>李工</td><td><span class="st"><span class="dot" style="background:#F53F3F"></span>部分失败</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-05&quot;, &quot;接口生成&quot;, &quot;上位机 TASK-PUSH 队列&quot;, &quot;18&quot;, &quot;18&quot;, &quot;0&quot;, &quot;2026-11-24 14:05:58&quot;, &quot;系统&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-05</td><td>接口生成</td><td>上位机 TASK-PUSH 队列</td><td data-ro="1">18</td><td data-ro="1">18</td><td data-ro="1">0</td><td>2026-11-24 14:05:58</td><td>系统</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-04&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0021 ~ 0024&quot;, &quot;16&quot;, &quot;16&quot;, &quot;0&quot;, &quot;2026-11-24 13:20:44&quot;, &quot;张工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-04</td><td>订单生成</td><td>WO-20261124-0021 ~ 0024</td><td data-ro="1">16</td><td data-ro="1">16</td><td data-ro="1">0</td><td>2026-11-24 13:20:44</td><td>张工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-03&quot;, &quot;Excel 导入&quot;, &quot;1124 空箱回收.xlsx&quot;, &quot;35&quot;, &quot;35&quot;, &quot;0&quot;, &quot;2026-11-24 11:38:12&quot;, &quot;李工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-03</td><td>Excel 导入</td><td>1124 空箱回收.xlsx</td><td data-ro="1">35</td><td data-ro="1">35</td><td data-ro="1">0</td><td>2026-11-24 11:38:12</td><td>李工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-02&quot;, &quot;Excel 导入&quot;, &quot;1124 A区拣货.xlsx&quot;, &quot;48&quot;, &quot;45&quot;, &quot;3&quot;, &quot;2026-11-24 10:02:09&quot;, &quot;李工&quot;, &quot;部分失败&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-02</td><td>Excel 导入</td><td>1124 A区拣货.xlsx</td><td data-ro="1">48</td><td data-ro="1">45</td><td data-ro="1">3</td><td>2026-11-24 10:02:09</td><td>李工</td><td><span class="st"><span class="dot" style="background:#F53F3F"></span>部分失败</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-01&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0001 ~ 0010&quot;, &quot;40&quot;, &quot;40&quot;, &quot;0&quot;, &quot;2026-11-24 09:18:55&quot;, &quot;张工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-01</td><td>订单生成</td><td>WO-20261124-0001 ~ 0010</td><td data-ro="1">40</td><td data-ro="1">40</td><td data-ro="1">0</td><td>2026-11-24 09:18:55</td><td>张工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261123-12&quot;, &quot;接口生成&quot;, &quot;上位机 TASK-PUSH 队列&quot;, &quot;22&quot;, &quot;0&quot;, &quot;0&quot;, &quot;2026-11-23 21:04:17&quot;, &quot;系统&quot;, &quot;处理中&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261123-12</td><td>接口生成</td><td>上位机 TASK-PUSH 队列</td><td data-ro="1">22</td><td data-ro="1">0</td><td data-ro="1">0</td><td>2026-11-23 21:04:17</td><td>系统</td><td><span class="st"><span class="dot" style="background:#1E5EFF"></span>处理中</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-13&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0036 ~ 0040&quot;, &quot;24&quot;, &quot;24&quot;, &quot;0&quot;, &quot;2026-11-24 16:47:02&quot;, &quot;张工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-13</td><td>订单生成</td><td>WO-20261124-0036 ~ 0040</td><td data-ro="1">24</td><td data-ro="1">24</td><td data-ro="1">0</td><td>2026-11-24 16:47:02</td><td>张工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-14&quot;, &quot;Excel 导入&quot;, &quot;1124 补货任务清单.xlsx&quot;, &quot;60&quot;, &quot;58&quot;, &quot;2&quot;, &quot;2026-11-24 15:26:31&quot;, &quot;李工&quot;, &quot;部分失败&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-14</td><td>Excel 导入</td><td>1124 补货任务清单.xlsx</td><td data-ro="1">60</td><td data-ro="1">58</td><td data-ro="1">2</td><td>2026-11-24 15:26:31</td><td>李工</td><td><span class="st"><span class="dot" style="background:#F53F3F"></span>部分失败</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-15&quot;, &quot;接口生成&quot;, &quot;上位机 TASK-PUSH 队列&quot;, &quot;18&quot;, &quot;18&quot;, &quot;0&quot;, &quot;2026-11-24 14:26:58&quot;, &quot;系统&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-15</td><td>接口生成</td><td>上位机 TASK-PUSH 队列</td><td data-ro="1">18</td><td data-ro="1">18</td><td data-ro="1">0</td><td>2026-11-24 14:26:58</td><td>系统</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-16&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0041 ~ 0044&quot;, &quot;16&quot;, &quot;16&quot;, &quot;0&quot;, &quot;2026-11-24 13:48:44&quot;, &quot;张工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-16</td><td>订单生成</td><td>WO-20261124-0041 ~ 0044</td><td data-ro="1">16</td><td data-ro="1">16</td><td data-ro="1">0</td><td>2026-11-24 13:48:44</td><td>张工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-17&quot;, &quot;Excel 导入&quot;, &quot;1124 空箱回收.xlsx&quot;, &quot;35&quot;, &quot;35&quot;, &quot;0&quot;, &quot;2026-11-24 12:13:12&quot;, &quot;李工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-17</td><td>Excel 导入</td><td>1124 空箱回收.xlsx</td><td data-ro="1">35</td><td data-ro="1">35</td><td data-ro="1">0</td><td>2026-11-24 12:13:12</td><td>李工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-18&quot;, &quot;Excel 导入&quot;, &quot;1124 A区拣货.xlsx&quot;, &quot;48&quot;, &quot;45&quot;, &quot;3&quot;, &quot;2026-11-24 10:44:09&quot;, &quot;李工&quot;, &quot;部分失败&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-18</td><td>Excel 导入</td><td>1124 A区拣货.xlsx</td><td data-ro="1">48</td><td data-ro="1">45</td><td data-ro="1">3</td><td>2026-11-24 10:44:09</td><td>李工</td><td><span class="st"><span class="dot" style="background:#F53F3F"></span>部分失败</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-19&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0045 ~ 0054&quot;, &quot;40&quot;, &quot;40&quot;, &quot;0&quot;, &quot;2026-11-24 10:07:55&quot;, &quot;张工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-19</td><td>订单生成</td><td>WO-20261124-0045 ~ 0054</td><td data-ro="1">40</td><td data-ro="1">40</td><td data-ro="1">0</td><td>2026-11-24 10:07:55</td><td>张工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261123-20&quot;, &quot;接口生成&quot;, &quot;上位机 TASK-PUSH 队列&quot;, &quot;22&quot;, &quot;0&quot;, &quot;0&quot;, &quot;2026-11-23 22:00:17&quot;, &quot;系统&quot;, &quot;处理中&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261123-20</td><td>接口生成</td><td>上位机 TASK-PUSH 队列</td><td data-ro="1">22</td><td data-ro="1">0</td><td data-ro="1">0</td><td>2026-11-23 22:00:17</td><td>系统</td><td><span class="st"><span class="dot" style="background:#1E5EFF"></span>处理中</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-21&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0055 ~ 0059&quot;, &quot;24&quot;, &quot;24&quot;, &quot;0&quot;, &quot;2026-11-24 17:43:02&quot;, &quot;张工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-21</td><td>订单生成</td><td>WO-20261124-0055 ~ 0059</td><td data-ro="1">24</td><td data-ro="1">24</td><td data-ro="1">0</td><td>2026-11-24 17:43:02</td><td>张工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-22&quot;, &quot;Excel 导入&quot;, &quot;1124 补货任务清单.xlsx&quot;, &quot;60&quot;, &quot;58&quot;, &quot;2&quot;, &quot;2026-11-24 16:22:31&quot;, &quot;李工&quot;, &quot;部分失败&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-22</td><td>Excel 导入</td><td>1124 补货任务清单.xlsx</td><td data-ro="1">60</td><td data-ro="1">58</td><td data-ro="1">2</td><td>2026-11-24 16:22:31</td><td>李工</td><td><span class="st"><span class="dot" style="background:#F53F3F"></span>部分失败</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-23&quot;, &quot;接口生成&quot;, &quot;上位机 TASK-PUSH 队列&quot;, &quot;18&quot;, &quot;18&quot;, &quot;0&quot;, &quot;2026-11-24 15:22:58&quot;, &quot;系统&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-23</td><td>接口生成</td><td>上位机 TASK-PUSH 队列</td><td data-ro="1">18</td><td data-ro="1">18</td><td data-ro="1">0</td><td>2026-11-24 15:22:58</td><td>系统</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-24&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0060 ~ 0063&quot;, &quot;16&quot;, &quot;16&quot;, &quot;0&quot;, &quot;2026-11-24 14:44:44&quot;, &quot;张工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-24</td><td>订单生成</td><td>WO-20261124-0060 ~ 0063</td><td data-ro="1">16</td><td data-ro="1">16</td><td data-ro="1">0</td><td>2026-11-24 14:44:44</td><td>张工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-25&quot;, &quot;Excel 导入&quot;, &quot;1124 空箱回收.xlsx&quot;, &quot;35&quot;, &quot;35&quot;, &quot;0&quot;, &quot;2026-11-24 13:09:12&quot;, &quot;李工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-25</td><td>Excel 导入</td><td>1124 空箱回收.xlsx</td><td data-ro="1">35</td><td data-ro="1">35</td><td data-ro="1">0</td><td>2026-11-24 13:09:12</td><td>李工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-26&quot;, &quot;Excel 导入&quot;, &quot;1124 A区拣货.xlsx&quot;, &quot;48&quot;, &quot;45&quot;, &quot;3&quot;, &quot;2026-11-24 11:40:09&quot;, &quot;李工&quot;, &quot;部分失败&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-26</td><td>Excel 导入</td><td>1124 A区拣货.xlsx</td><td data-ro="1">48</td><td data-ro="1">45</td><td data-ro="1">3</td><td>2026-11-24 11:40:09</td><td>李工</td><td><span class="st"><span class="dot" style="background:#F53F3F"></span>部分失败</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261124-27&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0064 ~ 0073&quot;, &quot;40&quot;, &quot;40&quot;, &quot;0&quot;, &quot;2026-11-24 11:03:55&quot;, &quot;张工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261124-27</td><td>订单生成</td><td>WO-20261124-0064 ~ 0073</td><td data-ro="1">40</td><td data-ro="1">40</td><td data-ro="1">0</td><td>2026-11-24 11:03:55</td><td>张工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr><tr data-cells="[&quot;IMP-20261123-28&quot;, &quot;接口生成&quot;, &quot;上位机 TASK-PUSH 队列&quot;, &quot;22&quot;, &quot;0&quot;, &quot;0&quot;, &quot;2026-11-23 22:56:17&quot;, &quot;系统&quot;, &quot;处理中&quot;, &quot;&quot;]"><td class="k" data-ro="1">IMP-20261123-28</td><td>接口生成</td><td>上位机 TASK-PUSH 队列</td><td data-ro="1">22</td><td data-ro="1">0</td><td data-ro="1">0</td><td>2026-11-23 22:56:17</td><td>系统</td><td><span class="st"><span class="dot" style="background:#1E5EFF"></span>处理中</span></td><td><span class="op"><a href="#" class="row-op" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="失败明细">失败明细</a></span></td></tr></tbody>
+      </table>
+      <div class="pager">
+        <div class="left"><span>共 <b id="cnt">24</b> 条</span>
+          <select class="psel" id="psize" aria-label="每页条数">
+            <option value="10">10 条/页</option><option value="20">20 条/页</option>
+            <option value="50">50 条/页</option><option value="100">100 条/页</option>
+          </select></div>
+        <div class="pages" id="pages">
+          <button class="pg" data-pg="first" title="首页">«</button>
+          <button class="pg" data-pg="prev" title="上一页">‹</button>
+          <span id="pgnums" style="display:flex;gap:4px"></span>
+          <button class="pg" data-pg="next" title="下一页">›</button>
+          <button class="pg" data-pg="last" title="末页">»</button>
+          <span class="jump">跳至<input id="pjump" value="1" aria-label="跳转页码">页</span>
+        </div>
+      </div>
+    </div>
+    <div style="height:12px"></div>
+  </div>
+</div>
+</div>
+
+<div class="overlay" id="ov-main">
+  <div class="modal">
+    <div class="m-head"><h3>新建导入</h3><button class="m-x" data-close>&times;</button></div>
+    <div class="m-body"><div class="fld w2"><label>生成方式<em>*</em></label><select><option>订单生成</option><option>Excel 导入</option><option>接口生成</option></select></div><div class="fld w2"><label>上传文件（.xlsx）<em>*</em></label><input type="text" value="1124_订单任务导入.xlsx" placeholder="请输入"></div><div class="fld w2"><label>订单范围<em>*</em></label><input type="text" value="WO-20261124-0044 ~ 0048" placeholder="请输入"></div><div class="fld"><label>目标库位来源</label><input type="text" class="ro" value="订单行 / 清单「目标库位」列" readonly></div><div class="fld"><label>订单任务数<em>*</em></label><input type="number" value="" placeholder="请输入"></div><div class="fld"><label>导入模板<em>*</em></label><select><option>任务导入模板 V2（含目标库位列）</option><option>任务导入模板 V1（旧版，不建议）</option></select></div><div class="fld"><label>操作人<em>*</em></label><input type="text" value="张工" placeholder="请输入"></div><div class="fld w2"><label>备注<em>*</em></label><textarea placeholder="选填"></textarea></div></div>
+    <div class="m-foot"><span class="hint">生成为订单任务；目标库位取自订单行 / 清单列，缺失或校验不通过的行整行失败</span>
+      <button class="btn-can" data-close>取消</button>
+      <button class="btn-sub" data-submit="生成任务">生成任务</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-alt">
+  <div class="modal">
+    <div class="m-head"><h3>订单任务导入模板 V2 · 字段说明</h3><button class="m-x" data-close>&times;</button></div>
+    <div class="m-body"><div class="fld w2"><label>模板文件名</label><input type="text" class="ro" value="订单任务导入模板_V2.xlsx" readonly></div><div class="fld w2"><label>必填字段</label><input type="text" class="ro" value="目标库位、SKU 编码、箱号、箱数、任务类型、优先级" readonly></div><div class="fld w2"><label>选填字段</label><input type="text" class="ro" value="外部订单号、要求完成时间、备注" readonly></div><div class="fld w2"><label>目标库位格式</label><input type="text" class="ro" value="LOC-{货架}-{层:2}-{列:2}，须存在于库位主数据且已绑定点位" readonly></div><div class="fld w2"><label>SKU 编码格式</label><input type="text" class="ro" value="SKU-7 位数字，须与该库位现有库存的 SKU 一致" readonly></div><div class="fld w2"><label>箱号格式</label><input type="text" class="ro" value="BOX-nnn，同一批次内唯一" readonly></div><div class="fld w2"><label>任务类型枚举</label><input type="text" class="ro" value="拣货出库 / 补货入位 / 空箱回收" readonly></div><div class="fld w2"><label>优先级枚举</label><input type="text" class="ro" value="高 / 中 / 低" readonly></div><div class="fld w2"><label>校验顺序</label><input type="text" class="ro" value="字段 → 库位 → 库存，任一级失败即终止该行校验" readonly></div><div class="fld w2"><label>失败处理</label><input type="text" class="ro" value="整批阻断，返回失败行号与原因；不允许只导入通过行" readonly></div><div class="fld w2"><label>单批上限</label><input type="text" class="ro" value="5,000 行 / 20 MB，超出请拆分上传" readonly></div></div>
+    <div class="m-foot"><span class="hint">模板为事务性导入：存在失败行时整批不落库，须修正后重新上传</span>
+      <button class="btn-can" data-close>取消</button>
+      <button class="btn-sub" data-submit="下载模板">下载模板</button></div>
+  </div>
+</div>
+<div class="overlay" id="ov-row">
+  <div class="modal">
+    <div class="m-head"><h3>详情</h3><button class="m-x" data-close>&times;</button></div>
+    <div class="m-body"></div>
+    <div class="m-foot"><span class="hint">字段随页面列配置生成，可直接修改</span>
+      <button class="btn-can" data-close>取消</button>
+      <button class="btn-sub" data-submit="保存">保存</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var app=document.getElementById('app');
+  // 菜单收起/展开
+  var btnNav=document.getElementById('btn-nav');
+  var saved=localStorage.getItem('wcs-nav-collapsed');
+  if(saved==='1'){app.classList.add('collapsed');}
+  btnNav.onclick=function(){
+    app.classList.toggle('collapsed');
+    localStorage.setItem('wcs-nav-collapsed',app.classList.contains('collapsed')?'1':'0');
+  };
+  // 一级菜单折叠（收起态下点击图标直接展开菜单）
+  document.querySelectorAll('.nav-parent').forEach(function(el){
+    el.addEventListener('click',function(e){
+      if(app.classList.contains('collapsed')){app.classList.remove('collapsed');localStorage.setItem('wcs-nav-collapsed','0');return;}
+      var sub=el.nextElementSibling;
+      if(!sub) return;
+      el.classList.toggle('open');
+      sub.classList.toggle('hide');
+    });
+  });
+  // 全屏 / 退出全屏
+  var btnFull=document.getElementById('btn-full');
+  var icIn='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4E5969" stroke-width="1.4" stroke-linecap="round"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>';
+  var icOut='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4E5969" stroke-width="1.4" stroke-linecap="round"><path d="M2 6h4V2M14 6h-4V2M2 10h4v4M14 10h-4v4"/></svg>';
+  btnFull.onclick=function(){
+    if(!document.fullscreenElement){
+      (document.documentElement.requestFullscreen?document.documentElement.requestFullscreen():
+       document.documentElement.webkitRequestFullscreen&&document.documentElement.webkitRequestFullscreen());
+    }else{
+      (document.exitFullscreen?document.exitFullscreen():
+       document.webkitExitFullscreen&&document.webkitExitFullscreen());
+    }
+  };
+  document.addEventListener('fullscreenchange',function(){
+    btnFull.innerHTML=document.fullscreenElement?icOut:icIn;
+    btnFull.title=document.fullscreenElement?'退出全屏（Esc）':'全屏';
+  });
+  // 表头排序
+  var table=document.querySelector('table:not(.nogrid)');
+  if(table){    var tbody=table.tBodies[0];
+    table.querySelectorAll('th.sortable').forEach(function(th){
+      th.addEventListener('click',function(){
+        var idx=parseInt(th.dataset.i,10);
+        var dir=th.classList.contains('asc')?'desc':'asc';
+        table.querySelectorAll('th').forEach(function(o){o.classList.remove('asc','desc');});
+        th.classList.add(dir);
+        var rows=Array.prototype.slice.call(tbody.rows).filter(function(r){return r.dataset.empty!=='1';});
+        rows.sort(function(a,b){
+          var x=(a.cells[idx].textContent||'').trim(),y=(b.cells[idx].textContent||'').trim();
+          var nx=parseFloat(x.replace(/[^0-9.\-]/g,'')),ny=parseFloat(y.replace(/[^0-9.\-]/g,''));
+          var num=!isNaN(nx)&&!isNaN(ny)&&x!==''&&y!=='';
+          var r=num?(nx-ny):x.localeCompare(y,'zh-CN');
+          return dir==='asc'?r:-r;
+        });
+        rows.forEach(function(r){tbody.appendChild(r);});
+        render(false);
+      });
+    });
+    // ---------- 筛选 / 搜索 / 分页（同一套渲染管线）----------
+    var bar=document.querySelector('.head-tools');
+    var sels=bar?Array.prototype.slice.call(bar.querySelectorAll('select[data-col]')):[];
+    var q=document.getElementById('q');
+    var resetBtn=document.getElementById('btn-reset');
+    var cnt=document.getElementById('cnt');
+    var psize=document.getElementById('psize');
+    var pgnums=document.getElementById('pgnums');
+    var pjump=document.getElementById('pjump');
+    var pagesEl=document.getElementById('pages');
+    var ncol=0;
+    try{ncol=JSON.parse(table.dataset.labels||'[]').length;}catch(e){ncol=0;}
+    var emptyRow=null;
+    var state={page:1,size:psize?parseInt(psize.value,10)||10:10};
+    var curPages=1;
+
+    function cellText(tr,i){var c=tr.cells[i];return c?(c.textContent||'').trim():'';}
+
+    function matchedRows(){
+      var kw=(q&&q.value||'').trim().toLowerCase(),conds=[];
+      sels.forEach(function(sel){
+        var v=sel.value,active=!!v&&v!=='全部';
+        sel.classList.toggle('chg',active);
+        if(active) conds.push({i:parseInt(sel.dataset.col,10)||0,v:v.toLowerCase()});
+      });
+      return Array.prototype.filter.call(tbody.rows,function(tr){
+        if(tr.dataset.empty==='1') return false;
+        for(var k=0;k<conds.length;k++){
+          if(cellText(tr,conds[k].i).toLowerCase().indexOf(conds[k].v)<0) return false;
+        }
+        if(kw){
+          var hay='',lim=ncol||tr.cells.length;
+          for(var i=0;i<lim;i++){hay+=cellText(tr,i)+' ';}
+          if(hay.toLowerCase().indexOf(kw)<0) return false;
+        }
+        return true;
+      });
+    }
+
+    function pageList(pages,cur){
+      var out=[],i;
+      if(pages<=7){for(i=1;i<=pages;i++){out.push(i);}return out;}
+      out.push(1);
+      if(cur>3) out.push('…');
+      for(i=Math.max(2,cur-1);i<=Math.min(pages-1,cur+1);i++){out.push(i);}
+      if(cur<pages-2) out.push('…');
+      out.push(pages);
+      return out;
+    }
+
+    function renderPager(){
+      if(pgnums){
+        var html='';
+        pageList(curPages,state.page).forEach(function(n){
+          html+=(n==='…')?'<span class="pg el">…</span>'
+            :'<button class="pg'+(n===state.page?' on':'')+'" data-page="'+n+'">'+n+'</button>';
+        });
+        pgnums.innerHTML=html;
+      }
+      if(pjump) pjump.value=state.page;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pg]'),function(b){
+        var k=b.dataset.pg;
+        b.disabled=((k==='first'||k==='prev')?state.page<=1:state.page>=curPages);
+      });
+    }
+
+    function render(resetPage){
+      if(resetPage) state.page=1;
+      var list=matchedRows();
+      curPages=Math.max(1,Math.ceil(list.length/state.size));
+      if(state.page>curPages) state.page=curPages;
+      if(state.page<1) state.page=1;
+      Array.prototype.forEach.call(tbody.rows,function(tr){
+        if(tr.dataset.empty!=='1') tr.style.display='none';
+      });
+      var start=(state.page-1)*state.size;
+      list.slice(start,start+state.size).forEach(function(tr){tr.style.display='';});
+      if(cnt) cnt.textContent=list.length;
+      if(!emptyRow){
+        emptyRow=document.createElement('tr');
+        emptyRow.dataset.empty='1';
+        emptyRow.className='empty-row';
+        emptyRow.innerHTML='<td colspan="'+table.querySelectorAll('th').length+'">'+
+          '没有匹配的数据。可调整筛选条件，或点「重置」清空全部条件</td>';
+      }
+      if(list.length===0){if(!emptyRow.parentNode) tbody.appendChild(emptyRow);}
+      else if(emptyRow.parentNode){emptyRow.parentNode.removeChild(emptyRow);}
+      renderPager();
+    }
+
+    sels.forEach(function(sel){sel.addEventListener('change',function(){render(true);});});
+    if(q){
+      var qt=null;
+      q.addEventListener('input',function(){clearTimeout(qt);qt=setTimeout(function(){render(true);},160);});
+      q.addEventListener('keydown',function(e){if(e.key==='Enter'){clearTimeout(qt);render(true);}});
+    }
+    if(resetBtn){
+      resetBtn.addEventListener('click',function(){
+        sels.forEach(function(sel){sel.selectedIndex=0;});
+        if(q){q.value='';}
+        render(true);
+        if(q) q.focus();
+        showToast('已清空筛选条件与搜索词');
+      });
+    }
+    if(psize){
+      psize.addEventListener('change',function(){
+        state.size=parseInt(psize.value,10)||10;
+        render(true);
+      });
+    }
+    if(pagesEl){
+      pagesEl.addEventListener('click',function(e){
+        var b=e.target.closest?e.target.closest('button'):null;
+        if(!b||b.disabled) return;
+        if(b.dataset.page){state.page=parseInt(b.dataset.page,10);}
+        else{
+          var k=b.dataset.pg;
+          if(k==='first') state.page=1;
+          else if(k==='prev') state.page-=1;
+          else if(k==='next') state.page+=1;
+          else if(k==='last') state.page=curPages;
+        }
+        render(false);
+      });
+    }
+    if(pjump){
+      var doJump=function(){
+        var v=parseInt(pjump.value,10);
+        if(isNaN(v)){pjump.value=state.page;return;}
+        state.page=Math.min(Math.max(1,v),curPages);
+        render(false);
+      };
+      pjump.addEventListener('keydown',function(e){if(e.key==='Enter'){doJump();}});
+      pjump.addEventListener('blur',doJump);
+    }
+    render(false);
+
+    // 列设置：自定义字段
+    var colBtn=document.getElementById('btn-cols');
+    var panel=document.getElementById('colset');
+    if(colBtn&&panel){
+      colBtn.onclick=function(e){e.stopPropagation();panel.classList.toggle('show');};
+      document.addEventListener('click',function(){panel.classList.remove('show');});
+      panel.addEventListener('click',function(e){e.stopPropagation();});
+      panel.querySelectorAll('input[data-c]').forEach(function(cb){
+        cb.addEventListener('change',function(){
+          var i=cb.dataset.c;
+          table.querySelectorAll('tr').forEach(function(tr){
+            if(tr.cells[i]) tr.cells[i].style.display=cb.checked?'':'none';
+          });
+        });
+      });
+    }
+  }
+
+  // ---------- 居中弹窗 ----------
+  var toast=document.getElementById('toast');
+  function showToast(msg){
+    toast.textContent=msg; toast.classList.add('show');
+    clearTimeout(toast._t); toast._t=setTimeout(function(){toast.classList.remove('show');},1800);
+  }
+  function openOv(id){var el=document.getElementById(id); if(el) el.classList.add('show');}
+  document.querySelectorAll('[data-close]').forEach(function(b){
+    b.addEventListener('click',function(){var ov=b.closest('.overlay'); if(ov) ov.classList.remove('show');});
+  });
+  document.querySelectorAll('.overlay').forEach(function(ov){
+    ov.addEventListener('click',function(e){if(e.target===ov) ov.classList.remove('show');});
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){document.querySelectorAll('.overlay.show').forEach(function(o){o.classList.remove('show');});}
+  });
+  var btnMain=document.getElementById('btn-main');
+  if(btnMain) btnMain.addEventListener('click',function(){openOv('ov-main');applyGroups();});
+  var btnAlt=document.getElementById('btn-alt');
+  if(btnAlt) btnAlt.addEventListener('click',function(){openOv('ov-alt');});
+
+  // 弹窗内「创建方式」切换字段分组
+  function applyGroups(){
+    var sw=document.querySelector('[data-switch]');
+    if(!sw) return;
+    var map={};
+    try{map=JSON.parse(sw.dataset.map||'{}');}catch(e){map={};}
+    var cur=map[sw.value]||'';
+    Array.prototype.forEach.call(document.querySelectorAll('.m-body .fld[data-group]'),function(f){
+      f.classList.toggle('hide',!!cur&&f.dataset.group!==cur);
+    });
+  }
+  var swEl=document.querySelector('[data-switch]');
+  if(swEl){swEl.addEventListener('change',applyGroups);applyGroups();}
+
+  var rowOv=document.getElementById('ov-row');
+  document.querySelectorAll('.row-op').forEach(function(a){
+    if(a.dataset.dw) return;    // 「详情」走右侧抽屉的页面不弹通用字段窗
+    a.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation();
+      var tr=a.closest('tr');
+      if(!tr||!rowOv) return;
+      var cells=[],labels=[];
+      try{cells=JSON.parse(tr.dataset.cells||'[]');}catch(err){cells=[];}
+      try{labels=JSON.parse((table&&table.dataset.labels)||'[]');}catch(err){labels=[];}
+      rowOv.querySelector('.m-head h3').textContent=a.dataset.op+' · '+(cells[0]||'');
+      rowOv.querySelector('.m-body').innerHTML=cells.map(function(v,i){
+        var lab=labels[i]||('字段 '+(i+1));
+        var ce=tr.cells[i];
+        var ro=(ce&&ce.dataset.ro==='1')?' readonly':'';
+        var val=String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+        return '<div class="fld"><label>'+lab+'</label><input type="text" value="'+val+'"'+ro+'></div>';
+      }).join('');
+      openOv('ov-row');
+    });
+  });
+  document.querySelectorAll('[data-submit]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var ov=b.closest('.overlay');
+      if(ov) ov.classList.remove('show');
+      showToast('「'+b.dataset.submit+'」已提交，变更记入操作日志');
+    });
+  });
+})();
+</script>
+</body></html>

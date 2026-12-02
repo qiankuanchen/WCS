@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="791" viewBox="0 0 1440 791">
+<title>充电桩管理 · WCS 调度系统</title>
+<desc>D3 基础功能 P0 ｜ 页面需求映射：—</desc>
+<rect x="0" y="0" width="1440" height="791" rx="0" fill="#F5F7FA"/>
+<g id="sidebar" data-axure="sidebar">
+<rect x="0" y="0" width="200" height="791" rx="0" fill="#0D1726"/>
+<rect x="16" y="16" width="22" height="22" rx="5" fill="#1E5EFF"/>
+<text x="24" y="32" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="start">W</text>
+<text x="46" y="33" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#FFFFFF" font-weight="600" text-anchor="start">WCS 调度系统</text>
+<g id="nav-仪表盘" data-axure="nav-group">
+<rect x="20" y="84" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="95" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">仪表盘</text>
+<text x="178" y="95" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-运营仪表盘" data-axure="nav-item">
+<text x="58" y="127" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">运营仪表盘</text>
+</g>
+<g id="nav-仓库管理" data-axure="nav-group">
+<rect x="20" y="146" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">仓库管理</text>
+<text x="178" y="157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-仓库管理" data-axure="nav-item">
+<text x="58" y="189" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">仓库管理</text>
+</g>
+<g id="nav-库区管理" data-axure="nav-item">
+<text x="58" y="217" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">库区管理</text>
+</g>
+<g id="nav-库位管理" data-axure="nav-group">
+<rect x="20" y="236" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="247" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">库位管理</text>
+<text x="178" y="247" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-库位台账" data-axure="nav-item">
+<text x="58" y="279" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">库位台账</text>
+</g>
+<g id="nav-作业点绑定" data-axure="nav-item">
+<text x="58" y="307" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">作业点绑定</text>
+</g>
+<g id="nav-货架类型" data-axure="nav-item">
+<text x="58" y="335" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">货架类型</text>
+</g>
+<g id="nav-货架管理" data-axure="nav-item">
+<text x="58" y="363" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">货架管理</text>
+</g>
+<g id="nav-库存管理" data-axure="nav-item">
+<text x="58" y="391" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">库存管理</text>
+</g>
+<g id="nav-载具管理" data-axure="nav-group">
+<rect x="20" y="410" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="421" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">载具管理</text>
+<text x="178" y="421" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-载具类型" data-axure="nav-item">
+<text x="58" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">载具类型</text>
+</g>
+<g id="nav-载具维护" data-axure="nav-item">
+<text x="58" y="481" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">载具维护</text>
+</g>
+<g id="nav-任务管理" data-axure="nav-group">
+<rect x="20" y="500" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="511" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">任务管理</text>
+<text x="178" y="511" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-任务池" data-axure="nav-item">
+<text x="58" y="543" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">任务池</text>
+</g>
+<g id="nav-手动建单" data-axure="nav-item">
+<text x="58" y="571" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">手动建单</text>
+</g>
+<g id="nav-机器人任务" data-axure="nav-item">
+<text x="58" y="599" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">机器人任务</text>
+</g>
+<g id="nav-日志管理" data-axure="nav-group">
+<rect x="20" y="618" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="629" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">日志管理</text>
+<text x="178" y="629" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-作业日志查询" data-axure="nav-item">
+<text x="58" y="661" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">作业日志查询</text>
+</g>
+<g id="nav-机器人状态上报日志" data-axure="nav-item">
+<text x="58" y="689" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">机器人状态上报日志</text>
+</g>
+<g id="nav-设备管理" data-axure="nav-group">
+<rect x="20" y="708" width="14" height="14" rx="3" fill="#1E5EFF"/>
+<rect x="24" y="712" width="6" height="6" rx="1" fill="#FFFFFF" opacity="0.95"/>
+<text x="44" y="719" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#FFFFFF" font-weight="500" text-anchor="start">设备管理</text>
+<text x="178" y="719" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-机器人" data-axure="nav-group">
+<text x="44" y="751" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人</text>
+<text x="178" y="751" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-机器人管理" data-axure="nav-item">
+<text x="72" y="779" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人管理</text>
+</g>
+<g id="nav-机器人型号" data-axure="nav-item">
+<text x="72" y="807" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人型号</text>
+</g>
+<g id="nav-机器人目标对象配置" data-axure="nav-item">
+<text x="72" y="835" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人目标对象配置</text>
+</g>
+<g id="nav-自身库配置" data-axure="nav-item">
+<text x="72" y="863" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">自身库配置</text>
+</g>
+<g id="nav-充电桩" data-axure="nav-group">
+<text x="44" y="891" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#FFFFFF" font-weight="500" text-anchor="start">充电桩</text>
+<text x="178" y="891" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-充电桩类型" data-axure="nav-item">
+<text x="72" y="919" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">充电桩类型</text>
+</g>
+<g id="nav-充电桩管理" data-axure="nav-item">
+<rect x="8" y="928" width="184" height="28" rx="4" fill="#1E5EFF"/>
+<text x="72" y="947" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#FFFFFF" font-weight="500" text-anchor="start">充电桩管理</text>
+</g>
+<g id="nav-地图管理" data-axure="nav-group">
+<rect x="20" y="966" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="977" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">地图管理</text>
+<text x="178" y="977" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-地图版本管理" data-axure="nav-item">
+<text x="58" y="1009" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">地图版本管理</text>
+</g>
+<g id="nav-中控地图" data-axure="nav-item">
+<text x="58" y="1037" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">中控地图</text>
+</g>
+<g id="nav-调度策略" data-axure="nav-group">
+<rect x="20" y="1056" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="1067" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">调度策略</text>
+<text x="178" y="1067" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-调度策略设置" data-axure="nav-item">
+<text x="58" y="1099" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">调度策略设置</text>
+</g>
+<g id="nav-智能充电配置" data-axure="nav-item">
+<text x="58" y="1127" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">智能充电配置</text>
+</g>
+<g id="nav-系统维护" data-axure="nav-group">
+<rect x="20" y="1146" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="1157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">系统维护</text>
+<text x="178" y="1157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-用户维护" data-axure="nav-item">
+<text x="58" y="1189" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">用户维护</text>
+</g>
+<g id="nav-角色维护" data-axure="nav-item">
+<text x="58" y="1217" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">角色维护</text>
+</g>
+<g id="nav-权限维护" data-axure="nav-item">
+<text x="58" y="1245" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">权限维护</text>
+</g>
+<text x="20" y="759" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="11" fill="#4A5A70" font-weight="400" text-anchor="start">v1.0 · 生产环境</text>
+</g>
+<g id="topbar" data-axure="topbar">
+<rect x="200" y="0" width="1240" height="56" rx="0" fill="#FFFFFF"/>
+<line x1="200" y1="56" x2="1440" y2="56" stroke="#E9ECF2" stroke-width="1"/>
+<rect x="224" y="22" width="15" height="1.6" rx="1" fill="#4E5969"/>
+<rect x="224" y="27" width="15" height="1.6" rx="1" fill="#4E5969"/>
+<rect x="224" y="32" width="15" height="1.6" rx="1" fill="#4E5969"/>
+<text x="254" y="34" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#86909C" font-weight="400" text-anchor="start">设备管理</text>
+<text x="306" y="34" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#C9CDD4" font-weight="400" text-anchor="start">/</text>
+<text x="320" y="34" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">充电桩管理</text>
+<g id="btn-fullscreen" data-axure="btn">
+<rect x="1200" y="16" width="32" height="32" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<path d="M1210 24 h-4 v4 M1222 24 h4 v4 M1210 40 h-4 v-4 M1222 40 h4 v-4" stroke="#4E5969" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+</g>
+<circle cx="1260" cy="32" r="11" fill="#1E5EFF"/>
+<text x="1260" y="36" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="500" text-anchor="middle">张</text>
+<text x="1278" y="36" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="400" text-anchor="start">陈钱宽</text>
+</g>
+<g id="page-header" data-axure="page-header">
+<text x="224" y="100" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="16" fill="#1D2129" font-weight="600" text-anchor="start">充电桩管理</text>
+<text x="224" y="122" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">充电桩实体台账与实时状态：桩按「充电桩类型」建，必须绑定中控地图中「充电桩」类型的点位；状态、电压电流与当前充电机器人由桩端采样与接触信号刷新（多数桩不带网络通讯，靠机器人到位后物理触点导通充电）</text>
+</g>
+<g id="notice" data-axure="notice">
+<rect x="224" y="144" width="1192" height="115" rx="6" fill="#F7F8FB" stroke="#E9ECF2" stroke-width="1"/>
+<circle cx="240" cy="160" r="3" fill="#1E5EFF"/>
+<text x="254" y="164" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="500" text-anchor="start">充电方式 / 额定功率 / 输出电压电流 由「充电桩类型」带出，桩本体不单独维护功率口径；改类型即改功率口径</text>
+<text x="254" y="183" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">绑定点位必须已在中控地图中定义为「充电桩」类型；类型不符时「保存」置灰并提示先在地图中改类型</text>
+<text x="254" y="202" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">电压 / 电流 / 功率为实时采样：充电中为带载值（功率 ≈ 电压 × 电流），空闲为待机电压、零电流，故障 / 离线 / 停用显示「—」</text>
+<text x="254" y="221" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">多数充电桩不带独立网络通讯，为物理接触式充电：机器人到位、触点导通后才建立电流回路，桩端只回传电压 / 电流 / 温度等电气量；「状态」由电气量与到位信号判定（有机器人且有电流 = 充电中，无负载 = 空闲）；桩是否故障 WCS 无法自检（无网络通讯），由现场人员在中控地图的充电桩点位详情里点「故障」人工标记，标记后该点位暂停派充、本台账状态同步显示「故障」，现场处理完点「上线」恢复</text>
+<text x="254" y="240" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">未绑定点位的桩不参与自动调度：需在该仓地图中新建「充电桩」类型点位并回填绑定后才能下发充电</text>
+</g>
+<g id="card-table" data-axure="card">
+<rect x="224" y="271" width="1192" height="496" rx="8" fill="#FFFFFF" stroke="#E9ECF2" stroke-width="1"/>
+<text x="244" y="299" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#1D2129" font-weight="600" text-anchor="start">充电桩清单</text>
+<rect x="1303" y="285" width="93" height="28" rx="4" fill="#1E5EFF"/>
+<text x="1349.5" y="303" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#FFFFFF" font-weight="500" text-anchor="middle">新增充电桩</text>
+<rect x="1203" y="285" width="90" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1213" y="303" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#4E5969" font-weight="400" text-anchor="start">自定义字段</text>
+<text x="1279" y="302" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<rect x="1025" y="285" width="168" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1037" y="304" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">搜索桩编码 / 名称 / 绑定点位</text>
+<rect x="961" y="285" width="54" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="988.0" y="303" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#4E5969" font-weight="400" text-anchor="middle">重置</text>
+<rect x="792" y="285" width="159" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="802" y="304" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">充电桩类型：全部</text>
+<text x="935" y="303" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<rect x="650" y="285" width="132" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="660" y="304" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">状态：全部</text>
+<text x="766" y="303" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<rect x="224" y="327" width="1192" height="40" rx="0" fill="#F7F8FB"/>
+<text x="244" y="352" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">充电桩编码</text>
+<path d="M308 347 L311 343 L314 347 Z" fill="#1E5EFF"/>
+<path d="M308 351 L311 355 L314 351 Z" fill="#D6DAE1"/>
+<text x="352" y="352" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">充电桩名称</text>
+<path d="M416 347 L419 343 L422 347 Z" fill="#D6DAE1"/>
+<path d="M416 351 L419 355 L422 351 Z" fill="#D6DAE1"/>
+<text x="502" y="352" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">充电桩类型</text>
+<path d="M566 347 L569 343 L572 347 Z" fill="#D6DAE1"/>
+<path d="M566 351 L569 355 L572 351 Z" fill="#D6DAE1"/>
+<text x="612" y="352" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">绑定点位编码</text>
+<path d="M688 347 L691 343 L694 347 Z" fill="#D6DAE1"/>
+<path d="M688 351 L691 355 L694 351 Z" fill="#D6DAE1"/>
+<text x="722" y="352" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">状态</text>
+<path d="M750 347 L753 343 L756 347 Z" fill="#D6DAE1"/>
+<path d="M750 351 L753 355 L756 351 Z" fill="#D6DAE1"/>
+<text x="818" y="352" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">电压 / 电流</text>
+<path d="M906 347 L909 343 L912 347 Z" fill="#D6DAE1"/>
+<path d="M906 351 L909 355 L912 351 Z" fill="#D6DAE1"/>
+<text x="938" y="352" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">功率 (kW)</text>
+<path d="M1026 347 L1029 343 L1032 347 Z" fill="#D6DAE1"/>
+<path d="M1026 351 L1029 355 L1032 351 Z" fill="#D6DAE1"/>
+<text x="1016" y="352" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">当前充电机器人</text>
+<path d="M1104 347 L1107 343 L1110 347 Z" fill="#D6DAE1"/>
+<path d="M1104 351 L1107 355 L1110 351 Z" fill="#D6DAE1"/>
+<text x="1144" y="352" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">机器人电量</text>
+<path d="M1208 347 L1211 343 L1214 347 Z" fill="#D6DAE1"/>
+<path d="M1208 351 L1211 355 L1214 351 Z" fill="#D6DAE1"/>
+<text x="1256" y="352" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">操作</text>
+<rect x="224" y="367" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="407" x2="1416" y2="407" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">CHG-001</text>
+<text x="352" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">A 区充电桩 1 号位</text>
+<text x="502" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-MODEL-A1</text>
+<text x="612" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">c5cmoR</text>
+<circle cx="722" cy="387" r="3" fill="#FF7D00"/>
+<text x="732" y="391" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#FF7D00" font-weight="400" text-anchor="start">充电中</text>
+<text x="818" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">47.8 V / 58.6 A</text>
+<text x="938" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2.80</text>
+<text x="1016" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-002</text>
+<rect x="1144" y="387" width="52" height="4" rx="2" fill="#F2F3F5"/>
+<rect x="1144" y="387" width="9" height="4" rx="2" fill="#F53F3F"/>
+<text x="1202" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">18%</text>
+<text x="1256" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1286" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1298" y="392" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">停止充电</text>
+<line x1="224" y1="447" x2="1416" y2="447" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">CHG-002</text>
+<text x="352" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">A 区充电桩 2 号位</text>
+<text x="502" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-MODEL-A1</text>
+<text x="612" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">q6qcXt</text>
+<circle cx="722" cy="427" r="3" fill="#00B42A"/>
+<text x="732" y="431" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#00B42A" font-weight="400" text-anchor="start">空闲</text>
+<text x="818" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">48.2 V / 0.0 A</text>
+<text x="938" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">0.00</text>
+<text x="1016" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1144" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1256" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1286" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1298" y="432" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">停用</text>
+<rect x="224" y="447" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="487" x2="1416" y2="487" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">CHG-003</text>
+<text x="352" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">B 区充电桩 1 号位</text>
+<text x="502" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-MODEL-B2</text>
+<text x="612" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">D4wFoq</text>
+<circle cx="722" cy="467" r="3" fill="#FF7D00"/>
+<text x="732" y="471" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#FF7D00" font-weight="400" text-anchor="start">充电中</text>
+<text x="818" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">49.1 V / 99.2 A</text>
+<text x="938" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">4.87</text>
+<text x="1016" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-005</text>
+<rect x="1144" y="467" width="52" height="4" rx="2" fill="#F2F3F5"/>
+<rect x="1144" y="467" width="6" height="4" rx="2" fill="#F53F3F"/>
+<text x="1202" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">12%</text>
+<text x="1256" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1286" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1298" y="472" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">停止充电</text>
+<line x1="224" y1="527" x2="1416" y2="527" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">CHG-004</text>
+<text x="352" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">D 区充电桩 2 号位</text>
+<text x="502" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-MODEL-B2</text>
+<text x="612" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">PRGd9o</text>
+<circle cx="722" cy="507" r="3" fill="#00B42A"/>
+<text x="732" y="511" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#00B42A" font-weight="400" text-anchor="start">空闲</text>
+<text x="818" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">48.6 V / 0.0 A</text>
+<text x="938" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">0.00</text>
+<text x="1016" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1144" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1256" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1286" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1298" y="512" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">停用</text>
+<rect x="224" y="527" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="567" x2="1416" y2="567" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">CHG-005</text>
+<text x="352" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">D 区充电桩 3 号位</text>
+<text x="502" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-MODEL-B2</text>
+<text x="612" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">L1BRrT</text>
+<circle cx="722" cy="547" r="3" fill="#F53F3F"/>
+<text x="732" y="551" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#F53F3F" font-weight="400" text-anchor="start">故障</text>
+<text x="818" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="938" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1016" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1144" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1256" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1286" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1298" y="552" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">复位</text>
+<line x1="224" y1="607" x2="1416" y2="607" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">CHG-006</text>
+<text x="352" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2F 换电站 C3</text>
+<text x="502" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-MODEL-C3</text>
+<text x="612" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<circle cx="722" cy="587" r="3" fill="#86909C"/>
+<text x="732" y="591" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">离线</text>
+<text x="818" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="938" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1016" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1144" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1256" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1286" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1298" y="592" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">绑定点位</text>
+<rect x="224" y="607" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="647" x2="1416" y2="647" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">CHG-007</text>
+<text x="352" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">A 区备用桩 3 号位</text>
+<text x="502" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-MODEL-A1</text>
+<text x="612" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<circle cx="722" cy="627" r="3" fill="#86909C"/>
+<text x="732" y="631" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">停用</text>
+<text x="818" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="938" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1016" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1144" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1256" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1286" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1298" y="632" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">启用</text>
+<line x1="224" y1="687" x2="1416" y2="687" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">CHG-008</text>
+<text x="352" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2F 成品仓桩 1 号位</text>
+<text x="502" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-MODEL-B2</text>
+<text x="612" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<circle cx="722" cy="667" r="3" fill="#00B42A"/>
+<text x="732" y="671" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#00B42A" font-weight="400" text-anchor="start">空闲</text>
+<text x="818" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">48.4 V / 0.0 A</text>
+<text x="938" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">0.00</text>
+<text x="1016" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1144" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1256" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1286" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1298" y="672" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">绑定点位</text>
+<rect x="224" y="687" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="727" x2="1416" y2="727" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">CHG-009</text>
+<text x="352" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">备件仓桩 1 号位</text>
+<text x="502" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-MODEL-A1</text>
+<text x="612" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<circle cx="722" cy="707" r="3" fill="#00B42A"/>
+<text x="732" y="711" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#00B42A" font-weight="400" text-anchor="start">空闲</text>
+<text x="818" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">48.0 V / 0.0 A</text>
+<text x="938" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">0.00</text>
+<text x="1016" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1144" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1256" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1286" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1298" y="712" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">绑定点位</text>
+<line x1="224" y1="727" x2="1416" y2="727" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="760" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">共 9 条</text>
+<text x="318" y="760" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">10 条/页</text>
+<text x="374" y="759" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<text x="1396" y="760" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="end">页</text>
+<rect x="1338" y="745" width="40" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1358" y="761" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="middle">1</text>
+<text x="1330" y="760" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="end">跳至</text>
+<rect x="1286" y="745" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1299" y="761" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="middle">»</text>
+<rect x="1256" y="745" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1269" y="761" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="middle">›</text>
+<rect x="1226" y="745" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#1E5EFF" stroke-width="1"/>
+<text x="1239" y="761" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="500" text-anchor="middle">1</text>
+<rect x="1196" y="745" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1209" y="761" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="middle">‹</text>
+<rect x="1166" y="745" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1179" y="761" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="middle">«</text>
+</g>
+</svg>

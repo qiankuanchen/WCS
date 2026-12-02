@@ -1,0 +1,32 @@
+[
+  {
+    "tag": "+",
+    "kind": "字段",
+    "object": "robot.currentPoint（当前点位）",
+    "note": "type=string"
+  },
+  {
+    "tag": "+",
+    "kind": "字段",
+    "object": "robot.parkingPoint（停放点位）",
+    "note": "type=string"
+  },
+  {
+    "tag": "+",
+    "kind": "枚举",
+    "object": "robot.jobState",
+    "note": "新增值 作业异常"
+  },
+  {
+    "tag": "+",
+    "kind": "页面列",
+    "object": "P04 机器人管理",
+    "note": "新增列「当前点位」"
+  },
+  {
+    "tag": "+",
+    "kind": "页面列",
+    "object": "P04 机器人管理",
+    "note": "新增列「停放点位」"
+  }
+]

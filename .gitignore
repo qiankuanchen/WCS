@@ -1,0 +1,39 @@
+# ---------- 依赖与构建产物 ----------
+node_modules/
+dist/
+build/
+target/
+*.tsbuildinfo
+
+# ---------- 运行时数据与日志（本机产生，不入库） ----------
+runtime/
+*.log
+logs/
+
+# ---------- 工作区内部缓存与备份 ----------
+.workbuddy/
+temp/
+backup/
+*.bak
+_s_*.png
+
+# ---------- 客户原始资料（含业务敏感信息，单独管理） ----------
+源资料/
+
+# ---------- 本地配置与凭据 ----------
+.env
+.env.*
+*.local
+application-local.yml
+application-local.properties
+*.pem
+*.key
+*.p12
+
+# ---------- IDE / 系统 ----------
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+Desktop.ini
+.DS_Store

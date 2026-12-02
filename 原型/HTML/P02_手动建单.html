@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<title>手动建单 · WCS 调度系统</title>
+<meta name="generator" content="WorkBuddy 原型生成器 · D3 基础功能 P0 · #12">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+ background:#F5F7FA;color:#1D2129;font-size:12px;-webkit-font-smoothing:antialiased}
+.app{--sbw:200px}
+/* 侧栏三段式：logo 固定 → 菜单区独立滚动 → 版本条永远贴底（不随菜单滚动跑位） */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sbw);background:#0D1726;
+ display:flex;flex-direction:column;overflow:hidden;transition:width .18s ease}
+.logo{display:flex;align-items:center;gap:9px;padding:10px 16px;height:56px;white-space:nowrap;
+ flex:none;text-decoration:none;cursor:pointer;box-sizing:border-box;transition:background .15s ease}
+.logo:hover{background:rgba(255,255,255,.06)}
+.logo .mk{display:block;width:34px;height:22px;flex:none;object-fit:contain;
+ filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.logo .name{color:#fff;font-size:13.5px;font-weight:600;letter-spacing:.2px}
+.logo .mark{width:22px;height:22px;border-radius:5px;background:#1E5EFF;color:#fff;flex:none;
+ font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 0 14px;
+ scrollbar-width:thin;scrollbar-color:#2A3B52 transparent}
+.nav::-webkit-scrollbar{width:6px}
+.nav::-webkit-scrollbar-thumb{background:#2A3B52;border-radius:3px}
+.nav::-webkit-scrollbar-track{background:transparent}
+/* 一级菜单：字号与亮度提上来，分组之间留白，避免糊成一片 */
+.nav-parent{display:flex;align-items:center;gap:10px;height:38px;margin:3px 8px;padding:0 12px;
+ border-radius:5px;color:#C5D0E0;font-size:13.5px;font-weight:500;letter-spacing:.2px;
+ cursor:pointer;user-select:none;white-space:nowrap;transition:background .14s,color .14s}
+.nav-parent:hover{background:rgba(255,255,255,.07);color:#E8EEF8}
+.nav-parent.open{color:#EEF3FA}
+.nav-parent.active{color:#fff}
+.nav-parent .ic{width:15px;height:15px;border-radius:4px;background:#2E3F57;flex:none;position:relative;
+ transition:background .14s}
+.nav-parent.active .ic,.nav-parent.open .ic{background:#1E5EFF}
+.nav-parent.active .ic::after{content:"";position:absolute;left:4.5px;top:4.5px;width:6px;height:6px;
+ border-radius:1px;background:#fff}
+.nav-parent .caret{margin-left:auto;font-size:10px;color:#7E90A8;transition:transform .18s}
+.nav-parent.open .caret{transform:rotate(180deg);color:#AFC0D6}
+/* 子菜单：左侧一条层级引导线，明确「谁属于谁」 */
+.nav-sub{overflow:hidden;position:relative}
+.nav-sub::before{content:"";position:absolute;left:23px;top:3px;bottom:5px;width:1px;
+ background:rgba(255,255,255,.12)}
+.nav-sub.hide{display:none}
+.nav-leaf{display:flex;align-items:center;height:32px;margin:2px 8px;padding:0 10px 0 40px;
+ border-radius:5px;color:#9FB0C7;font-size:13px;text-decoration:none;white-space:nowrap;
+ transition:background .12s,color .12s}
+/* 三级菜单：二级为可折叠分组，三级为叶子，缩进与引导线逐级加深 */
+.nav-parent.lv2{height:32px;margin:2px 8px;padding:0 10px 0 36px;font-size:12.5px;font-weight:400;
+ color:#A3B4CB;gap:0}
+.nav-parent.lv2 .caret{font-size:9px;color:#7286A0}
+.nav-parent.lv2.open .caret{color:#BCC9DB}
+.nav-parent.lv2.open,.nav-parent.lv2.active{color:#E6EDF7}
+.nav-sub.lv3::before{left:37px}
+.nav-sub.lv3 .nav-leaf,.nav-leaf.lv3{padding-left:58px;font-size:12.5px}
+.nav-leaf:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-leaf.on{background:#1E5EFF;color:#fff;font-weight:500;box-shadow:0 2px 10px rgba(30,94,255,.35)}
+/* 版本条：flex 收尾 + margin-top:auto，双重保证永远在侧栏最底部，不参与菜单滚动 */
+.side-foot{flex:none;margin-top:auto;padding:11px 20px 14px;font-size:11px;color:#7C8A9E;
+ white-space:nowrap;letter-spacing:.2px;border-top:1px solid rgba(255,255,255,.07);
+ background:#0D1726;position:relative;z-index:2}
+/* 收起态 */
+.app.collapsed .sidebar{width:60px}
+.app.collapsed .logo{padding:10px 12px;justify-content:center}
+.app.collapsed .logo .name{display:none}
+.app.collapsed .logo .mk{width:28px;height:18px}
+.app.collapsed .nav-parent{padding:0;margin:1px 8px;justify-content:center}
+.app.collapsed .nav-parent .ic{width:16px;height:16px;border-radius:4px}
+.app.collapsed .nav-parent .ic::after{display:none}
+.app.collapsed .nav-parent .name,.app.collapsed .nav-parent .caret{display:none}
+.app.collapsed .nav-sub,.app.collapsed .nav-parent.lv2{display:none}
+.app.collapsed .side-foot{display:none}
+.app.collapsed .main{margin-left:60px}
+.main{margin-left:var(--sbw);transition:margin-left .18s ease}
+.topbar{height:56px;background:#fff;border-bottom:1px solid #E9ECF2;display:flex;
+ align-items:center;padding:0 24px;gap:12px}
+.icon-btn{width:32px;height:32px;border:1px solid #E0E4EB;background:#fff;border-radius:4px;
+ cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.icon-btn:hover{background:#F7F8FB}
+.icon-btn svg{display:block}
+.crumb{font-size:13px;color:#86909C;display:flex;gap:8px;align-items:center;margin-left:6px}
+.crumb .last{color:#1D2129;font-weight:500}
+.crumb .sep{color:#C9CDD4}
+.whsel{display:flex;align-items:center;gap:6px;font-size:12px;color:#86909C;padding-left:6px;
+ border-left:1px solid #E9ECF2;margin-left:4px;white-space:nowrap}
+.whsel b{color:#1D2129;font-weight:600}
+.whsel select{height:28px;border:1px solid #DCE1EA;border-radius:4px;background:#F7F9FC;
+ color:#1D2129;font-size:12px;padding:0 8px;font-family:inherit;cursor:pointer;max-width:150px}
+.whsel select:hover{border-color:#1E5EFF}
+.whctx{display:flex;align-items:center;gap:8px;font-size:12px;color:#4E5969;background:#EAF1FF;
+ border:1px solid #D6E4FF;border-radius:6px;padding:7px 12px;margin-bottom:12px}
+.whctx b{color:#1E5EFF;font-weight:600}
+.whctx .wc-sep{color:#A9BEDA}
+.whctx .wc-tip{color:#86909C}
+.spacer{flex:1}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+.user{display:flex;align-items:center;gap:8px;font-size:13px;position:relative;
+ padding:4px 8px 4px 4px;border-radius:4px;cursor:pointer;user-select:none}
+.user:hover{background:#F7F8FB}
+.user.on{background:#F0F4FF}
+.user .caret{transition:transform .16s ease}
+.user.on .caret{transform:rotate(180deg)}
+.umenu{position:absolute;right:0;top:100%;margin-top:6px;width:196px;background:#fff;
+ border:1px solid #E9ECF2;border-radius:6px;box-shadow:0 8px 24px rgba(13,23,38,.12);
+ padding:6px;display:none;z-index:80}
+.user.on .umenu{display:block}
+.um-hd{padding:8px 10px 9px;border-bottom:1px solid #F2F3F5;margin-bottom:4px}
+.um-hd b{display:block;font-size:12.5px;color:#1D2129;font-weight:600}
+.um-hd span{display:block;font-size:11px;color:#86909C;margin-top:2px}
+.um-it{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:4px;
+ font-size:12.5px;color:#4E5969;cursor:pointer}
+.um-it:hover{background:#F5F7FA;color:#1E5EFF}
+.um-it.out:hover{background:#FFF1F0;color:#F53F3F}
+.um-it i{width:14px;height:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.pwd-msg{grid-column:span 2;font-size:12px;color:#86909C;min-height:16px;padding-top:2px}
+.pwd-msg.bad{color:#F53F3F}
+.pwd-msg.ok{color:#00B42A}
+.out-txt{font-size:13px;color:#1D2129;line-height:1.7}
+.out-txt b{font-weight:600}
+.out-tip{font-size:12px;color:#86909C;line-height:1.7;margin-top:8px;background:#F7F8FB;
+ border-radius:4px;padding:10px 12px}
+.cfm-task{font-size:13px;color:#1D2129;padding:10px 12px;background:#F7F8FB;border-radius:4px;
+ font-family:Consolas,Menlo,monospace}
+.cfm-task b{font-weight:600;color:#1E5EFF}
+.cfm-b{font-size:12.5px;color:#4E5969;line-height:1.75;margin-top:10px}
+.cfm-warn{font-size:12px;color:#FF7D00;line-height:1.7;margin-top:10px;background:#FFF9F0;
+ border:1px solid #FFE7C2;border-radius:4px;padding:8px 10px}
+.dsp-hint{font-size:11.5px;color:#86909C;line-height:1.6;margin-top:2px}
+.dsp-hint.bad{color:#F53F3F}
+.avatar{width:22px;height:22px;border-radius:50%;background:#1E5EFF;color:#fff;font-size:11px;
+ display:flex;align-items:center;justify-content:center}
+.content{padding:16px 24px}
+.content{display:flex;flex-direction:column;min-height:calc(100vh - 56px);box-sizing:border-box}
+.content>*{flex:none}
+.copyright{position:static;margin-top:auto;padding:22px 0 4px;text-align:center;font-size:11px;
+ color:#A9AEB8;line-height:1.75;user-select:none}
+.copyright em{display:block;font-style:normal;font-size:10.5px;color:#C6CAD1;letter-spacing:.2px}
+.content.mapmode{padding-bottom:0}
+.content.mapmode .map-page{height:calc(100vh - 134px)}
+.content.dashmode{padding-bottom:0}
+h1{font-size:16px;font-weight:600;margin-bottom:4px}
+.desc{font-size:12px;color:#86909C;margin-bottom:16px}
+.card{background:#fff;border:1px solid #E9ECF2;border-radius:8px;margin-bottom:12px}
+/* KPI 指标条（导入校验等页面的顶部汇总） */
+.kpi-row{display:flex;gap:12px;margin-bottom:12px}
+.kpi{flex:1;background:#fff;border:1px solid #E9ECF2;border-radius:8px;padding:14px 16px;min-width:0}
+.kpi .kn{font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.2px}
+.kpi .kn em{font-size:12px;font-style:normal;font-weight:400;color:#86909C;margin-left:4px}
+.kpi .kl{font-size:12px;color:#86909C;margin-top:3px}
+.card-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;
+ padding:6px 20px;gap:10px;flex-wrap:wrap}
+.card-head h2{font-size:14px;font-weight:600;flex:none}
+.head-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+/* 换页时的轻微淡入：多页原型仍会导航，但不再「闪白」 */
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+.content{animation:pgIn .18s ease-out}
+/* ---------- 表格勾选列（作业点绑定：批量选择库位） ---------- */
+th.thchk{width:40px;text-align:center}
+th.thchk input,td.chk input{width:14px;height:14px;cursor:pointer;accent-color:#1E5EFF}
+td.chk{text-align:center;padding:0 6px}
+td.chk input{display:block;margin:0 auto}
+/* ---------- 作业点绑定弹窗 ---------- */
+.bd-locs{display:flex;flex-wrap:wrap;gap:6px;max-height:74px;overflow-y:auto;
+ padding:7px 9px;border:1px solid #E9ECF2;border-radius:4px;background:#F7F8FB}
+.loc-chip{font-size:12px;color:#1D2129;background:#fff;border:1px solid #DDE3EC;border-radius:3px;
+ padding:1px 7px;font-family:Consolas,Menlo,monospace}
+.loc-more{font-size:12px;color:#86909C;padding:1px 2px}
+.bd-tip{font-size:12px;color:#86909C;line-height:1.7;background:#F7F8FB;border-radius:6px;
+ padding:8px 10px;margin-top:2px}
+.ptsel{position:relative;width:100%}
+.ptsel-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;height:32px;
+ padding:0 10px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;cursor:pointer;
+ font-size:13px;color:#1D2129;text-align:left;box-sizing:border-box;font-family:inherit}
+.ptsel-trigger:hover{border-color:#1E5EFF}
+.ptsel-val{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.ptsel-val.ph{color:#A9B0BC}
+.ptsel-caret{color:#86909C;font-size:11px;margin-left:8px;flex:none}
+.ptsel-pan{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:130;background:#fff;
+ border:1px solid #E5E8EE;border-radius:6px;box-shadow:0 8px 24px rgba(13,23,38,.16);overflow:hidden}
+.ptsel-pan.hide{display:none}
+.ptsel-qw{padding:7px 8px;border-bottom:1px solid #F0F2F5;background:#FAFBFC}
+.ptsel-q{width:100%;height:28px;border:1px solid #E0E4EB;border-radius:4px;padding:0 9px;
+ font-size:12.5px;font-family:inherit;outline:none;box-sizing:border-box;background:#fff}
+.ptsel-q:focus{border-color:#1E5EFF}
+.ptsel-list{max-height:236px;overflow-y:auto;padding:4px}
+.pts-g{display:flex;align-items:center;gap:6px;padding:5px 8px 3px;font-size:11.5px;color:#86909C}
+.pts-g i{font-style:normal;color:#C9CDD4}
+.pts-i{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;cursor:pointer}
+.pts-i:hover,.pts-i.on{background:#F2F5FF}
+.pts-i b{font-family:Consolas,Menlo,monospace;font-size:12px;color:#1E5EFF;font-weight:600;flex:none}
+.pts-i span{font-size:12.5px;color:#1D2129;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pts-i i{font-style:normal;font-size:11px;color:#A9B0BC;margin-left:auto;flex:none}
+.pts-none{padding:16px 10px;text-align:center;font-size:12px;color:#86909C}
+.cf-text{font-size:13px;color:#1D2129;line-height:1.85}
+.cf-text b{font-family:Consolas,Menlo,monospace;color:#1E5EFF}
+.btn-sub.danger{background:#F53F3F;border-color:#F53F3F}
+.btn-sub.danger:hover{background:#D9363E;border-color:#D9363E}
+.filter{display:inline-flex;align-items:center;height:28px;border:1px solid #E0E4EB;border-radius:4px;
+ background:#fff;padding:0 8px 0 10px;font-size:12px;color:#86909C;white-space:nowrap;flex:none}
+.filter select{border:none;background:transparent;height:26px;padding:0 4px;font-size:12px;
+ color:#4E5969;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.filter i{font-style:normal;color:#C9CDD4;font-size:9px;margin-left:2px}
+.search{height:28px;width:168px;flex:none;border:1px solid #E0E4EB;border-radius:4px;background:#fff;
+ font-size:12px;color:#1D2129;padding:0 10px;font-family:inherit;outline:none}
+.search::placeholder{color:#C9CDD4}
+.search:focus{border-color:#1E5EFF}
+.filter:focus-within{border-color:#1E5EFF}
+.filter select.chg{color:#1E5EFF;font-weight:500}
+.empty-row td{text-align:center;color:#86909C;font-size:12px;height:132px!important}
+.fld.hide{display:none}
+.fld input.ro,.fld input[readonly]{background:#F7F8FB;color:#4E5969;cursor:default}
+.tool-btn{height:28px;padding:0 10px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;
+ font-size:12px;color:#4E5969;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn{height:32px;padding:0 16px;border-radius:4px;border:1px solid #E0E4EB;background:#fff;
+ font-size:13px;color:#1D2129;cursor:pointer;font-family:inherit}
+.btn.pri{background:#1E5EFF;border-color:#1E5EFF;color:#fff;font-weight:500;height:28px;font-size:12px}
+.notice{display:flex;gap:10px;align-items:flex-start;background:#F7F8FB;border:1px solid #E9ECF2;
+ border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#4E5969;line-height:1.6}
+.notice .ndot{width:6px;height:6px;border-radius:50%;background:#1E5EFF;margin-top:6px;flex:none}
+.notice .nt+.nt{margin-top:3px;color:#86909C;font-size:11px}
+.notice .nt:first-child{color:#1D2129;font-weight:500}
+.row2{display:flex;gap:12px;padding:0 20px 12px}
+.row2 .card{flex:1;margin:0}
+.state-tabs{display:flex;gap:8px;padding:16px 20px 0}
+.tab{height:32px;padding:0 16px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;
+ font-size:13px;color:#4E5969;display:flex;align-items:center;cursor:pointer}
+.tab.on{background:#EBF1FF;border-color:#1E5EFF;color:#1E5EFF;font-weight:500}
+.note{font-size:11px;color:#86909C;padding:12px 20px 0}
+.rule{padding:12px 20px 16px;border-top:1px solid #F0F2F5;margin-top:12px}
+.rule b{font-size:12px;font-weight:500;display:block;margin-bottom:6px}
+.rule p{font-size:11px;color:#86909C;line-height:1.6}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px 20px}
+.stat .num{font-size:24px;font-weight:600;line-height:1.3}
+.stat .unit{font-size:12px;color:#86909C;margin-left:3px}
+.stat .lab{font-size:12px;color:#86909C;margin-top:4px}
+.tips{padding:0 20px 18px;font-size:11px;color:#86909C;line-height:1.9}
+/* 充电桩下线：整体淡化，图形去色（配合左上角 ⊘ 标记） */
+.pt.down{opacity:.5}
+.pt.down .ptg{filter:grayscale(1)}
+.sev{display:inline-block;min-width:44px;padding:1px 6px;border:1px solid transparent;
+ border-radius:3px;font-size:11.5px;font-weight:600;line-height:17px;text-align:center;
+ letter-spacing:.3px}
+.table-wrap{position:relative}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{background:#F7F8FB;min-height:40px;text-align:left;padding:5px 8px;font-size:12px;font-weight:500;
+ color:#86909C;position:relative;white-space:normal;line-height:1.3}   /* 长列名换行显示，避免被省略号截断 */
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:#1E5EFF}
+th .sort{display:inline-flex;flex-direction:column;margin-left:4px;vertical-align:middle;line-height:0;opacity:.85}
+th .sort i{font-style:normal;font-size:6px;color:#D6DAE1;line-height:5px}
+th.asc .sort i:first-child,th.desc .sort i:last-child{color:#1E5EFF}
+th:first-child,td:first-child{padding-left:20px}
+th:last-child,td:last-child{padding-right:20px}
+td{height:40px;padding:0 8px;border-bottom:1px solid #F0F2F5;font-size:12px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tbody tr:nth-child(odd){background:#FCFCFD}
+td.k{font-size:13px;font-weight:500}
+.st{display:inline-flex;align-items:center;gap:7px}
+.bar{width:52px;height:4px;border-radius:2px;background:#F2F3F5;display:inline-block;
+ vertical-align:middle;margin-right:8px;overflow:hidden}
+.bar span{display:block;height:4px;border-radius:2px}
+.op a{color:#1E5EFF;text-decoration:none;margin-right:6px}
+.op .divider{color:#E9ECF2;margin-right:6px}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;
+ font-size:12px;color:#4E5969;border-top:1px solid #F0F2F5}
+.pager .left{display:flex;gap:12px;align-items:center}
+.pager .left b{font-weight:500;color:#1D2129}
+.psel{height:26px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;font-size:12px;
+ color:#4E5969;padding:0 4px;font-family:inherit;outline:none;cursor:pointer}
+.pager .pages{display:flex;gap:4px;align-items:center}
+.pg{min-width:26px;height:26px;padding:0 7px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;
+ color:#4E5969;font-size:12px;font-family:inherit;cursor:pointer;line-height:1}
+.pg:hover:not(:disabled){border-color:#1E5EFF;color:#1E5EFF}
+.pg:disabled{color:#C9CDD4;cursor:not-allowed;background:#FAFBFC}
+.pg.on{border-color:#1E5EFF;color:#1E5EFF;font-weight:600}
+.pg.el{min-width:20px;border:none;background:transparent;color:#C9CDD4;cursor:default;padding:0}
+.jump{display:flex;align-items:center;gap:5px;margin-left:10px;color:#4E5969;white-space:nowrap}
+.jump input{width:40px;height:26px;border:1px solid #E0E4EB;border-radius:4px;text-align:center;
+ font-size:12px;font-family:inherit;color:#1D2129;outline:none}
+.jump input:focus{border-color:#1E5EFF}
+/* 列设置弹层 */
+.colset{position:absolute;right:20px;top:46px;width:190px;background:#fff;border:1px solid #E9ECF2;
+ border-radius:6px;box-shadow:0 4px 16px rgba(29,33,41,.10);padding:8px;display:none;z-index:20;
+ max-height:330px;overflow-y:auto}
+.colset.show{display:block}
+.colset .t{font-size:11px;color:#86909C;padding:4px 8px 8px}
+.colset label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;
+ font-size:12px;cursor:pointer;color:#1D2129}
+.colset label:hover{background:#F7F8FB}
+.colset input{cursor:pointer}
+/* 居中弹窗 */
+.overlay{position:fixed;inset:0;background:rgba(29,33,41,.45);display:none;
+ align-items:center;justify-content:center;z-index:100}
+.overlay.show{display:flex}
+.modal{width:600px;max-height:84vh;background:#fff;border-radius:8px;display:flex;flex-direction:column;
+ box-shadow:0 8px 32px rgba(29,33,41,.18);animation:pop .14s ease-out}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+.m-head{height:52px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 20px;border-bottom:1px solid #F0F2F5;flex:none}
+.m-head h3{font-size:15px;font-weight:600}
+.m-x{width:26px;height:26px;border:none;background:transparent;font-size:18px;color:#86909C;
+ cursor:pointer;line-height:1;border-radius:4px;font-family:inherit}
+.m-x:hover{background:#F7F8FB;color:#1D2129}
+.m-body{padding:20px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld.w2{grid-column:1 / -1}
+.fld label{font-size:12px;color:#4E5969}
+.fld label em{color:#F53F3F;font-style:normal;margin-left:2px}
+.fld input,.fld select,.fld textarea{height:32px;border:1px solid #E0E4EB;border-radius:4px;
+ padding:0 10px;font-size:13px;font-family:inherit;color:#1D2129;outline:none;background:#fff}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#1E5EFF}
+.fld input[readonly]{background:#F7F8FB;color:#86909C}
+.fld textarea{height:64px;padding:8px 10px;resize:vertical;line-height:1.6}
+/* 下拉多选控件（目标对象等枚举多选）：收起为单行下拉，展开为可勾选面板；溢出弹窗时由脚本切 fixed 定位 */
+.msel{position:relative;width:100%}
+.msel .msel-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:32px;
+ padding:0 10px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;cursor:pointer;
+ font-size:13px;color:#1D2129;text-align:left;box-sizing:border-box;font-family:inherit}
+.msel .msel-trigger:hover{border-color:#1E5EFF}
+.msel.open .msel-trigger{border-color:#1E5EFF}
+.msel .msel-val{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.msel .msel-val.ph{color:#A9B0BC}
+.msel .msel-caret{color:#86909C;font-size:11px;line-height:1;transition:transform .18s;flex:none;margin-left:8px}
+.msel.open .msel-caret{transform:rotate(180deg)}
+.msel .msel-panel{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:216px;overflow:auto;
+ background:#fff;border:1px solid #E5E8EE;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.14);
+ z-index:120;padding:6px;box-sizing:border-box}
+.msel.open .msel-panel{display:block}
+.msel .msel-opt{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:4px;cursor:pointer;
+ font-size:13px;color:#1D2129;margin:0;line-height:1.4}
+.msel .msel-opt:hover{background:#F2F5FF}
+.msel .msel-opt input[type=checkbox]{width:14px;height:14px;margin:0;padding:0;border:none;background:transparent;
+ accent-color:#1E5EFF;flex:none;cursor:pointer;-webkit-appearance:checkbox;appearance:auto}
+.msel .msel-opt span{flex:1}
+.upzone{position:relative;min-height:112px;border:1px dashed #C9D2E3;border-radius:6px;background:#FAFBFD;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+ transition:border-color .15s,background .15s;outline:none}
+.upzone:hover,.upzone.over{border-color:#1E5EFF;background:#F2F6FF}
+.upzone:focus-visible{border-color:#1E5EFF;box-shadow:0 0 0 2px rgba(30,94,255,.14)}
+.up-ic{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.up-ic svg{width:26px;height:26px}
+.up-txt{font-size:12.5px;color:#4E5969}
+.up-txt b{color:#1E5EFF;font-weight:500}
+.up-sub{font-size:11px;color:#A6B0BE}
+.up-file{display:none;align-items:center;gap:8px;width:calc(100% - 24px);height:32px;padding:0 10px;
+ margin-top:4px;border:1px solid #E0E4EB;border-radius:4px;background:#fff;font-size:12px;color:#1D2129}
+.upzone.has .up-file{display:flex}
+.upzone.has .up-ic,.upzone.has .up-txt,.upzone.has .up-sub{display:none}
+.up-fn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-fs{color:#86909C}
+.up-x{border:none;background:transparent;color:#86909C;font-size:17px;line-height:1;cursor:pointer;
+ padding:2px 4px;border-radius:3px;font-family:inherit}
+.up-x:hover{color:#F53F3F;background:#F7F8FB}
+.m-foot{height:60px;display:flex;align-items:center;justify-content:flex-end;gap:10px;
+ padding:0 20px;border-top:1px solid #F0F2F5;flex:none}
+/* hint 可换行但不得挤压按钮：按钮固定不收缩、文字不折行 */
+.m-foot .hint{margin-right:auto;font-size:11px;color:#86909C;flex:1;min-width:0;line-height:1.5;
+ padding:6px 12px 6px 0;max-height:60px;overflow-y:auto}
+.m-foot .btn-can,.m-foot .btn-sub{flex:none;white-space:nowrap}
+/* 弹窗内文字链接（编码规则入口） */
+.lnk{color:#1E5EFF;text-decoration:none;margin-left:6px;white-space:nowrap;cursor:pointer}
+.lnk:hover{text-decoration:underline}
+/* 编码规则弹窗 */
+.modal.wide{width:660px}
+.rule-sec{border:1px solid #E9ECF2;border-radius:8px;padding:12px 14px 10px;margin-bottom:12px;background:#FCFCFD}
+.rule-sec:last-child{margin-bottom:0}
+.rule-hd{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.rule-hd b{font-size:13px;color:#1D2129;font-weight:500}
+.rule-hd span{font-size:11.5px;color:#86909C}
+.rule-body .fld{margin-bottom:8px}
+.rule-pv{margin-top:4px;padding:7px 10px;background:#F2F5FF;border-radius:4px;
+ font-family:Consolas,Menlo,monospace;font-size:12px;color:#1E5EFF;line-height:1.6}
+.btn-sub{height:32px;padding:0 18px;border-radius:4px;border:1px solid #1E5EFF;background:#1E5EFF;
+ color:#fff;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn-can{height:32px;padding:0 18px;border-radius:4px;border:1px solid #E0E4EB;background:#fff;
+ color:#1D2129;font-size:13px;cursor:pointer;font-family:inherit}
+.toast{position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#1D2129;color:#fff;
+ font-size:13px;padding:9px 18px;border-radius:4px;z-index:200;display:none}
+.toast.show{display:block}
+.undobar{position:fixed;right:20px;bottom:20px;z-index:210;display:none;align-items:center;gap:10px;
+ background:#1D2129;color:#fff;border-radius:6px;padding:9px 12px;font-size:12.5px;
+ box-shadow:0 6px 20px rgba(29,33,41,.2)}
+.undobar.show{display:flex}
+.undobar b{font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undobar button{border:none;background:transparent;color:#8DB4FF;cursor:pointer;font-family:inherit;
+ font-size:12.5px;padding:2px 4px}
+.undobar button:hover{color:#fff}
+.undobar .ub-x{color:#9AA4B2}
+
+.dw{position:fixed;top:56px;right:0;bottom:0;width:392px;background:#fff;
+ border-left:1px solid #E9ECF2;box-shadow:-8px 0 28px rgba(13,23,38,.09);
+ transform:translateX(102%);transition:transform .22s ease;z-index:60;
+ display:flex;flex-direction:column}
+.dw.show{transform:none}
+.dw-hd{padding:14px 16px 12px;border-bottom:1px solid #E9ECF2;position:relative}
+.dw-tt{font-size:14px;font-weight:600;color:#1D2129;padding-right:26px;font-family:Consolas,Menlo,monospace}
+.dw-sub{font-size:12px;color:#86909C;margin-top:3px}
+.dw-x{position:absolute;right:12px;top:12px;width:24px;height:24px;border:none;background:none;
+ font-size:18px;line-height:1;color:#86909C;cursor:pointer;border-radius:4px}
+.dw-x:hover{background:#F2F3F5;color:#1D2129}
+.dw-body{flex:1;overflow-y:auto;padding:4px 16px 12px}
+.kv{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed #F0F1F4;font-size:12px;align-items:flex-start}
+.kv:last-child{border-bottom:none}
+.kv>span{width:84px;flex:none;color:#86909C;line-height:22px}
+.kv>div{flex:1;color:#1D2129;word-break:break-all;line-height:22px;min-width:0}
+.sec-t{font-size:11px;color:#86909C;margin:14px 0 4px;letter-spacing:.5px;
+ display:flex;align-items:center;gap:6px}
+.sec-t b{font-weight:600;color:#4E5969;font-size:11px}
+.task-card{border:1px solid #E9ECF2;border-radius:6px;padding:10px 12px;margin:8px 0;background:#FAFBFC}
+.task-card .th{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#1D2129;
+ margin-bottom:6px;font-family:Consolas,Menlo,monospace}
+.task-card .row{display:flex;font-size:12px;color:#4E5969;padding:3px 0}
+.task-card .row span{width:74px;color:#86909C;flex:none}
+.dw-link{display:inline-block;margin-top:6px;font-size:12px;color:#1E5EFF;text-decoration:none}
+.dw-link:hover{text-decoration:underline}
+.dw-foot{border-top:1px solid #E9ECF2;padding:10px 16px 14px;background:#fff;flex:none}
+.dw-note{font-size:11px;color:#9AA4B2;line-height:1.6;margin-bottom:10px}
+.dw-ops{display:flex;gap:8px;flex-wrap:wrap}
+.dw-btn{height:30px;padding:0 14px;border:1px solid #E0E4EB;background:#fff;border-radius:4px;
+ font-size:12px;color:#4E5969;cursor:pointer;font-family:inherit}
+.dw-btn:hover{border-color:#1E5EFF;color:#1E5EFF}
+.dw-btn.pri{background:#1E5EFF;border-color:#1E5EFF;color:#fff}
+.dw-btn.pri:hover{background:#1750DB}
+.dw-btn.danger:hover{border-color:#F53F3F;color:#F53F3F}
+.drq{font-size:11px;color:#9AA4B2;line-height:1.65;padding:6px 0 8px}
+.kpi4{display:flex;gap:6px;margin:8px 0 4px}
+.kpi4>div{flex:1;background:#F7F8FB;border-radius:4px;padding:7px 9px;min-width:0}
+.kpi4 b{display:block;font-size:15px;font-weight:600;line-height:1.35;color:#1D2129}
+.kpi4 span{font-size:10.5px;color:#86909C}
+.chain{display:flex;align-items:center;gap:5px;margin:6px 0 2px;flex-wrap:wrap}
+.chain span{font-size:11px;color:#1E5EFF;background:#EBF1FF;border:1px solid #D6E4FF;
+ border-radius:3px;padding:2px 7px}
+.chain i{font-style:normal;color:#C9CDD4;font-size:10px}
+.dwr{border:1px solid #E9ECF2;border-radius:5px;padding:7px 9px;margin:6px 0;background:#fff}
+.dwr.f{background:#FFF8F8;border-color:#FFD8D3}
+.dwr.d{background:#FFFBF2;border-color:#FFE3BC}
+.dwr-h{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#1D2129;
+ font-family:Consolas,Menlo,monospace;line-height:1.4}
+.dwr-h em{font-style:normal;color:#86909C;flex:none}
+.dwr-h .tg{margin-left:auto;font-size:10.5px;padding:1px 6px;border-radius:3px;flex:none}
+.dwr-b{font-size:11px;color:#4E5969;margin-top:4px;line-height:1.6;word-break:break-all}
+.dwr-x{font-size:11px;color:#F53F3F;margin-top:4px;line-height:1.6}
+</style></head><body>
+<div class="app" id="app">
+<aside class="sidebar">
+  <a class="logo" href="P14_中控地图.html" title="擎仓机器人 · 返回中控地图"><img class="mk" src="assets/brand-mark.png" alt="北京擎仓机器人"><span class="name">WCS 调度系统</span></a>
+  <div class="nav">
+<div class="nav-parent" data-lv="1" title="仪表盘"><i class="ic"></i><span class="name">仪表盘</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P26_运营仪表盘.html">运营仪表盘</a>
+</div>
+<div class="nav-parent" data-lv="1" title="仓库管理"><i class="ic"></i><span class="name">仓库管理</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P21_仓库管理.html">仓库管理</a>
+<a class="nav-leaf" href="P22_库区管理.html">库区管理</a>
+</div>
+<div class="nav-parent" data-lv="1" title="库位管理"><i class="ic"></i><span class="name">库位管理</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P06_库位台账.html">库位台账</a>
+<a class="nav-leaf" href="P28_作业点绑定.html">作业点绑定</a>
+<a class="nav-leaf" href="P23_货架类型.html">货架类型</a>
+<a class="nav-leaf" href="P24_货架管理.html">货架管理</a>
+<a class="nav-leaf" href="P08_库存管理.html">库存管理</a>
+</div>
+<div class="nav-parent" data-lv="1" title="载具管理"><i class="ic"></i><span class="name">载具管理</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P17_载具类型.html">载具类型</a>
+<a class="nav-leaf" href="P07_载具维护.html">载具维护</a>
+</div>
+<div class="nav-parent open active" data-lv="1" title="任务管理"><i class="ic"></i><span class="name">任务管理</span><i class="caret">▾</i></div>
+<div class="nav-sub">
+<a class="nav-leaf" href="P01_任务池.html">任务池</a>
+<a class="nav-leaf on" href="P02_手动建单.html">手动建单</a>
+<a class="nav-leaf" href="P15_机器人任务.html">机器人任务</a>
+</div>
+<div class="nav-parent" data-lv="1" title="日志管理"><i class="ic"></i><span class="name">日志管理</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P03_作业日志查询.html">作业日志查询</a>
+<a class="nav-leaf" href="P29_机器人状态上报日志.html">机器人状态上报日志</a>
+</div>
+<div class="nav-parent" data-lv="1" title="设备管理"><i class="ic"></i><span class="name">设备管理</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<div class="nav-parent lv2" data-lv="2" title="机器人"><span class="name">机器人</span><i class="caret">▾</i></div>
+<div class="nav-sub lv3 hide">
+<a class="nav-leaf lv3" href="P04_机器人管理.html">机器人管理</a>
+<a class="nav-leaf lv3" href="P12_机器人型号.html">机器人型号</a>
+<a class="nav-leaf lv3" href="P27_机器人目标对象配置.html">机器人目标对象配置</a>
+<a class="nav-leaf lv3" href="P05_自身库配置.html">自身库配置</a>
+</div>
+<div class="nav-parent lv2" data-lv="2" title="充电桩"><span class="name">充电桩</span><i class="caret">▾</i></div>
+<div class="nav-sub lv3 hide">
+<a class="nav-leaf lv3" href="P25_充电桩类型.html">充电桩类型</a>
+<a class="nav-leaf lv3" href="P11_充电桩管理.html">充电桩管理</a>
+</div>
+</div>
+<div class="nav-parent" data-lv="1" title="地图管理"><i class="ic"></i><span class="name">地图管理</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P09_地图版本管理.html">地图版本管理</a>
+<a class="nav-leaf" href="P14_中控地图.html">中控地图</a>
+</div>
+<div class="nav-parent" data-lv="1" title="调度策略"><i class="ic"></i><span class="name">调度策略</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P10_调度策略设置.html">调度策略设置</a>
+<a class="nav-leaf" href="P13_智能充电配置.html">智能充电配置</a>
+</div>
+<div class="nav-parent" data-lv="1" title="系统维护"><i class="ic"></i><span class="name">系统维护</span><i class="caret">▾</i></div>
+<div class="nav-sub hide">
+<a class="nav-leaf" href="P18_用户维护.html">用户维护</a>
+<a class="nav-leaf" href="P19_角色维护.html">角色维护</a>
+<a class="nav-leaf" href="P20_权限维护.html">权限维护</a>
+</div>
+  </div>
+  <div class="side-foot">系统版本 v1.2.0 · 生产环境</div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <button class="icon-btn" id="btn-nav" title="收起 / 展开菜单">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4E5969" stroke-width="1.4" stroke-linecap="round">
+        <path d="M2 4h12M2 8h12M2 12h12"/></svg>
+    </button>
+    <div class="crumb">任务管理<span class="sep">/</span><span class="last">手动建单</span></div>
+    <div class="spacer"></div>
+    <div class="whsel">
+      <select id="wh-now" title="仓库切换：只显示当前登录人所属组织下有权限的仓库">
+        <option value="ALL">全部仓库</option>
+        <option value="WH-01">WH-01 · 平顶山主仓</option><option value="WH-02">WH-02 · 二号成品仓</option><option value="WH-03">WH-03 · 备件缓存仓</option>
+      </select>
+    </div>
+    <button class="icon-btn" id="btn-full" title="全屏">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4E5969" stroke-width="1.4" stroke-linecap="round">
+        <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>
+    </button>
+    <div class="user" id="user" tabindex="0" title="账号与登录">
+      <span class="avatar">陈</span><span id="user-name">陈钱宽</span>
+      <svg class="caret" width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="#86909C" stroke-width="1.4"
+        stroke-linecap="round"><path d="M2 4l3 3 3-3"/></svg>
+      <div class="umenu" id="umenu">
+        <div class="um-hd"><b id="um-name">陈钱宽</b><span id="um-role">系统管理员 · admin</span></div>
+        <div class="um-it" data-um="profile" id="um-profile">
+          <i><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="8" cy="5.6" r="2.7"/><path d="M2.8 13.4c.5-2.6 2.7-4.1 5.2-4.1s4.7 1.5 5.2 4.1"/></svg></i>
+          个人中心</div>
+        <div class="um-it" data-um="pwd" id="um-pwd">
+          <i><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="2.5" y="7" width="11" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></i>
+          修改密码</div>
+        <div class="um-it out" data-um="out" id="um-out">
+          <i><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"
+            stroke-linecap="round"><path d="M9.5 2.5H4a1.5 1.5 0 00-1.5 1.5v8A1.5 1.5 0 004 13.5h5.5"/>
+            <path d="M11 5.5L13.5 8 11 10.5M13.5 8H6.5"/></svg></i>
+          退出登录</div>
+      </div>
+    </div>
+  </div>
+<div class="overlay" id="ov-profile">
+  <div class="modal" style="width:520px">
+    <div class="m-head"><h3>个人中心</h3><button class="m-x" data-close>&times;</button></div>
+    <div class="m-body">
+      <div class="fld"><label>登录账号</label><input type="text" class="ro" id="pf-acc" readonly></div>
+      <div class="fld"><label>姓名</label><input type="text" class="ro" id="pf-name" readonly></div>
+      <div class="fld w2"><label>所属组织</label><input type="text" class="ro" id="pf-org" readonly></div>
+      <div class="fld w2"><label>可见仓库（由所属组织决定）</label>
+        <input type="text" class="ro" id="pf-whs" readonly></div>
+      <div class="fld w2"><label>说明</label><textarea class="ro" id="pf-note" readonly
+        style="height:104px"></textarea></div>
+    </div>
+    <div class="m-foot"><span class="hint">组织与可见仓库由管理员在「用户维护」中设置，账号内不可自行切换</span>
+      <button class="btn-sub" data-close>知道了</button></div>
+  </div>
+</div>
+<div class="overlay" id="ov-pwd">
+  <div class="modal" style="width:460px">
+    <div class="m-head"><h3>修改密码</h3><button class="m-x" data-close>&times;</button></div>
+    <div class="m-body">
+      <div class="fld w2"><label>当前密码<em>*</em></label><input type="password" id="pwd-old" placeholder="请输入当前密码"></div>
+      <div class="fld w2"><label>新密码<em>*</em></label><input type="password" id="pwd-new" placeholder="8 ~ 20 位，含大小写字母与数字"></div>
+      <div class="fld w2"><label>确认新密码<em>*</em></label><input type="password" id="pwd-rep" placeholder="再次输入新密码"></div>
+      <div class="fld w2"><label>密码规则</label>
+        <input type="text" class="ro" value="8 ~ 20 位 · 须含大小写字母与数字 · 不得与前 3 次相同" readonly></div>
+      <div class="pwd-msg" id="pwd-msg"></div>
+    </div>
+    <div class="m-foot"><span class="hint">修改后下次登录生效，当前会话保持</span>
+      <button class="btn-can" data-close>取消</button>
+      <button class="btn-sub" id="pwd-ok">确认修改</button></div>
+  </div>
+</div>
+<div class="overlay" id="ov-out">
+  <div class="modal" style="width:420px">
+    <div class="m-head"><h3>退出登录</h3><button class="m-x" data-close>&times;</button></div>
+    <div class="m-body">
+      <div class="out-txt">确认退出当前账号 <b id="out-name">陈钱宽（admin）</b>？</div>
+      <div class="out-tip">退出后回到登录页，未保存的编辑内容将丢失；作业任务仍由调度照常执行。</div>
+    </div>
+    <div class="m-foot"><span class="hint">本次登录会话将立即失效</span>
+      <button class="btn-can" data-close>继续留在本页</button>
+      <button class="btn-sub" id="out-ok">退出并返回登录</button></div>
+  </div>
+</div>
+  <div class="content">
+    
+    <h1>手动建单</h1>
+    <div class="desc">手动建单是任务池的第二条通路：按订单批量生成或导入 Excel 清单，逐行校验后通过的行写入任务池</div>
+    <div class="notice"><i class="ndot"></i><div><div class="nt">本页只负责「建单 → 校验 → 入池」，不直接派车；入池后由调度算法按巷道合单生成机器人任务，见「机器人任务」</div><div class="nt">校验链四级：字段（必填 / 格式 / 枚举 / 箱号批内唯一）→ 库位（存在 / 已绑定点位 / 未锁定）→ 库存（SKU 一致 / 可用箱数充足）→ 唯一性（批内重复 / 与池内未完成任务重复），任一级失败即终止该行</div><div class="nt">行级落库：通过行立即写入任务池并生成 WCS 订单号；失败行与重复行不入池，批次详情里给出行号、失败环节与原因</div><div class="nt">唯一性校验与上游下发共用同一套规则：同一「外部订单号 + 作业点位」在池内未完成时不得重复接入，重复下发同样被拒</div></div></div>
+    
+    
+    <div class="card table-wrap">
+      <div class="card-head"><h2>建单批次</h2><div class="head-tools"><label class="filter"><span>建单方式：</span><select data-col="1" data-label="建单方式"><option>全部</option><option>订单生成</option><option>Excel 导入</option><option>手工逐条</option></select><i>▾</i></label><label class="filter"><span>批次状态：</span><select data-col="9" data-label="批次状态"><option>全部</option><option>处理中</option><option>已完成</option><option>部分失败</option></select><i>▾</i></label><input class="search" id="q" placeholder="搜索批次号 / 源文件名" aria-label="搜索批次号 / 源文件名"><button class="tool-btn" id="btn-reset" title="清空全部筛选条件与搜索词">重置</button><button class="tool-btn" id="btn-cols">自定义字段 ▾</button><button class="tool-btn" id="btn-restore" title="放弃本次演示中的增删改，恢复初始数据">恢复默认</button><button class="tool-btn" id="btn-alt">下载模板</button><button class="btn pri" id="btn-main">新建批次</button></div></div>
+      <div class="colset" id="colset">
+        <div class="t">自定义字段 · 勾选需要显示的列</div>
+        <label><input type="checkbox" data-c="0" checked>批次号</label><label><input type="checkbox" data-c="1" checked>建单方式</label><label><input type="checkbox" data-c="2" checked>源文件 / 订单范围</label><label><input type="checkbox" data-c="3" checked>提交行数</label><label><input type="checkbox" data-c="4" checked>通过</label><label><input type="checkbox" data-c="5" checked>失败</label><label><input type="checkbox" data-c="6" checked>重复拦截</label><label><input type="checkbox" data-c="7" checked>生成时间</label><label><input type="checkbox" data-c="8" checked>操作人</label><label><input type="checkbox" data-c="9" checked>批次状态</label>
+      </div>
+      <table data-labels="[&quot;批次号&quot;, &quot;建单方式&quot;, &quot;源文件 / 订单范围&quot;, &quot;提交行数&quot;, &quot;通过&quot;, &quot;失败&quot;, &quot;重复拦截&quot;, &quot;生成时间&quot;, &quot;操作人&quot;, &quot;批次状态&quot;]"
+             data-forms="[{&quot;l&quot;: &quot;上传文件（.xlsx）&quot;, &quot;k&quot;: &quot;upload&quot;, &quot;o&quot;: null}, {&quot;l&quot;: &quot;作业点位来源&quot;, &quot;k&quot;: &quot;ro&quot;, &quot;o&quot;: null}, {&quot;l&quot;: &quot;备注&quot;, &quot;k&quot;: &quot;textarea&quot;, &quot;o&quot;: null}]"><colgroup><col style="width:11.46%"><col style="width:8.33%"><col style="width:14.93%"><col style="width:6.25%"><col style="width:5.03%"><col style="width:5.03%"><col style="width:6.60%"><col style="width:13.19%"><col style="width:7.29%"><col style="width:7.64%"><col style="width:10.07%"></colgroup>
+        <thead><tr><th class="sortable asc" data-i="0">批次号<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="1">建单方式<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="2">源文件 / 订单范围<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="3">提交行数<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="4">通过<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="5">失败<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="6">重复拦截<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="7">生成时间<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="8">操作人<span class="sort"><i>▲</i><i>▼</i></span></th><th class="sortable" data-i="9">批次状态<span class="sort"><i>▲</i><i>▼</i></span></th><th>操作</th></tr></thead>
+        <tbody id="tbody"><tr data-wh="WH-02" data-cells="[&quot;IMP-20261124-07&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0031 ~ 0035&quot;, &quot;24&quot;, &quot;24&quot;, &quot;0&quot;, &quot;0&quot;, &quot;2026-11-24 16:40:02&quot;, &quot;陈钱宽&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" title="IMP-20261124-07" data-ro="1">IMP-20261124-07</td><td>订单生成</td><td title="WO-20261124-0031 ~ 0035">WO-20261124-0031 ~ 0035</td><td>24</td><td>24</td><td>0</td><td>0</td><td title="2026-11-24 16:40:02">2026-11-24 16:40:02</td><td>陈钱宽</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-dw="1" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="重新导入">重新导入</a></span></td></tr><tr data-wh="WH-01" data-cells="[&quot;IMP-20261124-06&quot;, &quot;Excel 导入&quot;, &quot;1124 补货任务清单.xlsx&quot;, &quot;12&quot;, &quot;8&quot;, &quot;3&quot;, &quot;1&quot;, &quot;2026-11-24 15:12:31&quot;, &quot;李工&quot;, &quot;部分失败&quot;, &quot;&quot;]"><td class="k" title="IMP-20261124-06" data-ro="1">IMP-20261124-06</td><td>Excel 导入</td><td title="1124 补货任务清单.xlsx">1124 补货任务清单.xlsx</td><td>12</td><td>8</td><td>3</td><td>1</td><td title="2026-11-24 15:12:31">2026-11-24 15:12:31</td><td>李工</td><td><span class="st"><span class="dot" style="background:#F53F3F"></span>部分失败</span></td><td><span class="op"><a href="#" class="row-op" data-dw="1" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="重新导入">重新导入</a></span></td></tr><tr data-wh="WH-01" data-cells="[&quot;IMP-20261124-05&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0025 ~ 0029&quot;, &quot;18&quot;, &quot;18&quot;, &quot;0&quot;, &quot;0&quot;, &quot;2026-11-24 14:05:58&quot;, &quot;陈钱宽&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" title="IMP-20261124-05" data-ro="1">IMP-20261124-05</td><td>订单生成</td><td title="WO-20261124-0025 ~ 0029">WO-20261124-0025 ~ 0029</td><td>18</td><td>18</td><td>0</td><td>0</td><td title="2026-11-24 14:05:58">2026-11-24 14:05:58</td><td>陈钱宽</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-dw="1" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="重新导入">重新导入</a></span></td></tr><tr data-wh="WH-01" data-cells="[&quot;IMP-20261124-04&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0021 ~ 0024&quot;, &quot;16&quot;, &quot;16&quot;, &quot;0&quot;, &quot;0&quot;, &quot;2026-11-24 13:20:44&quot;, &quot;陈钱宽&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" title="IMP-20261124-04" data-ro="1">IMP-20261124-04</td><td>订单生成</td><td title="WO-20261124-0021 ~ 0024">WO-20261124-0021 ~ 0024</td><td>16</td><td>16</td><td>0</td><td>0</td><td title="2026-11-24 13:20:44">2026-11-24 13:20:44</td><td>陈钱宽</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-dw="1" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="重新导入">重新导入</a></span></td></tr><tr data-wh="WH-01" data-cells="[&quot;IMP-20261124-03&quot;, &quot;Excel 导入&quot;, &quot;1124 空箱回收.xlsx&quot;, &quot;35&quot;, &quot;35&quot;, &quot;0&quot;, &quot;0&quot;, &quot;2026-11-24 11:38:12&quot;, &quot;李工&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" title="IMP-20261124-03" data-ro="1">IMP-20261124-03</td><td>Excel 导入</td><td title="1124 空箱回收.xlsx">1124 空箱回收.xlsx</td><td>35</td><td>35</td><td>0</td><td>0</td><td title="2026-11-24 11:38:12">2026-11-24 11:38:12</td><td>李工</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-dw="1" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="重新导入">重新导入</a></span></td></tr><tr data-wh="WH-01" data-cells="[&quot;IMP-20261124-02&quot;, &quot;Excel 导入&quot;, &quot;1124 A区拣货.xlsx&quot;, &quot;14&quot;, &quot;10&quot;, &quot;3&quot;, &quot;1&quot;, &quot;2026-11-24 10:02:09&quot;, &quot;李工&quot;, &quot;部分失败&quot;, &quot;&quot;]"><td class="k" title="IMP-20261124-02" data-ro="1">IMP-20261124-02</td><td>Excel 导入</td><td title="1124 A区拣货.xlsx">1124 A区拣货.xlsx</td><td>14</td><td>10</td><td>3</td><td>1</td><td title="2026-11-24 10:02:09">2026-11-24 10:02:09</td><td>李工</td><td><span class="st"><span class="dot" style="background:#F53F3F"></span>部分失败</span></td><td><span class="op"><a href="#" class="row-op" data-dw="1" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="重新导入">重新导入</a></span></td></tr><tr data-wh="WH-01" data-cells="[&quot;IMP-20261124-01&quot;, &quot;订单生成&quot;, &quot;WO-20261124-0001 ~ 0010&quot;, &quot;40&quot;, &quot;40&quot;, &quot;0&quot;, &quot;0&quot;, &quot;2026-11-24 09:18:55&quot;, &quot;陈钱宽&quot;, &quot;已完成&quot;, &quot;&quot;]"><td class="k" title="IMP-20261124-01" data-ro="1">IMP-20261124-01</td><td>订单生成</td><td title="WO-20261124-0001 ~ 0010">WO-20261124-0001 ~ 0010</td><td>40</td><td>40</td><td>0</td><td>0</td><td title="2026-11-24 09:18:55">2026-11-24 09:18:55</td><td>陈钱宽</td><td><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></td><td><span class="op"><a href="#" class="row-op" data-dw="1" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="重新导入">重新导入</a></span></td></tr><tr data-wh="WH-01" data-cells="[&quot;IMP-20261123-12&quot;, &quot;手工逐条&quot;, &quot;逐条录入（12 行）&quot;, &quot;12&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;2026-11-23 21:04:17&quot;, &quot;李工&quot;, &quot;处理中&quot;, &quot;&quot;]"><td class="k" title="IMP-20261123-12" data-ro="1">IMP-20261123-12</td><td>手工逐条</td><td>逐条录入（12 行）</td><td>12</td><td>0</td><td>0</td><td>0</td><td title="2026-11-23 21:04:17">2026-11-23 21:04:17</td><td>李工</td><td><span class="st"><span class="dot" style="background:#1E5EFF"></span>处理中</span></td><td><span class="op"><a href="#" class="row-op" data-dw="1" data-op="详情">详情</a><span class="divider">｜</span><a href="#" class="row-op" data-op="重新导入">重新导入</a></span></td></tr></tbody>
+      </table>
+      <div class="pager">
+        <div class="left"><span>共 <b id="cnt">8</b> 条</span>
+          <select class="psel" id="psize" aria-label="每页条数">
+            <option value="10">10 条/页</option><option value="20">20 条/页</option>
+            <option value="50">50 条/页</option><option value="100">100 条/页</option>
+          </select></div>
+        <div class="pages" id="pages">
+          <button class="pg" data-pg="first" title="首页">«</button>
+          <button class="pg" data-pg="prev" title="上一页">‹</button>
+          <span id="pgnums" style="display:flex;gap:4px"></span>
+          <button class="pg" data-pg="next" title="下一页">›</button>
+          <button class="pg" data-pg="last" title="末页">»</button>
+          <span class="jump">跳至<input id="pjump" value="1" aria-label="跳转页码">页</span>
+        </div>
+      </div>
+    </div>
+    <div style="height:12px"></div>
+    <div class="copyright"><span>Copyright © 2026 北京擎仓机器人科技有限公司 版权所有</span><em>All Rights Reserved.</em></div>
+  </div>
+</div>
+</div>
+
+<div class="overlay" id="ov-main">
+  <div class="modal">
+    <div class="m-head"><h3>新建建单批次</h3><button class="m-x" data-close>&times;</button></div>
+    <div class="m-body"><div class="fld w2"><label>上传文件（.xlsx）<em>*</em></label><div class="upzone" tabindex="0" role="button" aria-label="上传订单文件"><input type="file" accept=".xlsx,.xls" hidden><div class="up-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1E5EFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/><path d="M12 16V4m0 0L8 8m4-4 4 4"/></svg></div><div class="up-txt">将文件拖到此处，或 <b>点击选择本地文件</b></div><div class="up-sub">.xlsx / .xls，单文件不超过 20 MB</div><div class="up-file"><span class="up-fn"></span><span class="up-fs"></span><button type="button" class="up-x" title="移除文件">&times;</button></div></div></div><div class="fld w2"><label>作业点位来源</label><input type="text" class="ro" value="清单「作业点位」列（库位编码，SKU 不在此列）" readonly></div><div class="fld w2"><label>备注</label><textarea placeholder="选填"></textarea></div></div>
+    <div class="m-foot"><span class="hint">提交后按「字段 → 库位 → 库存 → 唯一性」逐行校验，通过行立即写入任务池</span>
+      <button class="btn-can" data-close>取消</button>
+      <button class="btn-sub" data-submit="提交校验">提交校验</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-alt">
+  <div class="modal">
+    <div class="m-head"><h3>任务导入模板 V3 · 字段说明</h3><button class="m-x" data-close>&times;</button></div>
+    <div class="m-body"><div class="fld w2"><label>模板文件名</label><input type="text" class="ro" value="任务导入模板_V3.xlsx" readonly></div><div class="fld w2"><label>必填字段</label><input type="text" class="ro" value="作业点位（库位）、箱号、箱数、任务类型、优先级" readonly></div><div class="fld w2"><label>选填字段</label><input type="text" class="ro" value="外部订单号、要求完成时间、备注" readonly></div><div class="fld w2"><label>作业点位格式</label><input type="text" class="ro" value="库位 LOC-{货架}-{层:2}-{列:2}，须存在于库位主数据且已绑定作业点位；SKU 走库存校验，不进本列" readonly></div><div class="fld w2"><label>箱号格式</label><input type="text" class="ro" value="BOX-nnn，同一批次内唯一" readonly></div><div class="fld w2"><label>任务类型枚举</label><input type="text" class="ro" value="拣货出库 / 补货入位 / 空箱回收" readonly></div><div class="fld w2"><label>优先级枚举</label><input type="text" class="ro" value="高 / 中 / 低" readonly></div><div class="fld w2"><label>校验顺序</label><input type="text" class="ro" value="字段 → 库位 → 库存 → 唯一性，任一级失败即终止该行" readonly></div><div class="fld w2"><label>唯一性规则</label><input type="text" class="ro" value="同一「外部订单号 + 作业点位」在任务池未完成时不得重复接入" readonly></div><div class="fld w2"><label>落库规则</label><input type="text" class="ro" value="行级落库：通过行立即入池并生成 WCS 订单号，失败行不入池" readonly></div><div class="fld w2"><label>单批上限</label><input type="text" class="ro" value="5,000 行 / 20 MB，超出请拆分上传" readonly></div></div>
+    <div class="m-foot"><span class="hint">模板为行级校验：通过行直接入任务池，失败与重复行列在批次详情里</span>
+      <button class="btn-can" data-close>取消</button>
+      <button class="btn-sub" data-submit="下载模板">下载模板</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-row">
+  <div class="modal">
+    <div class="m-head"><h3>详情</h3><button class="m-x" data-close>&times;</button></div>
+    <div class="m-body"></div>
+    <div class="m-foot"><span class="hint">字段随页面列配置生成，修改后点保存即时生效，结果在顶部提示</span>
+      <button class="btn-can" data-close>取消</button>
+      <button class="btn-sub" id="row-save">保存</button></div>
+  </div>
+</div>
+<div class="overlay" id="ov-act">
+  <div class="modal" style="width:440px">
+    <div class="m-head"><h3 id="act-title">操作确认</h3><button class="m-x" data-close>&times;</button></div>
+    <div class="m-body" style="display:block">
+      <div class="cfm-task" id="act-task"></div>
+      <div class="cfm-b" id="act-b"></div>
+      <div class="cfm-warn" id="act-warn"></div>
+    </div>
+    <div class="m-foot"><span class="hint">操作人与时间记入作业日志</span>
+      <button class="btn-can" data-close>取消</button>
+      <button class="btn-sub" id="act-ok">确认</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+
+<div class="dw" id="dw">
+  <div class="dw-hd">
+    <div class="dw-tt"></div>
+    <div class="dw-sub"></div>
+    <button class="dw-x" title="关闭">&times;</button>
+  </div>
+  <div class="dw-body"></div>
+  <div class="dw-foot">
+    <div class="dw-note">行级落库：通过行立即入池，失败行留在批次里；重复行由唯一性校验拦截，与上游重复下发共用同一套规则。</div>
+    <div class="dw-ops"><button class="dw-btn pri" data-act="下载明细">下载明细</button><button class="dw-btn" data-act="重新导入">重新导入</button><button class="dw-btn" data-act="关闭">关闭</button></div>
+  </div>
+</div>
+<div class="drw-pool" style="display:none"><div class="drw-data" data-key="IMP-20261124-07" data-sub="订单生成 · WO-20261124-0031 ~ 0035 · 操作人 陈钱宽" style="display:none">
+<div class="sec-t"><b>批次</b>· 建单 → 校验 → 入池</div>
+<div class="kv"><span>批次号</span><div>IMP-20261124-07</div></div>
+<div class="kv"><span>建单方式</span><div>订单生成</div></div>
+<div class="kv"><span>源文件 / 范围</span><div>WO-20261124-0031 ~ 0035</div></div>
+<div class="kv"><span>操作人</span><div>陈钱宽</div></div>
+<div class="kv"><span>生成时间</span><div>2026-11-24 16:40:02</div></div>
+<div class="kv"><span>批次状态</span><div><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></div></div>
+
+<div class="kpi4">
+  <div><b>24</b><span>提交行数</span></div>
+  <div><b style="color:#00B42A">24</b><span>通过</span></div>
+  <div><b style="color:#F53F3F">0</b><span>失败</span></div>
+  <div><b style="color:#FF7D00">0</b><span>重复拦截</span></div>
+</div>
+<div class="sec-t"><b>校验链</b>· 任一级失败即终止该行</div>
+<div class="chain">
+  <span>字段</span><i>→</i><span>库位</span><i>→</i><span>库存</span><i>→</i><span>唯一性</span>
+</div>
+<div class="drq">必填 / 格式 / 枚举 / 箱号批内唯一 → 库位存在 / 已绑定点位 / 未锁定 →
+  SKU 一致 / 可用箱数充足 → 批内重复 / 与池内未完成任务重复</div>
+<div class="sec-t"><b>逐行结果</b>· 共 24 行</div>
+<div class="drq" style="padding:14px 0">本批全部通过，共 24 行已写入任务池；逐行明细可点「下载明细」导出。</div>
+<div class="drq">通过行已写入「任务池」并由系统生成 WCS 订单号；失败与重复行不入池，
+  修正源文件后重新导入即可，重复行不会产生第二条任务。</div></div><div class="drw-data" data-key="IMP-20261124-06" data-sub="Excel 导入 · 1124 补货任务清单.xlsx · 操作人 李工" style="display:none">
+<div class="sec-t"><b>批次</b>· 建单 → 校验 → 入池</div>
+<div class="kv"><span>批次号</span><div>IMP-20261124-06</div></div>
+<div class="kv"><span>建单方式</span><div>Excel 导入</div></div>
+<div class="kv"><span>源文件 / 范围</span><div>1124 补货任务清单.xlsx</div></div>
+<div class="kv"><span>操作人</span><div>李工</div></div>
+<div class="kv"><span>生成时间</span><div>2026-11-24 15:12:31</div></div>
+<div class="kv"><span>批次状态</span><div><span class="st"><span class="dot" style="background:#F53F3F"></span>部分失败</span></div></div>
+
+<div class="kpi4">
+  <div><b>12</b><span>提交行数</span></div>
+  <div><b style="color:#00B42A">8</b><span>通过</span></div>
+  <div><b style="color:#F53F3F">3</b><span>失败</span></div>
+  <div><b style="color:#FF7D00">1</b><span>重复拦截</span></div>
+</div>
+<div class="sec-t"><b>校验链</b>· 任一级失败即终止该行</div>
+<div class="chain">
+  <span>字段</span><i>→</i><span>库位</span><i>→</i><span>库存</span><i>→</i><span>唯一性</span>
+</div>
+<div class="drq">必填 / 格式 / 枚举 / 箱号批内唯一 → 库位存在 / 已绑定点位 / 未锁定 →
+  SKU 一致 / 可用箱数充足 → 批内重复 / 与池内未完成任务重复</div>
+<div class="sec-t"><b>逐行结果</b>· 共 12 行</div>
+
+<div class="dwr">
+  <div class="dwr-h"><em>#1</em>WO-20261124-0061
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-A01-01-10 · SKU-8823011 · BOX-101 ~ 103 · 3 箱 · 补货入位 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#2</em>WO-20261124-0062
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-A01-02-03 · SKU-8823012 · BOX-104 ~ 106 · 3 箱 · 补货入位 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#3</em>WO-20261124-0063
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-A02-02-06 · SKU-5510021 · BOX-107 ~ 111 · 5 箱 · 补货入位 · 高优先级</div>
+  
+  
+</div>
+<div class="dwr f">
+  <div class="dwr-h"><em>#4</em>WO-20261124-0064
+    <span class="tg" style="background:#FFECE8;color:#F53F3F">失败</span></div>
+  <div class="dwr-b">LOC-B01-01-04 · SKU-7710040 · BOX-103 · 1 箱 · 补货入位 · 中优先级</div>
+  <div class="dwr-b">失败环节：字段</div>
+  <div class="dwr-x">箱号 BOX-103 与第 1 行重复（批内箱号须唯一）</div>
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#5</em>WO-20261124-0065
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-B01-04-08 · SKU-7710045 · BOX-115 ~ 116 · 2 箱 · 补货入位 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#6</em>WO-20261124-0066
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-B02-01-03 · SKU-7710050 · BOX-117 ~ 121 · 5 箱 · 补货入位 · 高优先级</div>
+  
+  
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#7</em>WO-20261124-0067
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-B02-03-09 · SKU-5510044 · BOX-122 ~ 125 · 4 箱 · 补货入位 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr f">
+  <div class="dwr-h"><em>#8</em>WO-20261124-0068
+    <span class="tg" style="background:#FFECE8;color:#F53F3F">失败</span></div>
+  <div class="dwr-b">LOC-B02-04-06 · SKU-7710055 · BOX-126 ~ 128 · 3 箱 · 补货入位 · 中优先级</div>
+  <div class="dwr-b">失败环节：库位</div>
+  <div class="dwr-x">库位库存状态为「锁定」，不可出库</div>
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#9</em>WO-20261124-0069
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-A02-03-08 · SKU-7710033 · BOX-129 ~ 131 · 3 箱 · 补货入位 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#10</em>WO-20261124-0070
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-B01-03-07 · SKU-6600025 · BOX-135 ~ 137 · 3 箱 · 补货入位 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr d">
+  <div class="dwr-h"><em>#11</em>WO-20261124-0031
+    <span class="tg" style="background:#FFF7E8;color:#FF7D00">重复</span></div>
+  <div class="dwr-b">LOC-A01-03-03 · SKU-8823015 · BOX-132 ~ 134 · 3 箱 · 补货入位 · 高优先级</div>
+  <div class="dwr-b">失败环节：唯一性</div>
+  <div class="dwr-x">与任务池 WCS-0031 重复（同一外部单号 + 作业点位，池内未完成）</div>
+</div>
+<div class="dwr f">
+  <div class="dwr-h"><em>#12</em>WO-20261124-0071
+    <span class="tg" style="background:#FFECE8;color:#F53F3F">失败</span></div>
+  <div class="dwr-b">LOC-A01-05-03 · SKU-8823020 · BOX-138 ~ 139 · 2 箱 · 补货入位 · 低优先级</div>
+  <div class="dwr-b">失败环节：库存</div>
+  <div class="dwr-x">可用箱数不足（库存 9 / 需 2，其中 8 箱已被 WCS-0043 预占）</div>
+</div>
+<div class="drq">通过行已写入「任务池」并由系统生成 WCS 订单号；失败与重复行不入池，
+  修正源文件后重新导入即可，重复行不会产生第二条任务。</div></div><div class="drw-data" data-key="IMP-20261124-05" data-sub="订单生成 · WO-20261124-0025 ~ 0029 · 操作人 陈钱宽" style="display:none">
+<div class="sec-t"><b>批次</b>· 建单 → 校验 → 入池</div>
+<div class="kv"><span>批次号</span><div>IMP-20261124-05</div></div>
+<div class="kv"><span>建单方式</span><div>订单生成</div></div>
+<div class="kv"><span>源文件 / 范围</span><div>WO-20261124-0025 ~ 0029</div></div>
+<div class="kv"><span>操作人</span><div>陈钱宽</div></div>
+<div class="kv"><span>生成时间</span><div>2026-11-24 14:05:58</div></div>
+<div class="kv"><span>批次状态</span><div><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></div></div>
+
+<div class="kpi4">
+  <div><b>18</b><span>提交行数</span></div>
+  <div><b style="color:#00B42A">18</b><span>通过</span></div>
+  <div><b style="color:#F53F3F">0</b><span>失败</span></div>
+  <div><b style="color:#FF7D00">0</b><span>重复拦截</span></div>
+</div>
+<div class="sec-t"><b>校验链</b>· 任一级失败即终止该行</div>
+<div class="chain">
+  <span>字段</span><i>→</i><span>库位</span><i>→</i><span>库存</span><i>→</i><span>唯一性</span>
+</div>
+<div class="drq">必填 / 格式 / 枚举 / 箱号批内唯一 → 库位存在 / 已绑定点位 / 未锁定 →
+  SKU 一致 / 可用箱数充足 → 批内重复 / 与池内未完成任务重复</div>
+<div class="sec-t"><b>逐行结果</b>· 共 18 行</div>
+<div class="drq" style="padding:14px 0">本批全部通过，共 18 行已写入任务池；逐行明细可点「下载明细」导出。</div>
+<div class="drq">通过行已写入「任务池」并由系统生成 WCS 订单号；失败与重复行不入池，
+  修正源文件后重新导入即可，重复行不会产生第二条任务。</div></div><div class="drw-data" data-key="IMP-20261124-04" data-sub="订单生成 · WO-20261124-0021 ~ 0024 · 操作人 陈钱宽" style="display:none">
+<div class="sec-t"><b>批次</b>· 建单 → 校验 → 入池</div>
+<div class="kv"><span>批次号</span><div>IMP-20261124-04</div></div>
+<div class="kv"><span>建单方式</span><div>订单生成</div></div>
+<div class="kv"><span>源文件 / 范围</span><div>WO-20261124-0021 ~ 0024</div></div>
+<div class="kv"><span>操作人</span><div>陈钱宽</div></div>
+<div class="kv"><span>生成时间</span><div>2026-11-24 13:20:44</div></div>
+<div class="kv"><span>批次状态</span><div><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></div></div>
+
+<div class="kpi4">
+  <div><b>16</b><span>提交行数</span></div>
+  <div><b style="color:#00B42A">16</b><span>通过</span></div>
+  <div><b style="color:#F53F3F">0</b><span>失败</span></div>
+  <div><b style="color:#FF7D00">0</b><span>重复拦截</span></div>
+</div>
+<div class="sec-t"><b>校验链</b>· 任一级失败即终止该行</div>
+<div class="chain">
+  <span>字段</span><i>→</i><span>库位</span><i>→</i><span>库存</span><i>→</i><span>唯一性</span>
+</div>
+<div class="drq">必填 / 格式 / 枚举 / 箱号批内唯一 → 库位存在 / 已绑定点位 / 未锁定 →
+  SKU 一致 / 可用箱数充足 → 批内重复 / 与池内未完成任务重复</div>
+<div class="sec-t"><b>逐行结果</b>· 共 16 行</div>
+<div class="drq" style="padding:14px 0">本批全部通过，共 16 行已写入任务池；逐行明细可点「下载明细」导出。</div>
+<div class="drq">通过行已写入「任务池」并由系统生成 WCS 订单号；失败与重复行不入池，
+  修正源文件后重新导入即可，重复行不会产生第二条任务。</div></div><div class="drw-data" data-key="IMP-20261124-03" data-sub="Excel 导入 · 1124 空箱回收.xlsx · 操作人 李工" style="display:none">
+<div class="sec-t"><b>批次</b>· 建单 → 校验 → 入池</div>
+<div class="kv"><span>批次号</span><div>IMP-20261124-03</div></div>
+<div class="kv"><span>建单方式</span><div>Excel 导入</div></div>
+<div class="kv"><span>源文件 / 范围</span><div>1124 空箱回收.xlsx</div></div>
+<div class="kv"><span>操作人</span><div>李工</div></div>
+<div class="kv"><span>生成时间</span><div>2026-11-24 11:38:12</div></div>
+<div class="kv"><span>批次状态</span><div><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></div></div>
+
+<div class="kpi4">
+  <div><b>35</b><span>提交行数</span></div>
+  <div><b style="color:#00B42A">35</b><span>通过</span></div>
+  <div><b style="color:#F53F3F">0</b><span>失败</span></div>
+  <div><b style="color:#FF7D00">0</b><span>重复拦截</span></div>
+</div>
+<div class="sec-t"><b>校验链</b>· 任一级失败即终止该行</div>
+<div class="chain">
+  <span>字段</span><i>→</i><span>库位</span><i>→</i><span>库存</span><i>→</i><span>唯一性</span>
+</div>
+<div class="drq">必填 / 格式 / 枚举 / 箱号批内唯一 → 库位存在 / 已绑定点位 / 未锁定 →
+  SKU 一致 / 可用箱数充足 → 批内重复 / 与池内未完成任务重复</div>
+<div class="sec-t"><b>逐行结果</b>· 共 35 行</div>
+<div class="drq" style="padding:14px 0">本批全部通过，共 35 行已写入任务池；逐行明细可点「下载明细」导出。</div>
+<div class="drq">通过行已写入「任务池」并由系统生成 WCS 订单号；失败与重复行不入池，
+  修正源文件后重新导入即可，重复行不会产生第二条任务。</div></div><div class="drw-data" data-key="IMP-20261124-02" data-sub="Excel 导入 · 1124 A区拣货.xlsx · 操作人 李工" style="display:none">
+<div class="sec-t"><b>批次</b>· 建单 → 校验 → 入池</div>
+<div class="kv"><span>批次号</span><div>IMP-20261124-02</div></div>
+<div class="kv"><span>建单方式</span><div>Excel 导入</div></div>
+<div class="kv"><span>源文件 / 范围</span><div>1124 A区拣货.xlsx</div></div>
+<div class="kv"><span>操作人</span><div>李工</div></div>
+<div class="kv"><span>生成时间</span><div>2026-11-24 10:02:09</div></div>
+<div class="kv"><span>批次状态</span><div><span class="st"><span class="dot" style="background:#F53F3F"></span>部分失败</span></div></div>
+
+<div class="kpi4">
+  <div><b>14</b><span>提交行数</span></div>
+  <div><b style="color:#00B42A">10</b><span>通过</span></div>
+  <div><b style="color:#F53F3F">3</b><span>失败</span></div>
+  <div><b style="color:#FF7D00">1</b><span>重复拦截</span></div>
+</div>
+<div class="sec-t"><b>校验链</b>· 任一级失败即终止该行</div>
+<div class="chain">
+  <span>字段</span><i>→</i><span>库位</span><i>→</i><span>库存</span><i>→</i><span>唯一性</span>
+</div>
+<div class="drq">必填 / 格式 / 枚举 / 箱号批内唯一 → 库位存在 / 已绑定点位 / 未锁定 →
+  SKU 一致 / 可用箱数充足 → 批内重复 / 与池内未完成任务重复</div>
+<div class="sec-t"><b>逐行结果</b>· 共 14 行</div>
+
+<div class="dwr">
+  <div class="dwr-h"><em>#1</em>WO-20261124-0011
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-C01-01-05 · SKU-5510078 · BOX-201 ~ 203 · 3 箱 · 拣货出库 · 高优先级</div>
+  
+  
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#2</em>WO-20261124-0012
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-C01-01-07 · SKU-8823040 · BOX-204 ~ 205 · 2 箱 · 拣货出库 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr f">
+  <div class="dwr-h"><em>#3</em>WO-20261124-0013
+    <span class="tg" style="background:#FFECE8;color:#F53F3F">失败</span></div>
+  <div class="dwr-b">LOC-A01-09-01 · SKU-8823011 · BOX-206 · 1 箱 · 拣货出库 · 高优先级</div>
+  <div class="dwr-b">失败环节：字段</div>
+  <div class="dwr-x">库位编码格式不符（A01 货架仅 5 层，09 层越界）</div>
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#4</em>WO-20261124-0014
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-A01-05-03 · SKU-8823020 · BOX-207 ~ 209 · 3 箱 · 拣货出库 · 高优先级</div>
+  
+  
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#5</em>WO-20261124-0015
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-A01-04-03 · SKU-8823018 · BOX-210 ~ 212 · 3 箱 · 拣货出库 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#6</em>WO-20261124-0016
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-A01-01-03 · SKU-8823011 · BOX-213 ~ 215 · 3 箱 · 拣货出库 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr f">
+  <div class="dwr-h"><em>#7</em>WO-20261124-0017
+    <span class="tg" style="background:#FFECE8;color:#F53F3F">失败</span></div>
+  <div class="dwr-b">LOC-A02-01-05 · SKU-5510021 · BOX-216 ~ 219 · 4 箱 · 拣货出库 · 中优先级</div>
+  <div class="dwr-b">失败环节：库位</div>
+  <div class="dwr-x">库位未绑定点位，不可调度</div>
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#8</em>WO-20261124-0018
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-B01-02-04 · SKU-7710042 · BOX-220 ~ 222 · 3 箱 · 拣货出库 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#9</em>WO-20261124-0019
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-B01-04-08 · SKU-7710045 · BOX-223 ~ 227 · 5 箱 · 拣货出库 · 高优先级</div>
+  
+  
+</div>
+<div class="dwr f">
+  <div class="dwr-h"><em>#10</em>WO-20261124-0020
+    <span class="tg" style="background:#FFECE8;color:#F53F3F">失败</span></div>
+  <div class="dwr-b">— · SKU-8823011 · BOX-228 · 1 箱 · 拣货出库 · 中优先级</div>
+  <div class="dwr-b">失败环节：字段</div>
+  <div class="dwr-x">作业点位为空（必填：库位，且库位已绑定点位）</div>
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#11</em>WO-20261124-0021
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-B02-02-05 · SKU-6600031 · BOX-229 ~ 232 · 4 箱 · 拣货出库 · 高优先级</div>
+  
+  
+</div>
+<div class="dwr d">
+  <div class="dwr-h"><em>#12</em>WO-20261124-0042
+    <span class="tg" style="background:#FFF7E8;color:#FF7D00">重复</span></div>
+  <div class="dwr-b">LOC-C01-01-02 · SKU-6600112 · BOX-233 ~ 236 · 4 箱 · 拣货出库 · 高优先级</div>
+  <div class="dwr-b">失败环节：唯一性</div>
+  <div class="dwr-x">与任务池 WCS-0042 重复（同一外部单号 + 作业点位，池内未完成）</div>
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#13</em>WO-20261124-0022
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-B02-03-09 · SKU-5510044 · BOX-237 ~ 239 · 3 箱 · 拣货出库 · 中优先级</div>
+  
+  
+</div>
+<div class="dwr">
+  <div class="dwr-h"><em>#14</em>WO-20261124-0023
+    <span class="tg" style="background:#E8FFEA;color:#00B42A">通过</span></div>
+  <div class="dwr-b">LOC-A02-03-08 · SKU-7710033 · BOX-240 ~ 242 · 3 箱 · 拣货出库 · 中优先级</div>
+  
+  
+</div>
+<div class="drq">通过行已写入「任务池」并由系统生成 WCS 订单号；失败与重复行不入池，
+  修正源文件后重新导入即可，重复行不会产生第二条任务。</div></div><div class="drw-data" data-key="IMP-20261124-01" data-sub="订单生成 · WO-20261124-0001 ~ 0010 · 操作人 陈钱宽" style="display:none">
+<div class="sec-t"><b>批次</b>· 建单 → 校验 → 入池</div>
+<div class="kv"><span>批次号</span><div>IMP-20261124-01</div></div>
+<div class="kv"><span>建单方式</span><div>订单生成</div></div>
+<div class="kv"><span>源文件 / 范围</span><div>WO-20261124-0001 ~ 0010</div></div>
+<div class="kv"><span>操作人</span><div>陈钱宽</div></div>
+<div class="kv"><span>生成时间</span><div>2026-11-24 09:18:55</div></div>
+<div class="kv"><span>批次状态</span><div><span class="st"><span class="dot" style="background:#00B42A"></span>已完成</span></div></div>
+
+<div class="kpi4">
+  <div><b>40</b><span>提交行数</span></div>
+  <div><b style="color:#00B42A">40</b><span>通过</span></div>
+  <div><b style="color:#F53F3F">0</b><span>失败</span></div>
+  <div><b style="color:#FF7D00">0</b><span>重复拦截</span></div>
+</div>
+<div class="sec-t"><b>校验链</b>· 任一级失败即终止该行</div>
+<div class="chain">
+  <span>字段</span><i>→</i><span>库位</span><i>→</i><span>库存</span><i>→</i><span>唯一性</span>
+</div>
+<div class="drq">必填 / 格式 / 枚举 / 箱号批内唯一 → 库位存在 / 已绑定点位 / 未锁定 →
+  SKU 一致 / 可用箱数充足 → 批内重复 / 与池内未完成任务重复</div>
+<div class="sec-t"><b>逐行结果</b>· 共 40 行</div>
+<div class="drq" style="padding:14px 0">本批全部通过，共 40 行已写入任务池；逐行明细可点「下载明细」导出。</div>
+<div class="drq">通过行已写入「任务池」并由系统生成 WCS 订单号；失败与重复行不入池，
+  修正源文件后重新导入即可，重复行不会产生第二条任务。</div></div><div class="drw-data" data-key="IMP-20261123-12" data-sub="手工逐条 · 逐条录入（12 行） · 操作人 李工" style="display:none">
+<div class="sec-t"><b>批次</b>· 建单 → 校验 → 入池</div>
+<div class="kv"><span>批次号</span><div>IMP-20261123-12</div></div>
+<div class="kv"><span>建单方式</span><div>手工逐条</div></div>
+<div class="kv"><span>源文件 / 范围</span><div>逐条录入（12 行）</div></div>
+<div class="kv"><span>操作人</span><div>李工</div></div>
+<div class="kv"><span>生成时间</span><div>2026-11-23 21:04:17</div></div>
+<div class="kv"><span>批次状态</span><div><span class="st"><span class="dot" style="background:#1E5EFF"></span>处理中</span></div></div>
+
+<div class="kpi4">
+  <div><b>12</b><span>提交行数</span></div>
+  <div><b style="color:#00B42A">0</b><span>通过</span></div>
+  <div><b style="color:#F53F3F">0</b><span>失败</span></div>
+  <div><b style="color:#FF7D00">0</b><span>重复拦截</span></div>
+</div>
+<div class="sec-t"><b>校验链</b>· 任一级失败即终止该行</div>
+<div class="chain">
+  <span>字段</span><i>→</i><span>库位</span><i>→</i><span>库存</span><i>→</i><span>唯一性</span>
+</div>
+<div class="drq">必填 / 格式 / 枚举 / 箱号批内唯一 → 库位存在 / 已绑定点位 / 未锁定 →
+  SKU 一致 / 可用箱数充足 → 批内重复 / 与池内未完成任务重复</div>
+<div class="sec-t"><b>逐行结果</b>· 共 12 行</div>
+<div class="drq" style="padding:14px 0">本批全部通过，共 12 行已写入任务池；逐行明细可点「下载明细」导出。</div>
+<div class="drq">通过行已写入「任务池」并由系统生成 WCS 订单号；失败与重复行不入池，
+  修正源文件后重新导入即可，重复行不会产生第二条任务。</div></div></div>
+<script>window.WAREHOUSES=[{"code": "WH-01", "name": "平顶山主仓", "short": "主仓", "city": "河南 · 平顶山", "addr": "示范区沙河一路 16 号", "type": "立体库 + 拣选区", "status": "启用", "org": "ORG-WH", "note": "项目主仓，A/B 巷与 1F 全场地图，承担主要箱级拣货出库"}, {"code": "WH-02", "name": "二号成品仓", "short": "成品仓", "city": "河南 · 平顶山", "addr": "示范区沙河一路 16 号 2F", "type": "多层货架库", "status": "启用", "org": "ORG-PROD", "note": "2F 全场，C 巷库位归属本仓，独立机器人分组"}, {"code": "WH-03", "name": "备件缓存仓", "short": "备件仓", "city": "河南 · 平顶山", "addr": "示范区兴业路 8 号", "type": "缓存区 + 备件区", "status": "启用", "org": "ORG-PLAN", "note": "小批量备件与缓存，地图使用 C 区历史版本"}];window.ORGANIZATIONS=[{"code": "ORG-HQ", "name": "项目总部", "short": "总部", "whs": ["WH-01", "WH-02", "WH-03"], "note": "跨仓总览与跨仓报表，可查看全部三个仓库"}, {"code": "ORG-WH", "name": "仓储部", "short": "仓储", "whs": ["WH-01", "WH-03"], "note": "负责主仓拣选作业与备件缓存，权限止于主仓与备件仓"}, {"code": "ORG-PROD", "name": "生产部", "short": "生产", "whs": ["WH-02", "WH-03"], "note": "负责二号成品仓的成品下线与暂存，权限止于成品仓与备件仓"}, {"code": "ORG-IT", "name": "信息部", "short": "信息", "whs": ["WH-01", "WH-02", "WH-03"], "note": "系统与地图维护，可查看全部仓库，但默认只操作主仓"}, {"code": "ORG-PLAN", "name": "计划部", "short": "计划", "whs": ["WH-01", "WH-03"], "note": "计划与物料齐套，只读主仓与备件仓数据"}];window.ORG_NOW=(function(){try{return localStorage.getItem("wcs_org")||"ORG-HQ";}catch(e){return "ORG-HQ";}})();window.WH_ORG={"WH-01": "ORG-WH", "WH-02": "ORG-PROD", "WH-03": "ORG-PLAN"};window.WH_NOW=(function(){try{return localStorage.getItem("wcs_wh")||"WH-01";}catch(e){return "WH-01";}})();window.WH_ROWS={"IMP-20261124-07": "WH-02", "IMP-20261124-06": "WH-01", "IMP-20261124-05": "WH-01", "IMP-20261124-04": "WH-01", "IMP-20261124-03": "WH-01", "IMP-20261124-02": "WH-01", "IMP-20261124-01": "WH-01", "IMP-20261123-12": "WH-01"};window.WH_ACTIVE_MAP={"WH-01": "MAP-V12", "WH-02": "MAP-V09", "WH-03": "MAP-V08"};</script>
+<script>
+(function(){
+  var app=document.getElementById('app');
+  // V1.0 多仓上下文：仓库切换后整站 reload，数据范围由 WH_ROWS 统一过滤
+  // 组织不在顶栏切换：组织来自当前登录人（登录时写入 wcs_org），只在「个人中心」只读展示
+  var ORG_NOW=window.ORG_NOW||'ORG-HQ';
+  var whSel=document.getElementById('wh-now');
+  var WH_NOW=window.WH_NOW||'WH-01';
+  var SCOPE='ALL';
+  try{SCOPE=localStorage.getItem('wcs_wh_scope')||'ALL';}catch(e){}
+  var allow=SCOPE==='ALL'?null:String(SCOPE).split(',').filter(function(x){return !!x;});
+  // 组织 → 可见仓库集合；与登录用户的仓库范围取交集，两个条件都满足才可见
+  var orgObj=(window.ORGANIZATIONS||[]).filter(function(x){return x.code===ORG_NOW;})[0];
+  var orgWhs=orgObj?orgObj.whs:null;
+  function orgWhNames(){
+    var list=(orgWhs||(window.WAREHOUSES||[]).map(function(w){return w.code;}));
+    return list.filter(function(c){return !allow || allow.indexOf(c)>=0;});
+  }
+  function visWh(code){
+    if(orgWhs && orgWhs.indexOf(code)<0) return false;
+    if(allow && allow.indexOf(code)<0) return false;
+    return true;
+  }
+  if(whSel){
+    Array.prototype.slice.call(whSel.options).forEach(function(o){
+      if(o.value!=='ALL' && !visWh(o.value)){o.disabled=true;o.style.display='none';}
+    });
+    if(WH_NOW!=='ALL' && !visWh(WH_NOW)){
+      var cand=(orgWhs||[]).filter(function(c){return visWh(c);})[0]||'WH-01';
+      WH_NOW=cand;
+      try{localStorage.setItem('wcs_wh',WH_NOW);}catch(e){}
+    }
+    whSel.value=WH_NOW;
+    whSel.addEventListener('change',function(){
+      localStorage.setItem('wcs_wh',whSel.value);
+      location.reload();
+    });
+  }
+  var whN=document.getElementById('wh-name');
+  if(whN){
+    var w=(window.WAREHOUSES||[]).filter(function(x){return x.code===WH_NOW;})[0];
+    whN.textContent=w?w.name:(WH_NOW==='ALL'?'全部仓库':WH_NOW);
+  }
+  // 顶栏账号信息随登录用户切换（用户维护里一人一组织、一人一数据范围）
+  var CU=null;
+  try{CU=JSON.parse(localStorage.getItem('wcs_user')||'null');}catch(e){}
+  if(CU){
+    function setTxt(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
+    setTxt('user-name',CU.name||''); setTxt('um-name',CU.name||'');
+    setTxt('um-role',(CU.role||'')+' · '+(CU.acc||''));
+    setTxt('out-name',(CU.name||'')+'（'+(CU.acc||'')+'）');
+    var av=document.querySelector('.user .avatar'); if(av&&CU.name) av.textContent=CU.name.charAt(0);
+  }
+  // 菜单收起/展开
+  var btnNav=document.getElementById('btn-nav');
+  var saved=localStorage.getItem('wcs-nav-collapsed');
+  if(saved==='1'){app.classList.add('collapsed');}
+  btnNav.onclick=function(){
+    app.classList.toggle('collapsed');
+    localStorage.setItem('wcs-nav-collapsed',app.classList.contains('collapsed')?'1':'0');
+  };
+  // 一级菜单折叠（收起态下点击图标直接展开菜单）；展开状态记入 localStorage，切页后不自动收回
+  var OPEN_KEY='wcs-nav-open', openList=[];
+  try{openList=JSON.parse(localStorage.getItem(OPEN_KEY)||'[]')||[];}catch(e){openList=[];}
+  function navKey(el){
+    var n=el.querySelector('.name');
+    return (el.dataset.lv||'1')+'|'+(n?n.textContent.trim():'');
+  }
+  function saveOpen(){try{localStorage.setItem(OPEN_KEY,JSON.stringify(openList));}catch(e){}}
+  document.querySelectorAll('.nav-parent').forEach(function(el){
+    var key=navKey(el);
+    // 恢复上次手动展开的分组；当前页面的祖先链已由服务端展开，不重复处理
+    if(openList.indexOf(key)>=0 && !el.classList.contains('open')){
+      var s0=el.nextElementSibling;
+      if(s0 && s0.classList.contains('nav-sub')){el.classList.add('open');s0.classList.remove('hide');}
+    }
+    el.addEventListener('click',function(){
+      if(app.classList.contains('collapsed')){app.classList.remove('collapsed');localStorage.setItem('wcs-nav-collapsed','0');return;}
+      var sub=el.nextElementSibling;
+      if(!sub || !sub.classList.contains('nav-sub')) return;
+      el.classList.toggle('open');
+      sub.classList.toggle('hide');
+      var i=openList.indexOf(key);
+      if(el.classList.contains('open')){ if(i<0) openList.push(key); }
+      else if(i>=0){ openList.splice(i,1); }
+      saveOpen();
+    });
+  });
+  /* 侧栏滚动位置保持：点菜单换页后仍停在原处，不跳回顶部
+     （多页静态原型无法零刷新，这里保证「位置不丢 + 当前页不重复加载」） */
+  (function(){
+    var nav=document.querySelector('.nav');
+    if(nav){
+      var sv=null;
+      try{ sv=sessionStorage.getItem('wcs-nav-scroll'); }catch(e){}
+      if(sv!==null && !isNaN(+sv)) nav.scrollTop=+sv;
+      nav.addEventListener('scroll',function(){
+        clearTimeout(nav._sv);
+        nav._sv=setTimeout(function(){
+          try{ sessionStorage.setItem('wcs-nav-scroll',String(nav.scrollTop)); }catch(e){}
+        },100);
+      });
+    }
+    // 点击「当前已所在页面」的菜单项：不重新加载，保留筛选 / 翻页 / 弹窗状态
+    var here=(location.pathname.split('/').pop()||'').split('?')[0];
+    document.querySelectorAll('.nav a').forEach(function(a){
+      var href=(a.getAttribute('href')||'').split('?')[0];
+      if(href && href===here){
+        a.classList.add('on');
+        a.addEventListener('click',function(e){ e.preventDefault(); });
+      }
+    });
+  })();
+
+  // 全屏 / 退出全屏
+  var btnFull=document.getElementById('btn-full');
+  var icIn='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4E5969" stroke-width="1.4" stroke-linecap="round"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>';
+  var icOut='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4E5969" stroke-width="1.4" stroke-linecap="round"><path d="M2 6h4V2M14 6h-4V2M2 10h4v4M14 10h-4v4"/></svg>';
+  btnFull.onclick=function(){
+    if(!document.fullscreenElement){
+      (document.documentElement.requestFullscreen?document.documentElement.requestFullscreen():
+       document.documentElement.webkitRequestFullscreen&&document.documentElement.webkitRequestFullscreen());
+    }else{
+      (document.exitFullscreen?document.exitFullscreen():
+       document.webkitExitFullscreen&&document.webkitExitFullscreen());
+    }
+  };
+  document.addEventListener('fullscreenchange',function(){
+    btnFull.innerHTML=document.fullscreenElement?icOut:icIn;
+    btnFull.title=document.fullscreenElement?'退出全屏（Esc）':'全屏';
+  });
+  // 表头排序
+  var table=document.querySelector('table:not(.nogrid)');
+  if(table){    var tbody=table.tBodies[0];
+    table.querySelectorAll('th.sortable').forEach(function(th){
+      th.addEventListener('click',function(){
+        var idx=parseInt(th.dataset.i,10);
+        var dir=th.classList.contains('asc')?'desc':'asc';
+        table.querySelectorAll('th').forEach(function(o){o.classList.remove('asc','desc');});
+        th.classList.add(dir);
+        var rows=Array.prototype.slice.call(tbody.rows).filter(function(r){return r.dataset.empty!=='1';});
+        rows.sort(function(a,b){
+          var x=(a.cells[idx].textContent||'').trim(),y=(b.cells[idx].textContent||'').trim();
+          var nx=parseFloat(x.replace(/[^0-9.\-]/g,'')),ny=parseFloat(y.replace(/[^0-9.\-]/g,''));
+          var num=!isNaN(nx)&&!isNaN(ny)&&x!==''&&y!=='';
+          var r=num?(nx-ny):x.localeCompare(y,'zh-CN');
+          return dir==='asc'?r:-r;
+        });
+        rows.forEach(function(r){tbody.appendChild(r);});
+        render(false);
+      });
+    });
+    // ---------- 筛选 / 搜索 / 分页（同一套渲染管线）----------
+    var bar=document.querySelector('.head-tools');
+    var sels=bar?Array.prototype.slice.call(bar.querySelectorAll('select[data-col]')):[];
+    var q=document.getElementById('q');
+    var resetBtn=document.getElementById('btn-reset');
+    var cnt=document.getElementById('cnt');
+    var psize=document.getElementById('psize');
+    var pgnums=document.getElementById('pgnums');
+    var pjump=document.getElementById('pjump');
+    var pagesEl=document.getElementById('pages');
+    var ncol=0;
+    try{ncol=JSON.parse(table.dataset.labels||'[]').length;}catch(e){ncol=0;}
+    var emptyRow=null;
+    var state={page:1,size:psize?parseInt(psize.value,10)||10:10};
+    var curPages=1;
+
+    function cellText(tr,i){var c=tr.cells[i];return c?(c.textContent||'').trim():'';}
+
+    function matchedRows(){
+      var kw=(q&&q.value||'').trim().toLowerCase(),conds=[];
+      sels.forEach(function(sel){
+        var v=sel.value,active=!!v&&v!=='全部';
+        sel.classList.toggle('chg',active);
+        if(active) conds.push({i:parseInt(sel.dataset.col,10)||0,v:v.toLowerCase()});
+      });
+      return Array.prototype.filter.call(tbody.rows,function(tr){
+        if(tr.dataset.empty==='1') return false;
+        if(WH_NOW!=='ALL' && tr.dataset.wh && tr.dataset.wh!=='ALL' && tr.dataset.wh!==WH_NOW) return false;
+        for(var k=0;k<conds.length;k++){
+          if(cellText(tr,conds[k].i).toLowerCase().indexOf(conds[k].v)<0) return false;
+        }
+        if(kw){
+          var hay='',lim=ncol||tr.cells.length;
+          for(var i=0;i<lim;i++){hay+=cellText(tr,i)+' ';}
+          if(hay.toLowerCase().indexOf(kw)<0) return false;
+        }
+        return true;
+      });
+    }
+
+    function pageList(pages,cur){
+      var out=[],i;
+      if(pages<=7){for(i=1;i<=pages;i++){out.push(i);}return out;}
+      out.push(1);
+      if(cur>3) out.push('…');
+      for(i=Math.max(2,cur-1);i<=Math.min(pages-1,cur+1);i++){out.push(i);}
+      if(cur<pages-2) out.push('…');
+      out.push(pages);
+      return out;
+    }
+
+    function renderPager(){
+      if(pgnums){
+        var html='';
+        pageList(curPages,state.page).forEach(function(n){
+          html+=(n==='…')?'<span class="pg el">…</span>'
+            :'<button class="pg'+(n===state.page?' on':'')+'" data-page="'+n+'">'+n+'</button>';
+        });
+        pgnums.innerHTML=html;
+      }
+      if(pjump) pjump.value=state.page;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pg]'),function(b){
+        var k=b.dataset.pg;
+        b.disabled=((k==='first'||k==='prev')?state.page<=1:state.page>=curPages);
+      });
+    }
+
+    function render(resetPage){
+      if(resetPage) state.page=1;
+      var list=matchedRows();
+      curPages=Math.max(1,Math.ceil(list.length/state.size));
+      if(state.page>curPages) state.page=curPages;
+      if(state.page<1) state.page=1;
+      Array.prototype.forEach.call(tbody.rows,function(tr){
+        if(tr.dataset.empty!=='1') tr.style.display='none';
+      });
+      var start=(state.page-1)*state.size;
+      list.slice(start,start+state.size).forEach(function(tr){tr.style.display='';});
+      if(cnt) cnt.textContent=list.length;
+      if(!emptyRow){
+        emptyRow=document.createElement('tr');
+        emptyRow.dataset.empty='1';
+        emptyRow.className='empty-row';
+        emptyRow.innerHTML='<td colspan="'+table.querySelectorAll('th').length+'">'+
+          '没有匹配的数据。可调整筛选条件，或点「重置」清空全部条件</td>';
+      }
+      if(list.length===0){if(!emptyRow.parentNode) tbody.appendChild(emptyRow);}
+      else if(emptyRow.parentNode){emptyRow.parentNode.removeChild(emptyRow);}
+      renderPager();
+    }
+
+    sels.forEach(function(sel){sel.addEventListener('change',function(){render(true);});});
+    if(q){
+      var qt=null;
+      q.addEventListener('input',function(){clearTimeout(qt);qt=setTimeout(function(){render(true);},160);});
+      q.addEventListener('keydown',function(e){if(e.key==='Enter'){clearTimeout(qt);render(true);}});
+    }
+    if(resetBtn){
+      resetBtn.addEventListener('click',function(){
+        sels.forEach(function(sel){sel.selectedIndex=0;});
+        if(q){q.value='';}
+        render(true);
+        if(q) q.focus();
+        showToast('已清空筛选条件与搜索词');
+      });
+    }
+    if(psize){
+      psize.addEventListener('change',function(){
+        state.size=parseInt(psize.value,10)||10;
+        render(true);
+      });
+    }
+    if(pagesEl){
+      pagesEl.addEventListener('click',function(e){
+        var b=e.target.closest?e.target.closest('button'):null;
+        if(!b||b.disabled) return;
+        if(b.dataset.page){state.page=parseInt(b.dataset.page,10);}
+        else{
+          var k=b.dataset.pg;
+          if(k==='first') state.page=1;
+          else if(k==='prev') state.page-=1;
+          else if(k==='next') state.page+=1;
+          else if(k==='last') state.page=curPages;
+        }
+        render(false);
+      });
+    }
+    if(pjump){
+      var doJump=function(){
+        var v=parseInt(pjump.value,10);
+        if(isNaN(v)){pjump.value=state.page;return;}
+        state.page=Math.min(Math.max(1,v),curPages);
+        render(false);
+      };
+      pjump.addEventListener('keydown',function(e){if(e.key==='Enter'){doJump();}});
+      pjump.addEventListener('blur',doJump);
+    }
+    render(false);
+    window.__tableRender=function(){render(false);};
+
+    // 列设置：自定义字段
+    var colBtn=document.getElementById('btn-cols');
+    var panel=document.getElementById('colset');
+    if(colBtn&&panel){
+      colBtn.onclick=function(e){e.stopPropagation();panel.classList.toggle('show');};
+      document.addEventListener('click',function(){panel.classList.remove('show');});
+      panel.addEventListener('click',function(e){e.stopPropagation();});
+      panel.querySelectorAll('input[data-c]').forEach(function(cb){
+        cb.addEventListener('change',function(){
+          var i=cb.dataset.c;
+          table.querySelectorAll('tr').forEach(function(tr){
+            if(tr.cells[i]) tr.cells[i].style.display=cb.checked?'':'none';
+          });
+        });
+      });
+    }
+  }
+
+  // ---------- 居中弹窗 ----------
+  var toast=document.getElementById('toast');
+  function showToast(msg){
+    toast.textContent=msg; toast.classList.add('show');
+    clearTimeout(toast._t); toast._t=setTimeout(function(){toast.classList.remove('show');},1800);
+  }
+  function openOv(id){var el=document.getElementById(id); if(el) el.classList.add('show');}
+  document.querySelectorAll('[data-close]').forEach(function(b){
+    b.addEventListener('click',function(){var ov=b.closest('.overlay'); if(ov) ov.classList.remove('show');});
+  });
+  document.querySelectorAll('.overlay').forEach(function(ov){
+    ov.addEventListener('click',function(e){if(e.target===ov) ov.classList.remove('show');});
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){document.querySelectorAll('.overlay.show').forEach(function(o){o.classList.remove('show');});}
+  });
+  var btnMain=document.getElementById('btn-main');
+  if(btnMain) btnMain.addEventListener('click',function(){openOv('ov-main');applyGroups();});
+  var btnAlt=document.getElementById('btn-alt');
+  if(btnAlt) btnAlt.addEventListener('click',function(){openOv('ov-alt');applyGroups();});
+  var btnRule=document.getElementById('btn-rule');
+  if(btnRule) btnRule.addEventListener('click',function(e){e.preventDefault();openOv('ov-rule');});
+
+  // 弹窗内「生成方式 / 库位类型」切换字段分组：按所在弹窗作用域生效，多个弹窗互不干扰
+  function applyGroups(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-switch]'),function(sw){
+      var map={};
+      try{map=JSON.parse(sw.dataset.map||'{}');}catch(e){map={};}
+      var cur=map[sw.value]||'';
+      var scope=sw.closest('.m-body')||document;
+      Array.prototype.forEach.call(scope.querySelectorAll('.fld[data-group]'),function(f){
+        f.classList.toggle('hide',!!cur&&f.dataset.group!==cur);
+      });
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-switch]'),function(sw){
+    sw.addEventListener('change',applyGroups);
+  });
+  applyGroups();
+
+  // ---------- 上传文件：拖拽 / 点击选择本地文件 ----------
+  function fmtSize(n){
+    if(n<1024) return n+' B';
+    if(n<1024*1024) return (n/1024).toFixed(1)+' KB';
+    return (n/1024/1024).toFixed(1)+' MB';
+  }
+  document.querySelectorAll('.upzone').forEach(function(z){
+    var inp=z.querySelector('input[type=file]');
+    var fn=z.querySelector('.up-fn'), sz=z.querySelector('.up-fs');
+    function clear(){inp.value='';fn.textContent='';sz.textContent='';z.classList.remove('has');}
+    function pick(f){
+      if(!f) return;
+      var ext=(f.name.split('.').pop()||'').toLowerCase();
+      if(ext!=='xlsx'&&ext!=='xls'){showToast('仅支持 .xlsx / .xls 文件');return;}
+      if(f.size>20*1024*1024){showToast('文件超过 20 MB，请重新选择');return;}
+      fn.textContent=f.name; sz.textContent=fmtSize(f.size); z.classList.add('has');
+    }
+    z.addEventListener('click',function(e){
+      if(e.target===inp) return;
+      if(e.target.closest&&e.target.closest('.up-x')){e.preventDefault();e.stopPropagation();clear();return;}
+      inp.click();
+    });
+    z.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}
+    });
+    ['dragenter','dragover'].forEach(function(ev){
+      z.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();z.classList.add('over');});
+    });
+    ['dragleave','dragend'].forEach(function(ev){
+      z.addEventListener(ev,function(){z.classList.remove('over');});
+    });
+    z.addEventListener('drop',function(e){
+      e.preventDefault();e.stopPropagation();z.classList.remove('over');
+      pick(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]);
+    });
+    inp.addEventListener('change',function(){pick(inp.files&&inp.files[0]);});
+  });
+
+  /* ================= 全局基础操作：确认 / 保存 / 删除 / 状态变更 =================
+     二次确认后的结论只在顶部 toast 淡出显示，不提供撤销条。 */
+  var rowOv=document.getElementById('ov-row');
+  function setUndo(fn,label){ /* 兼容旧调用：不再提供撤销 */ }
+
+  var ACT_TEXT={
+    '删除':{t:'删除确认',b:'删除后该行数据从当前台账移除，操作人与时间记入作业日志。',
+      w:'本次删除仅作用于原型会话，确认后不可恢复，请先确认数据。'},
+    '启用':{t:'启用确认',b:'启用后该对象恢复可用，重新参与业务流转与调度。',
+      w:'若系统存在「同时仅一个有效」的约束，将自动阻断冲突项。'},
+    '停用':{t:'停用确认',b:'停用后该对象不再参与新任务分派，历史记录保留。',
+      w:'已分派任务不受影响，须在任务侧完成后再停用。'},
+    '失效':{t:'失效确认',b:'文件置为失效后不再作为当前生效版本，仍可查看与删除。',
+      w:'同一时刻仅允许一个有效版本；失效后该版本仍可查看与删除。'},
+    '有效':{t:'启用为有效版本',b:'将该版本置为当前唯一有效文件，其余版本自动失效。',
+      w:'生效前校验点位与线边完整性，确认后即刻生效。'},
+    '恢复':{t:'恢复确认',b:'对象恢复为启用状态，原有配置与关联关系保持不变。',
+      w:'确认后即刻生效。'},
+    '还原':{t:'恢复默认数据',b:'放弃本次演示中的新增、编辑、删除与状态变更，重新载入初始演示数据。',
+      w:'刷新后当前页面所有未提交到服务端的改动都会丢失。'}
+  };
+  var actCb=null;
+  function openAct(act,label,cb){
+    var cfg=ACT_TEXT[act]||{t:act+'确认',b:'确认执行「'+act+'」？',w:'操作人与时间记入作业日志。'};
+    var ov=document.getElementById('ov-act');
+    actCb=cb||null;
+    if(!ov){ if(actCb){var f=actCb;actCb=null;f();} return; }
+    var t=document.getElementById('act-title'); if(t) t.textContent=cfg.t;
+    var a=document.getElementById('act-task');
+    if(a) a.textContent=(label||'—').replace(/</g,'&lt;');
+    var b=document.getElementById('act-b'); if(b) b.textContent=cfg.b;
+    var w=document.getElementById('act-warn'); if(w) w.textContent=cfg.w;
+    var ok=document.getElementById('act-ok'); if(ok) ok.textContent='确认'+act;
+    openOv('ov-act');
+  }
+  window.__openAct=openAct;
+  var actOk=document.getElementById('act-ok');
+  if(actOk) actOk.addEventListener('click',function(){
+    var ov=document.getElementById('ov-act'); if(ov) ov.classList.remove('show');
+    var f=actCb; actCb=null; if(f) f();
+  });
+  var restoreBtn=document.getElementById('btn-restore');
+  if(restoreBtn) restoreBtn.addEventListener('click',function(){
+    openAct('还原','当前页面全部演示数据',function(){location.reload();});
+  });
+
+  function statusCol(){
+    if(!table||!table.tHead||!table.tHead.rows[0]) return -1;
+    var ths=table.tHead.rows[0].cells;
+    for(var i=0;i<ths.length;i++){ if(/状态/.test(ths[i].textContent||'')) return i; }
+    return -1;
+  }
+  function syncCells(tr){
+    if(!tr||!table||!table.tHead||!table.tHead.rows[0]) return;
+    var ths=table.tHead.rows[0].cells, arr=[];
+    for(var i=0;i<tr.cells.length;i++){
+      arr.push(/操作/.test(ths[i]?(ths[i].textContent||''):'')?'':(tr.cells[i].textContent||'').trim());
+    }
+    tr.dataset.cells=JSON.stringify(arr);
+  }
+  function applyState(tr,act,label){
+    var i=statusCol(), ths=table&&table.tHead?table.tHead.rows[0].cells:[];
+    var colName=i>=0?(ths[i]?(ths[i].textContent||''):''):'';
+    var mapIsFile=/文件状态/.test(colName);
+    var want=mapIsFile
+      ? ({'启用':'有效','有效':'有效','停用':'失效','失效':'失效','恢复':'有效','还原':'有效'}[act]||act)
+      : ({'启用':'启用','有效':'启用','停用':'停用','失效':'停用','恢复':'启用','还原':'启用'}[act]||act);
+    var cell=i>=0?tr.cells[i]:null, oldHtml=cell?cell.innerHTML:'';
+    if(cell){
+      var st=cell.querySelector('.st');
+      if(st&&st.lastChild) st.lastChild.nodeValue=want;
+      else cell.textContent=want;
+    }
+    var swap={'启用':'停用','停用':'启用','有效':'失效','失效':'有效','恢复':'停用','还原':'停用'};
+    var other=swap[act]||'', changed=[];
+    Array.prototype.forEach.call(tr.querySelectorAll('.row-op'),function(l){
+      if(l.textContent.trim()===other){
+        changed.push({el:l,text:l.textContent,op:l.dataset.op});
+        l.textContent=act; l.dataset.op=act;
+      }
+    });
+    syncCells(tr);
+    if(window.__tableRender) window.__tableRender();
+    setUndo(function(){
+      if(cell) cell.innerHTML=oldHtml;
+      changed.forEach(function(x){x.el.textContent=x.text;x.el.dataset.op=x.op;});
+      syncCells(tr); if(window.__tableRender) window.__tableRender();
+      showToast('已撤销「'+act+'」状态变更');
+    }, label+' 已'+act);
+    showToast(label+' 已'+act+'，已记入日志');
+  }
+  function dropRow(tr,label){
+    var parent=tr.parentNode; if(!parent) return;
+    var ref=tr.nextSibling, clone=tr.cloneNode(true);
+    parent.removeChild(tr);
+    if(window.__tableRender) window.__tableRender();
+    setUndo(function(){
+      if(parent) parent.insertBefore(clone,ref&&ref.parentNode?ref:null);
+      if(window.__tableRender) window.__tableRender();
+      showToast('已还原「'+label+'」');
+    }, '已删除 '+label);
+    showToast('已删除 '+label+'，已记入日志');
+  }
+  // 下拉多选控件（目标对象等枚举多选）：下拉展开 + 复选框多选；面板溢出弹窗时改 fixed 定位，避免被 m-body 裁剪
+  function mselVal(box){
+    var v=[]; box.querySelectorAll('.msel-opt input:checked').forEach(function(c){v.push(c.value);});
+    return v.join(' / ');
+  }
+  function mselRender(box){
+    var v=mselVal(box), tv=box.querySelector('.msel-val');
+    if(tv){ tv.textContent = v || '请选择'; tv.classList.toggle('ph', !v); }
+  }
+  function openMsel(box,trg){
+    var panel=box.querySelector('.msel-panel'); if(!panel) return;
+    var r=trg.getBoundingClientRect();
+    box.classList.add('open');
+    panel.style.position='fixed'; panel.style.right='auto';
+    panel.style.left=r.left+'px'; panel.style.width=r.width+'px';
+    panel.style.top=(r.bottom+4)+'px'; panel.style.bottom='auto';
+    var ph=panel.offsetHeight||216;
+    if(r.bottom+4+ph>window.innerHeight-8 && r.top-ph-8>8){
+      panel.style.top=(r.top-ph-4)+'px';
+    }
+  }
+  function closeMsel(box){
+    box.classList.remove('open');
+    var panel=box.querySelector('.msel-panel');
+    if(panel){ panel.style.position=''; panel.style.left=''; panel.style.width='';
+      panel.style.right=''; panel.style.top=''; panel.style.bottom=''; }
+  }
+  document.addEventListener('click',function(e){
+    var trg=(e.target&&e.target.closest)?e.target.closest('.msel-trigger'):null;
+    if(trg){
+      var box=trg.closest('.msel'); if(!box) return;
+      var was=box.classList.contains('open');
+      document.querySelectorAll('.msel.open').forEach(function(b){ if(b!==box) closeMsel(b); });
+      if(was) closeMsel(box); else openMsel(box,trg);
+      return;
+    }
+    if(!(e.target&&e.target.closest&&e.target.closest('.msel'))){
+      document.querySelectorAll('.msel.open').forEach(closeMsel);
+    }
+  });
+  document.addEventListener('change',function(e){
+    var cb=(e.target&&e.target.closest)?e.target.closest('.msel-opt input'):null;
+    if(cb) mselRender(cb.closest('.msel'));
+  });
+  // 行内编辑：同名字段沿用主表单的控件类型（下拉 / 数字 / 多行文本 / 只读），与「新增」呈现完全一致
+  var FORMDEF=[];
+  try{FORMDEF=JSON.parse((table&&table.dataset.forms)||'[]');}catch(err){FORMDEF=[];}
+  function normLab(s){return String(s||'').replace(/[（(][^)）]*[)）]/g,'').replace(/[*\s]/g,'').trim();}
+  function defOf(lab){
+    var n=normLab(lab);
+    for(var i=0;i<FORMDEF.length;i++){ if(normLab(FORMDEF[i].l)===n) return FORMDEF[i]; }
+    return null;
+  }
+  function escV(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+  function openRowEdit(a,tr){
+    if(!tr||!rowOv) return;
+    var cells=[],labels=[];
+    try{cells=JSON.parse(tr.dataset.cells||'[]');}catch(err){cells=[];}
+    try{labels=JSON.parse((table&&table.dataset.labels)||'[]');}catch(err){labels=[];}
+    rowOv._tr=tr;
+    rowOv.querySelector('.m-head h3').textContent=(a.dataset.op||'编辑')+' · '+(cells[0]||'');
+    rowOv.querySelector('.m-body').innerHTML=cells.slice(0,labels.length||cells.length).map(function(v,i){
+      var lab=labels[i]||('字段 '+(i+1));
+      var ce=tr.cells[i];
+      var lock=!!(ce&&ce.dataset.ro==='1');
+      var val=escV(v), cur=String(v==null?'':v), d=defOf(lab), ctrl;
+      if(d && d.k==='select' && d.o && d.o.length){
+        var opts=d.o.map(function(o){
+          return '<option'+((String(o)===cur)?' selected':'')+'>'+escV(o)+'</option>';
+        }).join('');
+        if(d.o.map(String).indexOf(cur)<0) opts='<option selected>'+val+'</option>'+opts;
+        ctrl='<select>'+opts+'</select>';
+        lock=false;
+      }else if(d && d.k==='msel' && d.o && d.o.length){
+        var sel=cur.split(/[/、]/).map(function(x){return x.trim();}).filter(Boolean);
+        var mopts=d.o.map(function(o){
+          return '<label class="msel-opt"><input type="checkbox" value="'+escV(o)+'"'+((sel.indexOf(o)>=0)?' checked':'')+'><span>'+escV(o)+'</span></label>';
+        }).join('');
+        var curTxt=sel.length?sel.join(' / '):'请选择';
+        ctrl='<div class="msel"><button type="button" class="msel-trigger"><span class="msel-val'+(sel.length?'':' ph')+'">'+escV(curTxt)+'</span><span class="msel-caret">▾</span></button><div class="msel-panel">'+mopts+'</div></div>';
+        lock=false;
+      }else if(d && d.k==='number'){
+        ctrl='<input type="number" value="'+val+'">'; lock=false;
+      }else if(d && d.k==='textarea'){
+        ctrl='<textarea>'+val+'</textarea>'; lock=false;
+      }else if(d && d.k==='ro'){
+        ctrl='<input type="text" class="ro" value="'+val+'" readonly>'; lock=true;
+      }else{
+        ctrl='<input type="text" value="'+val+'"'+(lock?' readonly':'')+'>';
+      }
+      return '<div class="fld"><label>'+lab+'</label>'+ctrl+'</div>';
+    }).join('');
+    openOv('ov-row');
+  }
+  var rowSave=document.getElementById('row-save');
+  if(rowSave) rowSave.addEventListener('click',function(){
+    var tr=rowOv&&rowOv._tr; if(!tr) return;
+    // 机器人型号联动：充电方式为「换电」时机型不通过本体取电，充电位置只能是「不适用」
+    var _fv=function(name){
+      var box=[].filter.call(rowOv.querySelectorAll('.m-body .fld'),function(f){
+        var l=f.querySelector('label');
+        return l && l.textContent.replace(/[*\s]/g,'')===name;
+      })[0];
+      if(!box) return null;
+      var s=box.querySelector('select');
+      if(s) return s.value;
+      var i=box.querySelector('input');
+      return i?i.value:null;
+    };
+    var _cg=_fv('充电方式'), _cp=_fv('充电位置');
+    if(_cg!==null && _cp!==null){
+      var _na=String(_cp).indexOf('不适用')===0;
+      if((_cg==='换电')!==_na){
+        showToast('「充电方式」为换电时，「充电位置」应为「不适用」；非换电机型不能选不适用');
+        return;
+      }
+    }
+    var clone=tr.cloneNode(true);
+    Array.prototype.forEach.call(rowOv.querySelectorAll('.m-body .fld'),function(f,i){
+      var cell=tr.cells[i]; if(!cell) return;
+      var st=cell.querySelector('.st');
+      var val=null;
+      var mbox=f.querySelector('.msel');
+      if(mbox){ val=mselVal(mbox); }
+      else{
+        var sel=f.querySelector('select');
+        if(sel){
+          if(sel.multiple){
+            val=Array.prototype.map.call(sel.selectedOptions,function(o){return o.textContent;}).join(' / ');
+          }else{
+            val=sel.value;
+          }
+        }else{
+          var inp=f.querySelector('input');
+          if(inp && !inp.readOnly) val=inp.value;
+        }
+      }
+      if(val==null) return;
+      if(st&&st.lastChild) st.lastChild.nodeValue=val;
+      else cell.textContent=val;
+    });
+    syncCells(tr);
+    rowOv.classList.remove('show');
+    if(window.__tableRender) window.__tableRender();
+    setUndo(function(){
+      if(tr.parentNode) tr.parentNode.replaceChild(clone,tr);
+      if(window.__tableRender) window.__tableRender();
+      showToast('已撤销本次保存');
+    }, '行数据已保存');
+    showToast('已保存「'+(tr.cells[0]?tr.cells[0].textContent.trim():'')+'」，已记入日志');
+  });
+
+  // 事件委托：新增行也能立即响应行内操作
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('.row-op'):null; if(!a) return;
+    var tr=a.closest('tr'); if(!tr) return;
+    e.preventDefault(); e.stopPropagation();
+    var label=tr.cells[0]?(tr.cells[0].textContent||'').trim():'';
+    var act=a.dataset.op||a.textContent.trim();
+    if(a.dataset.bind) return;        // 库位绑定走专用三级联动弹窗（地图 → 库区 → 点位）
+    if(a.dataset.nav){ location.href=a.dataset.nav; return; }
+    if(a.dataset.cfm){ if(window.__openCfm) window.__openCfm(a.dataset.cfm,label); return; }
+    if(a.dataset.dsp){ if(window.__openDsp) window.__openDsp(label); return; }
+    if(a.dataset.dw){ if(window.__openDw) window.__openDw(label); else openRowEdit(a,tr); return; }
+    if(act==='删除'){ openAct(act,label,function(){dropRow(tr,label);}); return; }
+    if(['启用','停用','失效','有效','恢复','还原'].indexOf(act)>=0){
+      openAct(act,label,function(){applyState(tr,act,label);}); return;
+    }
+    if(['重置密码','重新回报','重新导入','绑定','解绑','释放','清空','权限配置'].indexOf(act)>=0){
+      openAct(act,label,function(){showToast('「'+act+'」'+label+' 已提交，变更记入作业日志');}); return;
+    }
+    openRowEdit(a,tr);
+  });
+
+  // 主弹窗提交：新增类表单真正落一行；导出/下载类只提示
+  function applyMainForm(ov,submit){
+    if(ov&&ov.dataset.norow) return false;      // 生成类表单由页面脚本自行处理，不套用「新增 1 行」
+    var title=(ov.querySelector('.m-head h3')||{}).textContent||'';
+    if(!/新增|新建|创建|生成|建单|导入/.test(title)) return false;
+    if(!table||!table.tBodies[0]) return false;
+    var labels=[]; try{labels=JSON.parse(table.dataset.labels||'[]');}catch(err){labels=[];}
+    var ths=table.tHead&&table.tHead.rows[0]?table.tHead.rows[0].cells:[];
+    var vals={};
+    Array.prototype.forEach.call(ov.querySelectorAll('.m-body .fld'),function(f){
+      var lab=f.querySelector('label');
+      var key=lab?lab.textContent.replace(/[*\s]/g,'').trim():'';
+      var mbox=f.querySelector('.msel');
+      if(mbox){
+        var mv=mselVal(mbox);
+        if(mv) vals[key]=mv;
+      }else{
+        var sel=f.querySelector('select');
+        if(sel && sel.multiple){
+          var mv2=Array.prototype.map.call(sel.selectedOptions,function(o){return o.textContent;}).join(' / ');
+          if(mv2) vals[key]=mv2;
+        }else{
+          var inp=f.querySelector('input:not([type=file]),select,textarea');
+          if(inp&&inp.value) vals[key]=inp.value.trim();
+        }
+      }
+      var fn=f.querySelector('.up-fn');
+      if(fn&&fn.textContent) vals[key]=fn.textContent.trim();
+    });
+    // 地图文件导入：版本号按表中最大版本 +1 自增，扫描时间取当前时间（列宽与表格一致）
+    if(labels.indexOf('版本号')>=0){
+      var vi=labels.indexOf('版本号'), mx=0;
+      Array.prototype.forEach.call(table.tBodies[0].rows,function(r){
+        if(r.dataset.empty==='1'||!r.cells[vi]) return;
+        var txt=(r.cells[vi].textContent||'').trim();
+        if(txt.indexOf('MAP-V')===0){
+          var n=parseInt(txt.slice(5),10);
+          if(!isNaN(n)&&n>mx) mx=n;
+        }
+      });
+      vals['版本号']='MAP-V'+String(mx+1).padStart(2,'0');
+      var d=new Date();
+      var p2=function(x){return (x<10?'0':'')+x;};
+      if(!vals['地图文件名称']){
+        vals['地图文件名称']='wh_full_1f_'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'.map';
+      }
+      var si=labels.indexOf('扫描时间');
+      if(si>=0){
+        vals['扫描时间']=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())
+          +' '+p2(d.getHours())+':'+p2(d.getMinutes());
+      }
+    }
+    // 新增机型：充电方式与充电位置互斥，按充电方式静默纠偏
+    if(labels.indexOf('充电方式')>=0 && labels.indexOf('充电位置')>=0){
+      if(vals['充电方式']==='换电') vals['充电位置']='不适用';
+      else if(String(vals['充电位置']||'').indexOf('不适用')===0) vals['充电位置']='侧充';
+    }
+    var tr=document.createElement('tr'), arr=[];
+    for(var i=0;i<labels.length;i++){
+      var td=document.createElement('td'), lab=labels[i]||'';
+      var v=vals[lab];
+      if(v===undefined||v==='') v=vals[String(lab).replace(/[*\s]/g,'')]||'';
+      if(/操作/.test(lab)){
+        var extra='';
+        if(labels.indexOf('文件状态')>=0){
+          var fst=vals['文件状态']||'失效';
+          extra='<a href="#" class="row-op" data-op="'+(fst==='有效'?'失效':'启用')+'">'
+            +(fst==='有效'?'失效':'启用')+'</a>';
+        }
+        td.innerHTML='<span class="op"><a href="#" class="row-op" data-op="编辑">编辑</a>'+extra+'</span>';
+      }else{
+        if(!v&&/状态/.test(lab)) v=(/文件状态/.test(lab)?'失效':'启用');
+        if(!v) v='—';
+        td.textContent=v;
+        if(/编码|号|ID|名称/.test(lab)) td.className='k';
+      }
+      tr.appendChild(td); arr.push(/操作/.test(lab)?'':v);
+    }
+    tr.dataset.cells=JSON.stringify(arr);
+    var parent=table.tBodies[0];
+    parent.insertBefore(tr,parent.firstChild);
+    if(window.__tableRender) window.__tableRender();
+    setUndo(function(){
+      if(tr.parentNode) tr.parentNode.removeChild(tr);
+      if(window.__tableRender) window.__tableRender();
+      showToast('已撤销新增行');
+    }, '已新增 1 行');
+    showToast('「'+submit+'」已提交：新增 1 行，已记入日志');
+    return true;
+  }
+  document.querySelectorAll('[data-submit]').forEach(function(b){
+    if(b.id==='row-save') return;
+    b.addEventListener('click',function(){
+      var ov=b.closest('.overlay');
+      var done=ov?applyMainForm(ov,b.dataset.submit):false;
+      if(ov) ov.classList.remove('show');
+      if(!done) showToast('「'+b.dataset.submit+'」已提交，变更记入操作日志');
+    });
+  });
+
+  /* ================= 用户菜单：修改密码 / 退出登录 ================= */
+  var user=document.getElementById('user');
+  if(user){
+    var closeU=function(){user.classList.remove('on');};
+    user.addEventListener('click',function(e){
+      var it=e.target.closest?e.target.closest('.um-it'):null;
+      if(it) return;                       // 菜单项由各自监听处理
+      user.classList.toggle('on');
+      e.stopPropagation();
+    });
+    document.addEventListener('click',function(e){
+      if(!user.contains(e.target)) closeU();
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape') closeU();
+    });
+
+    var umPwd=document.getElementById('um-pwd');
+    var umOut=document.getElementById('um-out');
+    if(umPwd) umPwd.addEventListener('click',function(){
+      closeU();
+      var m=document.getElementById('pwd-msg'); if(m){m.textContent='';m.className='pwd-msg';}
+      ['pwd-old','pwd-new','pwd-rep'].forEach(function(k){
+        var el=document.getElementById(k); if(el) el.value='';
+      });
+      openOv('ov-pwd');
+    });
+    if(umOut) umOut.addEventListener('click',function(){ closeU(); openOv('ov-out'); });
+
+    // 个人中心：只读展示所属组织与可见仓库（组织决定仓库范围，账号内不可切换）
+    var umPf=document.getElementById('um-profile');
+    if(umPf) umPf.addEventListener('click',function(){
+      closeU();
+      var cu=null;
+      try{cu=JSON.parse(localStorage.getItem('wcs_user')||'null');}catch(e){}
+      var put=function(id,v){var el=document.getElementById(id); if(el) el.value=v;};
+      var on=orgObj?orgObj.name+'（'+orgObj.code+'）':ORG_NOW;
+      put('pf-acc',(cu&&cu.acc)||'admin');
+      put('pf-name',(cu&&cu.name)||'陈钱宽');
+      put('pf-org',on);
+      var codes=orgWhNames();
+      var names=codes.map(function(c){
+        var w=(window.WAREHOUSES||[]).filter(function(x){return x.code===c;})[0];
+        return w? (w.code+' · '+w.name) : c;
+      });
+      put('pf-whs',names.length?names.join('、'):'无可见仓库，请联系管理员');
+      put('pf-note','所属组织决定可见仓库范围：登录后只能看到本组织仓库的库区、库位、库存、'
+        +'设备、任务与地图，再与账号自身的数据范围取交集；顶栏的仓库下拉只列这个集合。'
+        +'如需调整组织或仓库范围，由管理员在「系统维护 › 用户维护」中修改，下次登录生效。');
+      openOv('ov-profile');
+    });
+
+    var pwdOk=document.getElementById('pwd-ok');
+    if(pwdOk) pwdOk.addEventListener('click',function(){
+      var o=document.getElementById('pwd-old'), n=document.getElementById('pwd-new'),
+          r=document.getElementById('pwd-rep'), m=document.getElementById('pwd-msg');
+      var v=function(el){return el?(el.value||'').trim():'';};
+      var bad='';
+      if(!v(o)) bad='请输入当前密码';
+      else if(!v(n)) bad='请输入新密码';
+      else if(v(n).length<8||v(n).length>20) bad='新密码须为 8 ~ 20 位';
+      else if(!(/[a-z]/.test(v(n))&&/[A-Z]/.test(v(n))&&/[0-9]/.test(v(n))))
+        bad='新密码须同时含大写字母、小写字母与数字';
+      else if(v(n)===v(o)) bad='新密码不能与当前密码相同';
+      else if(v(n)!==v(r)) bad='两次输入的新密码不一致';
+      if(bad){ if(m){m.textContent=bad;m.className='pwd-msg bad';} return; }
+      if(m){m.textContent='密码已修改，下次登录使用新密码';m.className='pwd-msg ok';}
+      var ov=document.getElementById('ov-pwd');
+      setTimeout(function(){
+        if(ov) ov.classList.remove('show');
+        showToast('密码已修改，下次登录生效');
+      },700);
+    });
+
+    var outOk=document.getElementById('out-ok');
+    if(outOk) outOk.addEventListener('click',function(){
+      location.href='登录.html';
+    });
+  }
+
+  /* ================= 挂起 / 人工完成 / 人工取消：确认窗 ================= */
+  var CFM={
+    '挂起':{t:'挂起机器人任务',
+      b:'任务转入「已挂起」异常态：异常不可自恢复，机器人保持现场占用、不回待命点，已占用库位与点位继续锁定。',
+      w:'须人工搬走或放回目标物后，再点「人工完成」或「人工取消」才能释放机器人；挂起期间不可恢复、不可重派。'},
+    '人工完成':{t:'人工完成任务',
+      b:'人工已把目标物搬走或放回，任务置为「已完成」，按实际取箱数向上游回报，未取部分按缺量回报；机器人随即释放，可返回待命点。',
+      w:'人工完成不可撤销，请确认实物已处理到位后再提交。'},
+    '人工取消':{t:'人工取消任务',
+      b:'人工已把目标物搬走或放回，任务置为「已取消」，承载的 WCS 订单退回任务池「待分派」，机器人释放、已占用库位与点位立即释放。',
+      w:'取消后原派发记录保留在作业日志中，不会删除。'},
+    '停止充电':{t:'停止充电',
+      b:'向充电桩下发停止指令，桩端断流后按「充满释放」流程释放桩位；机器人保持停靠，运行态由现场回传置为空闲待派。',
+      w:'已充入的电量不回退；若为低电量强制回充中，停止后可能重新触发回充策略。'},
+    '复位':{t:'复位充电桩',
+      b:'清除桩端故障码并重新自检，自检通过后状态由「故障」转「空闲」，对应点位解锁、可重新参与分配。',
+      w:'物理故障（枪线、接触件、通信模块）未排除时自检仍会失败，需现场检修后再次复位。'},
+    '删除':{t:'删除地图版本',
+      b:'地图文件及其点位、线边与区域数据一并移除，删除后不可恢复。',
+      w:'仅失效版本可删除；有效地图须先点「失效」再删除，删除记录保留在作业日志。'}
+  };
+  var cfmAct=null, cfmNo=null, cfmWcs=null;
+  function openCfm(act,no,wcs){
+    var m=CFM[act]; if(!m){showToast(act+'：已提交');return;}
+    cfmAct=act; cfmNo=no; cfmWcs=wcs||'';
+    var ov=document.getElementById('ov-cfm'); if(!ov) return;
+    ov.querySelector('.m-head h3').textContent=m.t;
+    var a=document.getElementById('cfm-task');
+    var _obj = (act==='删除' ? '地图文件 ' :
+               (act==='停止充电'||act==='复位' ? '充电桩 ' : '机器人任务 '));
+    if(a) a.innerHTML=_obj
+      +'<b>'+(no||'—')+'</b>'+(wcs?' · WCS 订单 <b>'+wcs+'</b>':'');
+    var b=document.getElementById('cfm-b'); if(b) b.textContent=m.b;
+    var w=document.getElementById('cfm-warn'); if(w) w.textContent=m.w;
+    var ok=document.getElementById('cfm-ok'); if(ok) ok.textContent='确认'+act;
+    openOv('ov-cfm');
+  }
+  window.__openCfm=openCfm;
+  var cfmOk=document.getElementById('cfm-ok');
+  if(cfmOk) cfmOk.addEventListener('click',function(){
+    var ov=document.getElementById('ov-cfm'); if(ov) ov.classList.remove('show');
+    var tr=null;
+    if(table&&cfmNo){
+      Array.prototype.forEach.call(table.tBodies[0].rows,function(r){
+        if(r.dataset.empty==='1') return;
+        if((r.cells[0]&&r.cells[0].textContent||'').trim()===cfmNo) tr=r;
+      });
+    }
+    if(cfmAct==='删除'){
+      if(tr) dropRow(tr,cfmNo);
+      else showToast('「删除」'+cfmNo+' 已提交，变更记入作业日志');
+      return;
+    }
+    var smap={'挂起':'已挂起','人工完成':'已完成','人工取消':'已取消'};
+    if(tr&&smap[cfmAct]){
+      var ci=statusCol(), cell=ci>=0?tr.cells[ci]:null;
+      if(cell){
+        var oldHtml=cell.innerHTML, st=cell.querySelector('.st');
+        if(st&&st.lastChild) st.lastChild.nodeValue=smap[cfmAct];
+        else cell.textContent=smap[cfmAct];
+        syncCells(tr); if(window.__tableRender) window.__tableRender();
+        setUndo(function(){cell.innerHTML=oldHtml;syncCells(tr);
+          if(window.__tableRender) window.__tableRender();showToast('已撤销「'+cfmAct+'」');},
+          cfmNo+' 已'+cfmAct);
+      }
+    }
+    showToast('「'+cfmAct+'」'+cfmNo+' 已提交，变更记入作业日志');
+  });
+
+  /* ================= 重派 / 手动派车：机器人下拉（空闲优先、其余置灰） ================= */
+  var dspNo=null;
+  function openDsp(no){
+    var ov=document.getElementById('ov-dsp'); if(!ov) return;
+    dspNo=no||'';
+    var d=(window.DSPDATA||{})[dspNo]||{};
+    var set=function(id,v){var el=document.getElementById(id); if(el) el.value=v||'—';};
+    set('dsp-no',dspNo); set('dsp-zone',d.zone); set('dsp-end',d.end); set('dsp-cur',d.cur);
+    var sel=document.getElementById('dsp-sel');
+    if(sel){
+      sel.selectedIndex=-1;
+      var opts=sel.querySelectorAll('option'), first=null;
+      Array.prototype.forEach.call(opts,function(o){
+        o.disabled=(o.dataset.ok!=='1');
+        if(!o.disabled&&!first) first=o;
+      });
+      if(first) sel.value=first.value;
+      sel.dispatchEvent(new Event('change'));
+    }
+    ov.querySelector('.m-head h3').textContent=(d.cur&&d.cur!=='—')?'重派机器人任务':'手动派车';
+    openOv('ov-dsp');
+  }
+  window.__openDsp=openDsp;
+  var dspSel=document.getElementById('dsp-sel');
+  if(dspSel) dspSel.addEventListener('change',function(){
+    var o=dspSel.options[dspSel.selectedIndex];
+    var h=document.getElementById('dsp-hint');
+    var okBtn=document.getElementById('dsp-ok');
+    var can=!!o&&o.dataset.ok==='1';
+    if(h){
+      h.className='dsp-hint'+(can?'':' bad');
+      h.textContent=o?((can?'✔ ':'✖ ')+o.textContent+'（'+(o.dataset.why||'')+'）'):'请选择机器人';
+    }
+    if(okBtn) okBtn.disabled=!can;
+  });
+  var dspOk=document.getElementById('dsp-ok');
+  if(dspOk) dspOk.addEventListener('click',function(){
+    var sel=document.getElementById('dsp-sel');
+    var o=sel?sel.options[sel.selectedIndex]:null;
+    if(!o||o.dataset.ok!=='1'){ showToast('请选择一个「空闲」机器人'); return; }
+    var ov=document.getElementById('ov-dsp'); if(ov) ov.classList.remove('show');
+    var tr=null, ci=-1;
+    if(table&&table.tHead&&table.tHead.rows[0]){
+      var ths=table.tHead.rows[0].cells;
+      for(var i=0;i<ths.length;i++){ if(/执行机器人/.test(ths[i].textContent||'')) ci=i; }
+      Array.prototype.forEach.call(table.tBodies[0].rows,function(r){
+        if((r.cells[0]&&r.cells[0].textContent||'').trim()===dspNo) tr=r;
+      });
+    }
+    if(tr&&ci>=0&&tr.cells[ci]){
+      var cell=tr.cells[ci], old=cell.textContent;
+      cell.textContent=o.value; syncCells(tr); if(window.__tableRender) window.__tableRender();
+      setUndo(function(){cell.textContent=old;syncCells(tr);
+        if(window.__tableRender) window.__tableRender();showToast('已撤销重派');},
+        dspNo+' 已重派给 '+o.value);
+    }
+    showToast(dspNo+' 已派给 '+o.value+'，原派发记录保留');
+  });
+})();
+
+(function(){
+  var dw=document.getElementById('dw');
+  if(!dw) return;
+  var body=dw.querySelector('.dw-body');
+  var tt=dw.querySelector('.dw-tt');
+  var sub=dw.querySelector('.dw-sub');
+  var pool={};
+  Array.prototype.forEach.call(document.querySelectorAll('.drw-data'),
+    function(el){ pool[el.dataset.key]=el; });
+
+  var CUR='';
+  function open(key){
+    var src=pool[key];
+    if(!src) return;
+    CUR=key;
+    tt.textContent=key;
+    sub.textContent=src.dataset.sub||'';
+    body.innerHTML=src.innerHTML;
+    dw.classList.add('show');
+    bind();
+  }
+  window.__openDw=open;
+  function close(){dw.classList.remove('show');}
+  function toast(msg){
+    var el=document.getElementById('toast');
+    if(!el) return;
+    el.textContent=msg; el.classList.add('show');
+    clearTimeout(el._dt); el._dt=setTimeout(function(){el.classList.remove('show');},1800);
+  }
+  function bind(){
+    Array.prototype.forEach.call(body.querySelectorAll('.dw-btn[data-act]'),function(b){
+      var act=b.dataset.act;
+      if(act==='关闭'){ b.addEventListener('click',close); return; }
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        if((act==='挂起'||act==='恢复'||act==='人工完成'||act==='人工取消') && window.__openCfm){
+          window.__openCfm(act, CUR); return;
+        }
+        if(act==='重派' && window.__openDsp){ window.__openDsp(CUR); return; }
+        toast('「'+act+'」已提交，变更记入操作日志');
+      });
+    });
+  }
+  dw.querySelector('.dw-x').addEventListener('click',close);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&dw.classList.contains('show')) close();
+  });
+
+  // 行内「详情」→ 抽屉：由通用事件委托调用 window.__openDw
+
+  // 跨页主键跳转：P01/P15 互跳后自动展开对应详情
+  var m=/[?&]id=([^&]+)/.exec(location.search);
+  if(m) setTimeout(function(){open(decodeURIComponent(m[1]));},60);
+})();
+</script>
+</body></html>

@@ -1,0 +1,1001 @@
+{
+  "meta": {
+    "project": "SAS2516 平顶山智能装配及物流 · WCS 轮臂式机器人多机调度系统",
+    "version": "V1.0",
+    "generatedFrom": "原型/HTML (P01-P29) + prototype_data.py 种子数据 + 规格说明 V1.2",
+    "notes": [
+      "字段名与原型列名一一对应，code 类字段为业务主键（人类可读），id 为自增/雪花主键",
+      "原型中的 UI 状态（toast / data-cells / localStorage）不进入模型，仅保留业务状态字段",
+      "所有时间字段为 DATETIME，统一东八区，序列化格式 yyyy-MM-dd HH:mm:ss"
+    ]
+  },
+  "entities": [
+    {
+      "name": "warehouse",
+      "cn": "仓库",
+      "table": "t_warehouse",
+      "pk": "code",
+      "unique": [
+        "code"
+      ],
+      "indexes": [
+        {
+          "name": "idx_wh_name",
+          "fields": [
+            "name"
+          ]
+        },
+        {
+          "name": "idx_wh_status",
+          "fields": [
+            "status"
+          ]
+        },
+        {
+          "name": "idx_wh_type",
+          "fields": [
+            "warehouse_type"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "code",
+          "cn": "仓库编码",
+          "type": "varchar(16)",
+          "nullable": false,
+          "example": "WH-01"
+        },
+        {
+          "name": "name",
+          "cn": "仓库名称",
+          "type": "varchar(64)",
+          "nullable": false,
+          "example": "平顶山主仓"
+        },
+        {
+          "name": "org",
+          "cn": "所属组织",
+          "type": "varchar(32)",
+          "nullable": false,
+          "example": "仓储部"
+        },
+        {
+          "name": "city",
+          "cn": "所在城市",
+          "type": "varchar(64)",
+          "nullable": true
+        },
+        {
+          "name": "address",
+          "cn": "详细地址",
+          "type": "varchar(128)",
+          "nullable": true
+        },
+        {
+          "name": "warehouse_type",
+          "cn": "仓库类型",
+          "type": "varchar(32)",
+          "nullable": false,
+          "enum": [
+            "立体库 + 拣选区",
+            "多层货架库",
+            "缓存区 + 备件区"
+          ]
+        },
+        {
+          "name": "remark",
+          "cn": "备注",
+          "type": "varchar(255)",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "cn": "状态",
+          "type": "varchar(8)",
+          "nullable": false,
+          "enum": [
+            "启用",
+            "停用"
+          ]
+        },
+        {
+          "name": "operator",
+          "cn": "操作人",
+          "type": "varchar(32)",
+          "nullable": true
+        },
+        {
+          "name": "updated_at",
+          "cn": "更新时间",
+          "type": "datetime",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "zone",
+      "cn": "库区",
+      "table": "t_zone",
+      "pk": "code",
+      "unique": [
+        "code"
+      ],
+      "relations": [
+        {
+          "type": "many-to-one",
+          "field": "warehouse_code",
+          "ref": "warehouse.code"
+        }
+      ],
+      "fields": [
+        {
+          "name": "code",
+          "cn": "库区编码",
+          "type": "varchar(16)",
+          "nullable": false,
+          "pattern": "^ZONE-[A-Z0-9]{2,6}$",
+          "example": "ZONE-A01"
+        },
+        {
+          "name": "name",
+          "cn": "库区名称",
+          "type": "varchar(64)",
+          "nullable": false
+        },
+        {
+          "name": "warehouse_code",
+          "cn": "所属仓库",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "zone_type",
+          "cn": "库区类型",
+          "type": "varchar(16)",
+          "nullable": false,
+          "enum": [
+            "拣选区",
+            "补货区",
+            "存储区",
+            "暂存区",
+            "充电区",
+            "缓存区",
+            "待检区"
+          ]
+        },
+        {
+          "name": "status",
+          "cn": "状态",
+          "type": "varchar(8)",
+          "nullable": false,
+          "enum": [
+            "启用",
+            "停用"
+          ],
+          "default": "启用"
+        }
+      ]
+    },
+    {
+      "name": "shelf",
+      "cn": "货架",
+      "table": "t_shelf",
+      "pk": "code",
+      "unique": [
+        "code"
+      ],
+      "relations": [
+        {
+          "type": "many-to-one",
+          "field": "zone_code",
+          "ref": "zone.code"
+        }
+      ],
+      "fields": [
+        {
+          "name": "code",
+          "cn": "货架编码",
+          "type": "varchar(16)",
+          "nullable": false,
+          "example": "SH-A01"
+        },
+        {
+          "name": "name",
+          "cn": "货架名称",
+          "type": "varchar(64)",
+          "nullable": false
+        },
+        {
+          "name": "model_code",
+          "cn": "货架类型",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "warehouse_code",
+          "cn": "所属仓库",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "zone_code",
+          "cn": "所属库区",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "layers",
+          "cn": "层数",
+          "type": "int",
+          "nullable": false,
+          "min": 1
+        },
+        {
+          "name": "columns",
+          "cn": "列数",
+          "type": "int",
+          "nullable": false,
+          "min": 1
+        },
+        {
+          "name": "layer_height_mm",
+          "cn": "每层作业高度(mm)",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "cn": "状态",
+          "type": "varchar(8)",
+          "nullable": false,
+          "enum": [
+            "启用",
+            "停用"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "location",
+      "cn": "库位",
+      "table": "t_location",
+      "pk": "id",
+      "unique": [
+        "code"
+      ],
+      "relations": [
+        {
+          "type": "many-to-one",
+          "field": "zone_code",
+          "ref": "zone.code"
+        },
+        {
+          "type": "many-to-one",
+          "field": "shelf_code",
+          "ref": "shelf.code",
+          "nullable": true
+        },
+        {
+          "type": "many-to-one",
+          "field": "point_code",
+          "ref": "map_point.code",
+          "nullable": true,
+          "note": "作业点绑定：一个库位只保留一个作业点；一个作业点可被同排多个库位共用"
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "cn": "主键",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "code",
+          "cn": "库位编码",
+          "type": "varchar(32)",
+          "nullable": false,
+          "immutable": true,
+          "note": "系统生成：货架库位 LOC-{货架}-{层:2}-{列:2}；地堆库位 LOC-FLOOR-{排:2}-{位:2}"
+        },
+        {
+          "name": "loc_type",
+          "cn": "库位类型",
+          "type": "varchar(8)",
+          "nullable": false,
+          "enum": [
+            "货架库位",
+            "地堆库位"
+          ]
+        },
+        {
+          "name": "shelf_code",
+          "cn": "所属货架",
+          "type": "varchar(16)",
+          "nullable": true,
+          "note": "地堆库位为空"
+        },
+        {
+          "name": "layer",
+          "cn": "层",
+          "type": "int",
+          "nullable": true,
+          "note": "地堆库位为空"
+        },
+        {
+          "name": "col",
+          "cn": "列",
+          "type": "int",
+          "nullable": true,
+          "note": "地堆库位为空"
+        },
+        {
+          "name": "face",
+          "cn": "作业面",
+          "type": "varchar(8)",
+          "nullable": true,
+          "enum": [
+            "左面",
+            "右面",
+            "双面",
+            "—"
+          ]
+        },
+        {
+          "name": "aisle",
+          "cn": "所属巷道",
+          "type": "varchar(16)",
+          "nullable": true,
+          "example": "A 巷"
+        },
+        {
+          "name": "zone_code",
+          "cn": "所属库区",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "height_mm",
+          "cn": "作业高度(mm)",
+          "type": "int",
+          "nullable": false,
+          "min": 0,
+          "note": "地堆库位固定 0"
+        },
+        {
+          "name": "point_code",
+          "cn": "作业点编码",
+          "type": "varchar(16)",
+          "nullable": true
+        },
+        {
+          "name": "point_bind_at",
+          "cn": "绑定时间",
+          "type": "datetime",
+          "nullable": true
+        },
+        {
+          "name": "point_bind_by",
+          "cn": "绑定操作人",
+          "type": "varchar(32)",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "cn": "状态",
+          "type": "varchar(8)",
+          "nullable": false,
+          "enum": [
+            "启用",
+            "停用"
+          ],
+          "default": "启用"
+        },
+        {
+          "name": "created_at",
+          "cn": "创建时间",
+          "type": "datetime",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "cn": "更新时间",
+          "type": "datetime",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "cn": "乐观锁",
+          "type": "int",
+          "nullable": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "map_version",
+      "cn": "地图版本",
+      "table": "t_map_version",
+      "pk": "id",
+      "unique": [
+        [
+          "warehouse_code",
+          "version_no"
+        ]
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "cn": "主键",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "warehouse_code",
+          "cn": "所属仓库",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "file_name",
+          "cn": "地图文件名称",
+          "type": "varchar(128)",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "cn": "版本号",
+          "type": "varchar(32)",
+          "nullable": false,
+          "pattern": "^MAP-V\\d{2}$",
+          "note": "导入时按现有最大序号 +1 自增"
+        },
+        {
+          "name": "floor",
+          "cn": "楼层 / 区域",
+          "type": "varchar(32)",
+          "nullable": false,
+          "example": "1F 全场"
+        },
+        {
+          "name": "scan_device",
+          "cn": "扫描设备",
+          "type": "varchar(64)",
+          "nullable": true
+        },
+        {
+          "name": "point_count",
+          "cn": "点位数",
+          "type": "int",
+          "nullable": false,
+          "default": 0
+        },
+        {
+          "name": "line_count",
+          "cn": "路径数",
+          "type": "int",
+          "nullable": false,
+          "default": 0
+        },
+        {
+          "name": "file_size",
+          "cn": "文件大小",
+          "type": "varchar(16)",
+          "nullable": true
+        },
+        {
+          "name": "scanned_at",
+          "cn": "扫描时间",
+          "type": "datetime",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "cn": "文件状态",
+          "type": "varchar(8)",
+          "nullable": false,
+          "enum": [
+            "生效",
+            "失效"
+          ]
+        }
+      ],
+      "constraints": [
+        "同一仓库同一时刻至多 1 条「生效」记录"
+      ]
+    },
+    {
+      "name": "map_point",
+      "cn": "地图点位",
+      "table": "t_map_point",
+      "pk": "id",
+      "unique": [
+        [
+          "map_version_id",
+          "code"
+        ]
+      ],
+      "relations": [
+        {
+          "type": "many-to-one",
+          "field": "map_version_id",
+          "ref": "map_version.id"
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "cn": "主键",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "map_version_id",
+          "cn": "所属地图版本",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "code",
+          "cn": "点位编码",
+          "type": "varchar(16)",
+          "nullable": false,
+          "immutable": true,
+          "pattern": "^[A-Za-z0-9]{6}$",
+          "note": "6 位字母+数字随机码，系统生成不可手工指定"
+        },
+        {
+          "name": "name",
+          "cn": "点位名称",
+          "type": "varchar(64)",
+          "nullable": false
+        },
+        {
+          "name": "point_type",
+          "cn": "点位类型",
+          "type": "varchar(16)",
+          "nullable": false,
+          "enum": [
+            "路径点",
+            "库位点",
+            "充电桩",
+            "等待点",
+            "交接点",
+            "工作站",
+            "电梯口",
+            "禁行点"
+          ]
+        },
+        {
+          "name": "x",
+          "cn": "X 坐标",
+          "type": "int",
+          "nullable": false,
+          "note": "内部坐标系 y 向下，展示 Y = 700 - y"
+        },
+        {
+          "name": "y",
+          "cn": "Y 坐标",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "zone",
+          "cn": "所属区域",
+          "type": "varchar(32)",
+          "nullable": true
+        },
+        {
+          "name": "state",
+          "cn": "占用状态",
+          "type": "varchar(8)",
+          "nullable": false,
+          "enum": [
+            "空闲",
+            "占用",
+            "锁定"
+          ]
+        },
+        {
+          "name": "disabled",
+          "cn": "是否禁用",
+          "type": "bit(1)",
+          "nullable": false,
+          "default": false,
+          "note": "检修屏蔽：不参与派单与充电，灰色 + 红色斜杠"
+        },
+        {
+          "name": "offline",
+          "cn": "是否下线",
+          "type": "bit(1)",
+          "nullable": false,
+          "default": false,
+          "note": "仅充电桩：人工下线，不参与选桩"
+        },
+        {
+          "name": "fault",
+          "cn": "是否故障",
+          "type": "bit(1)",
+          "nullable": false,
+          "default": false,
+          "note": "仅充电桩：人工标记故障（无网络通讯，WCS 不自检）"
+        },
+        {
+          "name": "attrs_json",
+          "cn": "类型属性",
+          "type": "json",
+          "nullable": true,
+          "note": "按类型分叉：路径点{stop,slots,pass} / 库位点{loc_group,layer,sku,cap} / 充电桩{power,protocol}"
+        }
+      ]
+    },
+    {
+      "name": "map_line",
+      "cn": "线边",
+      "table": "t_map_line",
+      "pk": "id",
+      "unique": [
+        [
+          "map_version_id",
+          "line_code"
+        ]
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "cn": "主键",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "map_version_id",
+          "cn": "所属地图版本",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "line_code",
+          "cn": "线边编号",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "from_point",
+          "cn": "起点点位",
+          "type": "varchar(16)",
+          "nullable": true
+        },
+        {
+          "name": "to_point",
+          "cn": "终点点位",
+          "type": "varchar(16)",
+          "nullable": true
+        },
+        {
+          "name": "forward_on",
+          "cn": "正向通行",
+          "type": "bit(1)",
+          "nullable": false,
+          "default": true
+        },
+        {
+          "name": "backward_on",
+          "cn": "反向通行",
+          "type": "bit(1)",
+          "nullable": false,
+          "default": true
+        },
+        {
+          "name": "allow_models",
+          "cn": "允许行驶机型",
+          "type": "varchar(255)",
+          "nullable": true,
+          "note": "空 = 全部机型"
+        }
+      ],
+      "constraints": [
+        "同一对点位只允许一条线边（无向判重）",
+        "两向都禁 = 不可保存"
+      ]
+    },
+    {
+      "name": "pile_type",
+      "cn": "充电桩类型",
+      "table": "t_pile_type",
+      "pk": "code",
+      "unique": [
+        "code"
+      ],
+      "fields": [
+        {
+          "name": "code",
+          "cn": "类型编码",
+          "type": "varchar(16)",
+          "nullable": false,
+          "example": "CHG-MODEL-A1"
+        },
+        {
+          "name": "name",
+          "cn": "类型名称",
+          "type": "varchar(64)",
+          "nullable": false
+        },
+        {
+          "name": "charge_mode",
+          "cn": "充电方式",
+          "type": "varchar(16)",
+          "nullable": false,
+          "enum": [
+            "物理接触",
+            "自动对接",
+            "换电"
+          ]
+        },
+        {
+          "name": "rated_power_kw",
+          "cn": "额定功率",
+          "type": "decimal(6,2)",
+          "nullable": false
+        },
+        {
+          "name": "output_voltage_v",
+          "cn": "输出电压(V)",
+          "type": "decimal(6,2)",
+          "nullable": false
+        },
+        {
+          "name": "output_current_a",
+          "cn": "输出电流(A)",
+          "type": "decimal(6,2)",
+          "nullable": false
+        },
+        {
+          "name": "slots",
+          "cn": "桩仓位",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "fit_models",
+          "cn": "适配机型",
+          "type": "varchar(255)",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "cn": "状态",
+          "type": "varchar(8)",
+          "nullable": false,
+          "enum": [
+            "启用",
+            "停用"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pile",
+      "cn": "充电桩",
+      "table": "t_pile",
+      "pk": "code",
+      "unique": [
+        "code"
+      ],
+      "relations": [
+        {
+          "type": "many-to-one",
+          "field": "point_code",
+          "ref": "map_point.code",
+          "nullable": true
+        }
+      ],
+      "fields": [
+        {
+          "name": "code",
+          "cn": "充电桩编码",
+          "type": "varchar(16)",
+          "nullable": false,
+          "example": "CHG-001"
+        },
+        {
+          "name": "name",
+          "cn": "充电桩名称",
+          "type": "varchar(64)",
+          "nullable": false
+        },
+        {
+          "name": "type_code",
+          "cn": "充电桩类型",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "point_code",
+          "cn": "绑定点位编码",
+          "type": "varchar(16)",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "cn": "状态",
+          "type": "varchar(8)",
+          "nullable": false,
+          "enum": [
+            "空闲",
+            "充电中",
+            "故障",
+            "离线",
+            "停用"
+          ],
+          "note": "故障为现场人员标记，系统不做桩自检"
+        },
+        {
+          "name": "voltage",
+          "cn": "电压(V)",
+          "type": "decimal(6,2)",
+          "nullable": true
+        },
+        {
+          "name": "current",
+          "cn": "电流(A)",
+          "type": "decimal(6,2)",
+          "nullable": true
+        },
+        {
+          "name": "power_kw",
+          "cn": "功率(kW)",
+          "type": "decimal(6,2)",
+          "nullable": true
+        },
+        {
+          "name": "charging_robot",
+          "cn": "当前充电机器人",
+          "type": "varchar(16)",
+          "nullable": true
+        },
+        {
+          "name": "robot_battery",
+          "cn": "机器人电量",
+          "type": "tinyint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "robot",
+      "cn": "机器人",
+      "table": "t_robot",
+      "pk": "code",
+      "unique": [
+        "code",
+        "serial_no"
+      ],
+      "fields": [
+        {
+          "name": "code",
+          "cn": "机器人编码",
+          "type": "varchar(16)",
+          "nullable": false,
+          "example": "RBT-001"
+        },
+        {
+          "name": "name",
+          "cn": "机器人名称",
+          "type": "varchar(64)",
+          "nullable": false
+        },
+        {
+          "name": "model_code",
+          "cn": "机器人型号",
+          "type": "varchar(16)",
+          "nullable": false
+        },
+        {
+          "name": "slots",
+          "cn": "载货位数",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "serial_no",
+          "cn": "序列号",
+          "type": "varchar(64)",
+          "nullable": false,
+          "unique": true
+        },
+        {
+          "name": "run_state",
+          "cn": "运行态",
+          "type": "varchar(8)",
+          "nullable": false,
+          "enum": [
+            "空闲",
+            "调度中",
+            "作业中",
+            "充电",
+            "异常",
+            "离线",
+            "急停"
+          ]
+        },
+        {
+          "name": "job_state",
+          "cn": "作业态",
+          "type": "varchar(16)",
+          "nullable": true,
+          "example": "取箱中"
+        },
+        {
+          "name": "current_task",
+          "cn": "当前任务",
+          "type": "varchar(16)",
+          "nullable": true
+        },
+        {
+          "name": "battery",
+          "cn": "电量",
+          "type": "tinyint",
+          "nullable": false,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "online",
+          "cn": "在线",
+          "type": "bit(1)",
+          "nullable": false,
+          "default": true
+        }
+      ]
+    }
+  ],
+  "enums": {
+    "locType": [
+      "货架库位",
+      "地堆库位"
+    ],
+    "pointType": [
+      "路径点",
+      "库位点",
+      "充电桩",
+      "等待点",
+      "交接点",
+      "工作站",
+      "电梯口",
+      "禁行点"
+    ],
+    "bindablePointType": [
+      "路径点",
+      "库位点",
+      "交接点",
+      "工作站",
+      "电梯口",
+      "等待点"
+    ],
+    "bindStatus": [
+      "已绑定",
+      "未绑定"
+    ],
+    "pileStatus": [
+      "空闲",
+      "充电中",
+      "故障",
+      "离线",
+      "停用"
+    ],
+    "robotRunState": [
+      "空闲",
+      "调度中",
+      "作业中",
+      "充电",
+      "异常",
+      "离线",
+      "急停"
+    ],
+    "mapVersionStatus": [
+      "生效",
+      "失效"
+    ]
+  }
+}

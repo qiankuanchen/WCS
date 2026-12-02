@@ -1,0 +1,36 @@
+package com.qingcang.wcs.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
+
+@Data
+public class MapPointSaveReq {
+    @NotNull(message = "所属地图版本不能为空")
+    private Long mapVersionId;
+
+    /** 6 位字母数字码，绑定点位时以该编码为准 */
+    @NotBlank(message = "点位编码不能为空")
+    @Pattern(regexp = "^[A-Z0-9]{4,8}$", message = "点位编码为 4~8 位大写字母或数字，如 A12B34")
+    private String code;
+
+    @Size(max = 64, message = "点位名称不超过 64 字")
+    private String name;
+
+    @NotBlank(message = "点位类型不能为空")
+    @Pattern(regexp = "^(路径点|库位点|交接点|工作站|电梯口|等待点|充电桩|禁行点)$",
+             message = "点位类型只能是 路径点/库位点/交接点/工作站/电梯口/等待点（可绑定）或 充电桩/禁行点（不可绑定）")
+    private String pointType;
+
+    private Integer x;
+    private Integer y;
+    private String zone;
+
+    @Pattern(regexp = "启用|停用", message = "状态只能是 启用 / 停用")
+    private String state;
+
+    private Boolean offline;
+    private Boolean fault;
+}

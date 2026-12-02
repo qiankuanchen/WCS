@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="612" viewBox="0 0 1440 612">
+<title>货架类型 · WCS 调度系统</title>
+<desc>D3 基础功能 P0 ｜ 页面需求映射：—</desc>
+<rect x="0" y="0" width="1440" height="612" rx="0" fill="#F5F7FA"/>
+<g id="sidebar" data-axure="sidebar">
+<rect x="0" y="0" width="200" height="612" rx="0" fill="#0D1726"/>
+<rect x="16" y="16" width="22" height="22" rx="5" fill="#1E5EFF"/>
+<text x="24" y="32" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="start">W</text>
+<text x="46" y="33" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#FFFFFF" font-weight="600" text-anchor="start">WCS 调度系统</text>
+<g id="nav-仪表盘" data-axure="nav-group">
+<rect x="20" y="84" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="95" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">仪表盘</text>
+<text x="178" y="95" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-运营仪表盘" data-axure="nav-item">
+<text x="58" y="127" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">运营仪表盘</text>
+</g>
+<g id="nav-仓库管理" data-axure="nav-group">
+<rect x="20" y="146" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">仓库管理</text>
+<text x="178" y="157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-仓库管理" data-axure="nav-item">
+<text x="58" y="189" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">仓库管理</text>
+</g>
+<g id="nav-库区管理" data-axure="nav-item">
+<text x="58" y="217" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">库区管理</text>
+</g>
+<g id="nav-库位管理" data-axure="nav-group">
+<rect x="20" y="236" width="14" height="14" rx="3" fill="#1E5EFF"/>
+<rect x="24" y="240" width="6" height="6" rx="1" fill="#FFFFFF" opacity="0.95"/>
+<text x="44" y="247" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#FFFFFF" font-weight="500" text-anchor="start">库位管理</text>
+<text x="178" y="247" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-库位台账" data-axure="nav-item">
+<text x="58" y="279" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">库位台账</text>
+</g>
+<g id="nav-作业点绑定" data-axure="nav-item">
+<text x="58" y="307" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">作业点绑定</text>
+</g>
+<g id="nav-货架类型" data-axure="nav-item">
+<rect x="8" y="316" width="184" height="28" rx="4" fill="#1E5EFF"/>
+<text x="58" y="335" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#FFFFFF" font-weight="500" text-anchor="start">货架类型</text>
+</g>
+<g id="nav-货架管理" data-axure="nav-item">
+<text x="58" y="363" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">货架管理</text>
+</g>
+<g id="nav-库存管理" data-axure="nav-item">
+<text x="58" y="391" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">库存管理</text>
+</g>
+<g id="nav-载具管理" data-axure="nav-group">
+<rect x="20" y="410" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="421" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">载具管理</text>
+<text x="178" y="421" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-载具类型" data-axure="nav-item">
+<text x="58" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">载具类型</text>
+</g>
+<g id="nav-载具维护" data-axure="nav-item">
+<text x="58" y="481" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">载具维护</text>
+</g>
+<g id="nav-任务管理" data-axure="nav-group">
+<rect x="20" y="500" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="511" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">任务管理</text>
+<text x="178" y="511" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-任务池" data-axure="nav-item">
+<text x="58" y="543" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">任务池</text>
+</g>
+<g id="nav-手动建单" data-axure="nav-item">
+<text x="58" y="571" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">手动建单</text>
+</g>
+<g id="nav-机器人任务" data-axure="nav-item">
+<text x="58" y="599" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">机器人任务</text>
+</g>
+<g id="nav-日志管理" data-axure="nav-group">
+<rect x="20" y="618" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="629" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">日志管理</text>
+<text x="178" y="629" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-作业日志查询" data-axure="nav-item">
+<text x="58" y="661" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">作业日志查询</text>
+</g>
+<g id="nav-机器人状态上报日志" data-axure="nav-item">
+<text x="58" y="689" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">机器人状态上报日志</text>
+</g>
+<g id="nav-设备管理" data-axure="nav-group">
+<rect x="20" y="708" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="719" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">设备管理</text>
+<text x="178" y="719" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-机器人" data-axure="nav-group">
+<text x="44" y="751" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人</text>
+<text x="178" y="751" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-机器人管理" data-axure="nav-item">
+<text x="72" y="779" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人管理</text>
+</g>
+<g id="nav-机器人型号" data-axure="nav-item">
+<text x="72" y="807" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人型号</text>
+</g>
+<g id="nav-机器人目标对象配置" data-axure="nav-item">
+<text x="72" y="835" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人目标对象配置</text>
+</g>
+<g id="nav-自身库配置" data-axure="nav-item">
+<text x="72" y="863" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">自身库配置</text>
+</g>
+<g id="nav-充电桩" data-axure="nav-group">
+<text x="44" y="891" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">充电桩</text>
+<text x="178" y="891" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-充电桩类型" data-axure="nav-item">
+<text x="72" y="919" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">充电桩类型</text>
+</g>
+<g id="nav-充电桩管理" data-axure="nav-item">
+<text x="72" y="947" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">充电桩管理</text>
+</g>
+<g id="nav-地图管理" data-axure="nav-group">
+<rect x="20" y="966" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="977" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">地图管理</text>
+<text x="178" y="977" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-地图版本管理" data-axure="nav-item">
+<text x="58" y="1009" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">地图版本管理</text>
+</g>
+<g id="nav-中控地图" data-axure="nav-item">
+<text x="58" y="1037" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">中控地图</text>
+</g>
+<g id="nav-调度策略" data-axure="nav-group">
+<rect x="20" y="1056" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="1067" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">调度策略</text>
+<text x="178" y="1067" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-调度策略设置" data-axure="nav-item">
+<text x="58" y="1099" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">调度策略设置</text>
+</g>
+<g id="nav-智能充电配置" data-axure="nav-item">
+<text x="58" y="1127" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">智能充电配置</text>
+</g>
+<g id="nav-系统维护" data-axure="nav-group">
+<rect x="20" y="1146" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="1157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">系统维护</text>
+<text x="178" y="1157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-用户维护" data-axure="nav-item">
+<text x="58" y="1189" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">用户维护</text>
+</g>
+<g id="nav-角色维护" data-axure="nav-item">
+<text x="58" y="1217" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">角色维护</text>
+</g>
+<g id="nav-权限维护" data-axure="nav-item">
+<text x="58" y="1245" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">权限维护</text>
+</g>
+<text x="20" y="580" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="11" fill="#4A5A70" font-weight="400" text-anchor="start">v1.0 · 生产环境</text>
+</g>
+<g id="topbar" data-axure="topbar">
+<rect x="200" y="0" width="1240" height="56" rx="0" fill="#FFFFFF"/>
+<line x1="200" y1="56" x2="1440" y2="56" stroke="#E9ECF2" stroke-width="1"/>
+<rect x="224" y="22" width="15" height="1.6" rx="1" fill="#4E5969"/>
+<rect x="224" y="27" width="15" height="1.6" rx="1" fill="#4E5969"/>
+<rect x="224" y="32" width="15" height="1.6" rx="1" fill="#4E5969"/>
+<text x="254" y="34" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#86909C" font-weight="400" text-anchor="start">库位管理</text>
+<text x="306" y="34" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#C9CDD4" font-weight="400" text-anchor="start">/</text>
+<text x="320" y="34" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">货架类型</text>
+<g id="btn-fullscreen" data-axure="btn">
+<rect x="1200" y="16" width="32" height="32" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<path d="M1210 24 h-4 v4 M1222 24 h4 v4 M1210 40 h-4 v-4 M1222 40 h4 v-4" stroke="#4E5969" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+</g>
+<circle cx="1260" cy="32" r="11" fill="#1E5EFF"/>
+<text x="1260" y="36" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="500" text-anchor="middle">张</text>
+<text x="1278" y="36" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="400" text-anchor="start">陈钱宽</text>
+</g>
+<g id="page-header" data-axure="page-header">
+<text x="224" y="100" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="16" fill="#1D2129" font-weight="600" text-anchor="start">货架类型</text>
+<text x="224" y="122" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">货架类型定义模型样式、层数与列数，以及每层的实际高度与可用高度；创建货架时按类型自动展开为库位</text>
+</g>
+<g id="notice" data-axure="notice">
+<rect x="224" y="144" width="1192" height="96" rx="6" fill="#F7F8FB" stroke="#E9ECF2" stroke-width="1"/>
+<circle cx="240" cy="160" r="3" fill="#1E5EFF"/>
+<text x="254" y="164" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="500" text-anchor="start">层数 × 列数 = 单个货架生成的标准库位数；创建货架后自动生成，不需要再手工建库位</text>
+<text x="254" y="183" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">每层实际高度 = 层间净空，可用高度 = 实际高度扣除横梁与安全余量后的可作业高度；两者都会带到库位上</text>
+<text x="254" y="202" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">模型样式含「地堆」：地堆不建货架，只按库区排位生成地面库位，作业高度固定为地面 0 mm</text>
+<text x="254" y="221" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">类型被货架引用后不可删除，只能停用；停用不影响存量货架与已生成库位</text>
+</g>
+<g id="card-table" data-axure="card">
+<rect x="224" y="252" width="1192" height="336" rx="8" fill="#FFFFFF" stroke="#E9ECF2" stroke-width="1"/>
+<text x="244" y="280" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#1D2129" font-weight="600" text-anchor="start">货架类型清单</text>
+<rect x="1290" y="266" width="106" height="28" rx="4" fill="#1E5EFF"/>
+<text x="1343.0" y="284" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#FFFFFF" font-weight="500" text-anchor="middle">新增货架类型</text>
+<rect x="1190" y="266" width="90" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1200" y="284" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#4E5969" font-weight="400" text-anchor="start">自定义字段</text>
+<text x="1266" y="283" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<rect x="1012" y="266" width="168" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1024" y="285" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">搜索类型编码 / 类型名称</text>
+<rect x="948" y="266" width="54" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="975.0" y="284" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#4E5969" font-weight="400" text-anchor="middle">重置</text>
+<rect x="806" y="266" width="132" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="816" y="285" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">状态：全部</text>
+<text x="922" y="284" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<rect x="650" y="266" width="146" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="660" y="285" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">模型样式：全部</text>
+<text x="780" y="284" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<rect x="224" y="308" width="1192" height="40" rx="0" fill="#F7F8FB"/>
+<text x="244" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">类型编码</text>
+<path d="M296 328 L299 324 L302 328 Z" fill="#1E5EFF"/>
+<path d="M296 332 L299 336 L302 332 Z" fill="#D6DAE1"/>
+<text x="356" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">类型名称</text>
+<path d="M408 328 L411 324 L414 328 Z" fill="#D6DAE1"/>
+<path d="M408 332 L411 336 L414 332 Z" fill="#D6DAE1"/>
+<text x="514" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">模型样式</text>
+<path d="M566 328 L569 324 L572 328 Z" fill="#D6DAE1"/>
+<path d="M566 332 L569 336 L572 332 Z" fill="#D6DAE1"/>
+<text x="630" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">层数</text>
+<path d="M658 328 L661 324 L664 328 Z" fill="#D6DAE1"/>
+<path d="M658 332 L661 336 L664 332 Z" fill="#D6DAE1"/>
+<text x="692" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">列数</text>
+<path d="M720 328 L723 324 L726 328 Z" fill="#D6DAE1"/>
+<path d="M720 332 L723 336 L726 332 Z" fill="#D6DAE1"/>
+<text x="754" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">每层实际高度(mm)</text>
+<path d="M878 328 L881 324 L884 328 Z" fill="#D6DAE1"/>
+<path d="M878 332 L881 336 L884 332 Z" fill="#D6DAE1"/>
+<text x="880" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">每层可用高度(mm)</text>
+<path d="M1004 328 L1007 324 L1010 328 Z" fill="#D6DAE1"/>
+<path d="M1004 332 L1007 336 L1010 332 Z" fill="#D6DAE1"/>
+<text x="1006" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">单层承重</text>
+<path d="M1058 328 L1061 324 L1064 328 Z" fill="#D6DAE1"/>
+<path d="M1058 332 L1061 336 L1064 332 Z" fill="#D6DAE1"/>
+<text x="1096" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">在用货架</text>
+<path d="M1148 328 L1151 324 L1154 328 Z" fill="#D6DAE1"/>
+<path d="M1148 332 L1151 336 L1154 332 Z" fill="#D6DAE1"/>
+<text x="1176" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">状态</text>
+<path d="M1204 328 L1207 324 L1210 328 Z" fill="#D6DAE1"/>
+<path d="M1204 332 L1207 336 L1210 332 Z" fill="#D6DAE1"/>
+<text x="1242" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">操作</text>
+<rect x="224" y="348" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="388" x2="1416" y2="388" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">RACK-T-A</text>
+<text x="356" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">横梁式重型货架 A 型</text>
+<text x="514" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">横梁式货架</text>
+<text x="630" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">5</text>
+<text x="692" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">12</text>
+<text x="754" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1,800</text>
+<text x="880" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1,500</text>
+<text x="1006" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">800 kg</text>
+<text x="1096" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">4</text>
+<circle cx="1176" cy="368" r="3" fill="#00B42A"/>
+<text x="1186" y="372" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#00B42A" font-weight="400" text-anchor="start">启用</text>
+<text x="1242" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1272" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1284" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">停用</text>
+<line x1="224" y1="428" x2="1416" y2="428" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">RACK-T-B</text>
+<text x="356" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">横梁式重型货架 B 型</text>
+<text x="514" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">横梁式货架</text>
+<text x="630" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">4</text>
+<text x="692" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">10</text>
+<text x="754" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1,800</text>
+<text x="880" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1,450</text>
+<text x="1006" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">800 kg</text>
+<text x="1096" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2</text>
+<circle cx="1176" cy="408" r="3" fill="#00B42A"/>
+<text x="1186" y="412" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#00B42A" font-weight="400" text-anchor="start">启用</text>
+<text x="1242" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1272" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1284" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">停用</text>
+<rect x="224" y="428" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="468" x2="1416" y2="468" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">RACK-T-M</text>
+<text x="356" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">移动货架 M 型</text>
+<text x="514" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">移动货架</text>
+<text x="630" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1</text>
+<text x="692" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">8</text>
+<text x="754" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1,600</text>
+<text x="880" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1,350</text>
+<text x="1006" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">500 kg</text>
+<text x="1096" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1</text>
+<circle cx="1176" cy="448" r="3" fill="#00B42A"/>
+<text x="1186" y="452" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#00B42A" font-weight="400" text-anchor="start">启用</text>
+<text x="1242" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1272" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1284" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">停用</text>
+<line x1="224" y1="508" x2="1416" y2="508" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">RACK-T-S</text>
+<text x="356" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">层板式轻型货架 S 型</text>
+<text x="514" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">层板式货架</text>
+<text x="630" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">3</text>
+<text x="692" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">8</text>
+<text x="754" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1,200</text>
+<text x="880" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1,000</text>
+<text x="1006" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">200 kg</text>
+<text x="1096" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1</text>
+<circle cx="1176" cy="488" r="3" fill="#00B42A"/>
+<text x="1186" y="492" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#00B42A" font-weight="400" text-anchor="start">启用</text>
+<text x="1242" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1272" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1284" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">停用</text>
+<rect x="224" y="508" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="548" x2="1416" y2="548" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">RACK-T-F</text>
+<text x="356" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">地堆库位（无货架）</text>
+<text x="514" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">地堆</text>
+<text x="630" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1</text>
+<text x="692" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1</text>
+<text x="754" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">0</text>
+<text x="880" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">0</text>
+<text x="1006" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1096" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">1</text>
+<circle cx="1176" cy="528" r="3" fill="#00B42A"/>
+<text x="1186" y="532" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#00B42A" font-weight="400" text-anchor="start">启用</text>
+<text x="1242" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">编辑</text>
+<text x="1272" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#E9ECF2" font-weight="400" text-anchor="start">｜</text>
+<text x="1284" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">停用</text>
+<line x1="224" y1="548" x2="1416" y2="548" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="581" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">共 5 条</text>
+<text x="318" y="581" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">10 条/页</text>
+<text x="374" y="580" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<text x="1396" y="581" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="end">页</text>
+<rect x="1338" y="566" width="40" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1358" y="582" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="middle">1</text>
+<text x="1330" y="581" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="end">跳至</text>
+<rect x="1286" y="566" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1299" y="582" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="middle">»</text>
+<rect x="1256" y="566" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1269" y="582" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="middle">›</text>
+<rect x="1226" y="566" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#1E5EFF" stroke-width="1"/>
+<text x="1239" y="582" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="500" text-anchor="middle">1</text>
+<rect x="1196" y="566" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1209" y="582" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="middle">‹</text>
+<rect x="1166" y="566" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1179" y="582" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="middle">«</text>
+</g>
+</svg>

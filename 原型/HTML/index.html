@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<title>原型导航 · WCS 调度系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+ background:#F5F7FA;color:#1D2129;font-size:13px;-webkit-font-smoothing:antialiased}
+.topbar{height:56px;background:#0D1726;display:flex;align-items:center;padding:0 24px;gap:10px;
+ position:sticky;top:0;z-index:9}
+.topbar .mk{width:34px;height:22px;display:block;object-fit:contain}
+.topbar .nm{color:#fff;font-size:14px;font-weight:600}
+.topbar .vd{color:#7A8AA0;font-size:12px;padding-left:10px;margin-left:2px;
+ border-left:1px solid #2A3A50}
+.topbar .sp{flex:1}
+.topbar a.go{height:32px;padding:0 16px;background:#1E5EFF;color:#fff;border-radius:4px;
+ font-size:12px;display:inline-flex;align-items:center;text-decoration:none}
+.topbar a.go:hover{background:#1750DB}
+.topbar a.gh{height:32px;padding:0 14px;border:1px solid #33445C;color:#C4CFDF;border-radius:4px;
+ font-size:12px;display:inline-flex;align-items:center;text-decoration:none;margin-right:8px}
+.topbar a.gh:hover{border-color:#1E5EFF;color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 56px}
+.hero h1{font-size:22px;font-weight:600;letter-spacing:.2px}
+.hero .dsc{margin-top:8px;font-size:13px;color:#4E5969;line-height:1.7;max-width:820px}
+.hero .mt{margin-top:14px;display:flex;gap:22px;flex-wrap:wrap}
+.hero .mt span{font-size:12px;color:#86909C}
+.hero .mt b{color:#1D2129;font-weight:600;font-size:14px;margin-right:3px}
+.grp{margin-top:26px}
+.grp-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.grp-hd b{font-size:14px;font-weight:600}
+.grp-hd i{flex:1;height:1px;background:#E9ECF2}
+.grp-hd em{font-size:12px;color:#86909C;font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cd{background:#fff;border:1px solid #E9ECF2;border-radius:8px;padding:14px 16px;
+ text-decoration:none;color:inherit;display:block;transition:border-color .15s,transform .15s}
+.cd:hover{border-color:#1E5EFF;transform:translateY(-1px)}
+.cd .cd-id{font-size:11px;color:#86909C;letter-spacing:.4px}
+.cd .cd-nm{margin-top:6px;font-size:13px;font-weight:600;color:#1D2129;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .cd-tg{margin-top:10px;display:inline-block;font-size:11px;color:#1E5EFF;background:#EBF1FF;
+ border-radius:3px;padding:2px 7px}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid #E9ECF2;font-size:12px;
+ color:#86909C;line-height:1.9}
+.foot b{color:#4E5969;font-weight:600}
+.foot .cp{margin-top:10px;font-size:11px;color:#A9AEB8}
+@media (max-width:1080px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:820px){.cards{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<div class="topbar">
+  <img class="mk" src="assets/brand-mark.png" alt="北京擎仓机器人"><div class="nm">WCS 调度系统</div>
+  <div class="vd">可交互原型 V1.2</div>
+  <div class="sp"></div>
+  <a class="gh" href="P14_中控地图.html">直接看中控地图</a>
+  <a class="go" href="登录.html">进入登录页 →</a>
+</div>
+<div class="wrap">
+  <div class="hero">
+    <h1>轮臂式机器人多机调度系统 · 原型导航</h1>
+    <div class="dsc">箱级拣货出库场景，WCS 承接上游订单任务并生成机器人任务统一派发；下方按菜单分组列出全部页面，
+      点击卡片直接打开对应原型，页面之间已按菜单、任务号、点位编码打通跳转。</div>
+    <div class="mt">
+      <span><b>28</b>个业务页面</span>
+      <span><b>10</b>个菜单分组</span>
+      <span><b>箱级</b>库存粒度</span>
+      <span><b>15 s</b>调度周期</span>
+    </div>
+  </div>
+  <div class="grp"><div class="grp-hd"><b>仪表盘</b><em>1 页</em><i></i></div><div class="cards"><a class="cd" href="P26_运营仪表盘.html"><div class="cd-id">P26</div><div class="cd-nm">运营仪表盘</div><span class="cd-tg">看板型</span></a></div></div><div class="grp"><div class="grp-hd"><b>仓库管理</b><em>2 页</em><i></i></div><div class="cards"><a class="cd" href="P21_仓库管理.html"><div class="cd-id">P21</div><div class="cd-nm">仓库管理</div><span class="cd-tg">列表型</span></a><a class="cd" href="P22_库区管理.html"><div class="cd-id">P22</div><div class="cd-nm">库区管理</div><span class="cd-tg">列表型</span></a></div></div><div class="grp"><div class="grp-hd"><b>库位管理</b><em>5 页</em><i></i></div><div class="cards"><a class="cd" href="P06_库位台账.html"><div class="cd-id">P06</div><div class="cd-nm">库位台账</div><span class="cd-tg">列表型</span></a><a class="cd" href="P28_作业点绑定.html"><div class="cd-id">P28</div><div class="cd-nm">作业点绑定</div><span class="cd-tg">列表型</span></a><a class="cd" href="P23_货架类型.html"><div class="cd-id">P23</div><div class="cd-nm">货架类型</div><span class="cd-tg">列表型</span></a><a class="cd" href="P24_货架管理.html"><div class="cd-id">P24</div><div class="cd-nm">货架管理</div><span class="cd-tg">列表型</span></a><a class="cd" href="P08_库存管理.html"><div class="cd-id">P08</div><div class="cd-nm">库存管理</div><span class="cd-tg">列表型</span></a></div></div><div class="grp"><div class="grp-hd"><b>载具管理</b><em>2 页</em><i></i></div><div class="cards"><a class="cd" href="P17_载具类型.html"><div class="cd-id">P17</div><div class="cd-nm">载具类型</div><span class="cd-tg">列表型</span></a><a class="cd" href="P07_载具维护.html"><div class="cd-id">P07</div><div class="cd-nm">载具维护</div><span class="cd-tg">列表型</span></a></div></div><div class="grp"><div class="grp-hd"><b>任务管理</b><em>3 页</em><i></i></div><div class="cards"><a class="cd" href="P01_任务池.html"><div class="cd-id">P01</div><div class="cd-nm">任务池</div><span class="cd-tg">列表型</span></a><a class="cd" href="P02_手动建单.html"><div class="cd-id">P02</div><div class="cd-nm">手动建单</div><span class="cd-tg">列表型</span></a><a class="cd" href="P15_机器人任务.html"><div class="cd-id">P15</div><div class="cd-nm">机器人任务</div><span class="cd-tg">列表型</span></a></div></div><div class="grp"><div class="grp-hd"><b>日志管理</b><em>2 页</em><i></i></div><div class="cards"><a class="cd" href="P03_作业日志查询.html"><div class="cd-id">P03</div><div class="cd-nm">作业日志查询</div><span class="cd-tg">列表型</span></a><a class="cd" href="P29_机器人状态上报日志.html"><div class="cd-id">P29</div><div class="cd-nm">机器人状态上报日志</div><span class="cd-tg">列表型</span></a></div></div><div class="grp"><div class="grp-hd"><b>设备管理</b><em>6 页</em><i></i></div><div class="cards"><a class="cd" href="P04_机器人管理.html"><div class="cd-id">P04</div><div class="cd-nm">机器人管理</div><span class="cd-tg">列表型</span></a><a class="cd" href="P12_机器人型号.html"><div class="cd-id">P12</div><div class="cd-nm">机器人型号</div><span class="cd-tg">列表型</span></a><a class="cd" href="P27_机器人目标对象配置.html"><div class="cd-id">P27</div><div class="cd-nm">机器人目标对象配置</div><span class="cd-tg">列表型</span></a><a class="cd" href="P05_自身库配置.html"><div class="cd-id">P05</div><div class="cd-nm">自身库配置</div><span class="cd-tg">列表型</span></a><a class="cd" href="P25_充电桩类型.html"><div class="cd-id">P25</div><div class="cd-nm">充电桩类型</div><span class="cd-tg">列表型</span></a><a class="cd" href="P11_充电桩管理.html"><div class="cd-id">P11</div><div class="cd-nm">充电桩管理</div><span class="cd-tg">列表型</span></a></div></div><div class="grp"><div class="grp-hd"><b>地图管理</b><em>2 页</em><i></i></div><div class="cards"><a class="cd" href="P09_地图版本管理.html"><div class="cd-id">P09</div><div class="cd-nm">地图版本管理</div><span class="cd-tg">列表型</span></a><a class="cd" href="P14_中控地图.html"><div class="cd-id">P14</div><div class="cd-nm">中控地图</div><span class="cd-tg">地图型</span></a></div></div><div class="grp"><div class="grp-hd"><b>调度策略</b><em>2 页</em><i></i></div><div class="cards"><a class="cd" href="P10_调度策略设置.html"><div class="cd-id">P10</div><div class="cd-nm">调度策略设置</div><span class="cd-tg">表单型</span></a><a class="cd" href="P13_智能充电配置.html"><div class="cd-id">P13</div><div class="cd-nm">智能充电配置</div><span class="cd-tg">列表型</span></a></div></div><div class="grp"><div class="grp-hd"><b>系统维护</b><em>3 页</em><i></i></div><div class="cards"><a class="cd" href="P18_用户维护.html"><div class="cd-id">P18</div><div class="cd-nm">用户维护</div><span class="cd-tg">列表型</span></a><a class="cd" href="P19_角色维护.html"><div class="cd-id">P19</div><div class="cd-nm">角色维护</div><span class="cd-tg">列表型</span></a><a class="cd" href="P20_权限维护.html"><div class="cd-id">P20</div><div class="cd-nm">权限维护</div><span class="cd-tg">权限矩阵</span></a></div></div>
+  <div class="foot">
+    <div><b>说明</b> · 页面均为静态原型，数据为演示数据；编辑类操作只在当前页面内生效，刷新即还原。</div>
+    <div><b>入口</b> · 正式演示建议从「进入登录页」开始，登录后按角色落地到任务池或中控地图。</div>
+    <div class="cp">Copyright © 2026 北京擎仓机器人科技有限公司 版权所有　|　All Rights Reserved.　|　系统版本 v1.2.0</div>
+  </div>
+</div>
+</body></html>

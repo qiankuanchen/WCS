@@ -1,0 +1,1168 @@
+{
+  "meta": {
+    "generatedAt": "2026-11-30 15:36:58",
+    "pageCount": 28,
+    "entityCount": 11,
+    "source": "prototype_data.py"
+  },
+  "entities": {
+    "robot": {
+      "entity": "robot",
+      "table": "t_robot",
+      "pk": "code",
+      "pages": [
+        "P04"
+      ],
+      "fields": [
+        {
+          "cn": "机器人编码",
+          "en": "code",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "机器人名称",
+          "en": "name",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "机器人型号",
+          "en": "modelCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "载货位数",
+          "en": "slots",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "序列号",
+          "en": "serialNo",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "运行态",
+          "en": "runState",
+          "type": "enum",
+          "enum": [
+            "作业中",
+            "充电",
+            "异常",
+            "离线",
+            "空闲",
+            "调度中"
+          ],
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "作业态",
+          "en": "jobState",
+          "type": "enum",
+          "enum": [
+            "作业异常",
+            "取箱中",
+            "待取箱",
+            "放箱中"
+          ],
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "当前任务",
+          "en": "currentTask",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "电量",
+          "en": "battery",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "在线",
+          "en": "online",
+          "type": "enum",
+          "enum": [
+            "在线",
+            "离线"
+          ],
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "当前点位",
+          "en": "currentPoint",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P04"
+        },
+        {
+          "cn": "停放点位",
+          "en": "parkingPoint",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P04"
+        }
+      ]
+    },
+    "location": {
+      "entity": "location",
+      "table": "t_location",
+      "pk": "code",
+      "pages": [
+        "P06",
+        "P28"
+      ],
+      "fields": [
+        {
+          "cn": "库位编码",
+          "en": "code",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P06"
+        },
+        {
+          "cn": "库位类型",
+          "en": "locType",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P06"
+        },
+        {
+          "cn": "所属货架",
+          "en": "shelfCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P06"
+        },
+        {
+          "cn": "层",
+          "en": "layer",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P06"
+        },
+        {
+          "cn": "列",
+          "en": "col",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P06"
+        },
+        {
+          "cn": "作业面",
+          "en": "face",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P06"
+        },
+        {
+          "cn": "所属巷道",
+          "en": "aisle",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P06"
+        },
+        {
+          "cn": "所属库区",
+          "en": "zoneCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P06"
+        },
+        {
+          "cn": "作业高度(mm)",
+          "en": "heightMm",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P06"
+        },
+        {
+          "cn": "巡检状态",
+          "en": "inspectionStatus",
+          "type": "enum",
+          "enum": [
+            "不合格",
+            "合格",
+            "待检"
+          ],
+          "nullable": false,
+          "source": "P06"
+        },
+        {
+          "cn": "作业点 ID",
+          "en": "pointCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P28"
+        },
+        {
+          "cn": "绑定时间",
+          "en": "bindAt",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P28"
+        }
+      ]
+    },
+    "stock": {
+      "entity": "stock",
+      "table": "t_stock",
+      "pk": "loc_code",
+      "pages": [
+        "P08"
+      ],
+      "fields": [
+        {
+          "cn": "库位编码",
+          "en": "code",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P08"
+        },
+        {
+          "cn": "载具编号",
+          "en": "toolCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P08"
+        },
+        {
+          "cn": "载具类型",
+          "en": "toolType",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P08"
+        },
+        {
+          "cn": "物料编码",
+          "en": "sku",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P08"
+        },
+        {
+          "cn": "箱数",
+          "en": "boxes",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P08"
+        },
+        {
+          "cn": "入库时间",
+          "en": "inboundAt",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P08"
+        },
+        {
+          "cn": "库存状态",
+          "en": "stockStatus",
+          "type": "enum",
+          "enum": [
+            "占用",
+            "空闲",
+            "锁定"
+          ],
+          "nullable": false,
+          "source": "P08"
+        },
+        {
+          "cn": "入库来源",
+          "en": "inboundSource",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P08"
+        },
+        {
+          "cn": "最后变动",
+          "en": "lastChangeAt",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P08"
+        }
+      ]
+    },
+    "map_version": {
+      "entity": "map_version",
+      "table": "t_map_version",
+      "pk": "id",
+      "pages": [
+        "P09"
+      ],
+      "fields": [
+        {
+          "cn": "地图文件名称",
+          "en": "fileName",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P09"
+        },
+        {
+          "cn": "版本号",
+          "en": "versionNo",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P09"
+        },
+        {
+          "cn": "扫描设备",
+          "en": "scanDevice",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P09"
+        },
+        {
+          "cn": "楼层 / 区域",
+          "en": "floor",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P09"
+        },
+        {
+          "cn": "点位数",
+          "en": "pointCount",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P09"
+        },
+        {
+          "cn": "路径数",
+          "en": "lineCount",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P09"
+        },
+        {
+          "cn": "文件大小",
+          "en": "fileSize",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P09"
+        },
+        {
+          "cn": "扫描时间",
+          "en": "scannedAt",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P09"
+        },
+        {
+          "cn": "文件状态",
+          "en": "mapStatus",
+          "type": "enum",
+          "enum": [
+            "失效",
+            "有效"
+          ],
+          "nullable": false,
+          "source": "P09"
+        }
+      ]
+    },
+    "pile": {
+      "entity": "pile",
+      "table": "t_pile",
+      "pk": "code",
+      "pages": [
+        "P11"
+      ],
+      "fields": [
+        {
+          "cn": "充电桩编码",
+          "en": "code",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P11"
+        },
+        {
+          "cn": "充电桩名称",
+          "en": "name",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P11"
+        },
+        {
+          "cn": "充电桩类型",
+          "en": "typeCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P11"
+        },
+        {
+          "cn": "绑定点位编码",
+          "en": "pointCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P11"
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "enum",
+          "enum": [
+            "停用",
+            "充电中",
+            "启用",
+            "故障",
+            "离线",
+            "空闲",
+            "锁定"
+          ],
+          "nullable": false,
+          "source": "P11"
+        },
+        {
+          "cn": "电压 / 电流",
+          "en": "voltageCurrent",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P11"
+        },
+        {
+          "cn": "功率 (kW)",
+          "en": "powerKw",
+          "type": "decimal",
+          "enum": null,
+          "nullable": false,
+          "source": "P11"
+        },
+        {
+          "cn": "当前充电机器人",
+          "en": "chargingRobot",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P11"
+        },
+        {
+          "cn": "机器人电量",
+          "en": "robotBattery",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P11"
+        }
+      ]
+    },
+    "pile_type": {
+      "entity": "pile_type",
+      "table": "t_pile_type",
+      "pk": "code",
+      "pages": [
+        "P25"
+      ],
+      "fields": [
+        {
+          "cn": "类型编码",
+          "en": "code",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P25"
+        },
+        {
+          "cn": "类型名称",
+          "en": "name",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P25"
+        },
+        {
+          "cn": "充电方式",
+          "en": "charge_mode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P25"
+        },
+        {
+          "cn": "额定功率",
+          "en": "ratedPowerKw",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P25"
+        },
+        {
+          "cn": "输出电压 (V)",
+          "en": "outputVoltageV",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P25"
+        },
+        {
+          "cn": "输出电流 (A)",
+          "en": "outputCurrentA",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P25"
+        },
+        {
+          "cn": "桩仓位",
+          "en": "slots",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P25"
+        },
+        {
+          "cn": "适配机型",
+          "en": "fitModels",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P25"
+        },
+        {
+          "cn": "在用桩数",
+          "en": "inUseCount",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P25"
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "enum",
+          "enum": [
+            "停用",
+            "充电中",
+            "启用",
+            "故障",
+            "离线",
+            "空闲",
+            "锁定"
+          ],
+          "nullable": false,
+          "source": "P25"
+        }
+      ]
+    },
+    "robot_model": {
+      "entity": "robot_model",
+      "table": "t_robot_model",
+      "pk": "code",
+      "pages": [
+        "P12"
+      ],
+      "fields": [
+        {
+          "cn": "型号编码",
+          "en": "code",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "型号名称",
+          "en": "name",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "轮系",
+          "en": "wheelType",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "外形尺寸 (mm)",
+          "en": "dimension",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "底盘旋转范围 (mm)",
+          "en": "chassisTurn",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "上装空闲范围 (mm)",
+          "en": "armIdleRange",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "上装作业范围 (mm)",
+          "en": "armWorkRange",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "本体载货位",
+          "en": "slots",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "额定载重",
+          "en": "ratedLoadKg",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "充电方式",
+          "en": "charge_mode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "充电位置",
+          "en": "chargePosition",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "匹配充电桩型号",
+          "en": "matchPileModel",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "在用台数",
+          "en": "inUseCount",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P12"
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "enum",
+          "enum": [
+            "停用",
+            "充电中",
+            "启用",
+            "故障",
+            "离线",
+            "空闲",
+            "锁定"
+          ],
+          "nullable": false,
+          "source": "P12"
+        }
+      ]
+    },
+    "warehouse": {
+      "entity": "warehouse",
+      "table": "t_warehouse",
+      "pk": "code",
+      "pages": [
+        "P21"
+      ],
+      "fields": [
+        {
+          "cn": "仓库编码",
+          "en": "code",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P21"
+        },
+        {
+          "cn": "仓库名称",
+          "en": "name",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P21"
+        },
+        {
+          "cn": "所属组织",
+          "en": "org",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P21"
+        },
+        {
+          "cn": "所在城市",
+          "en": "city",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P21"
+        },
+        {
+          "cn": "详细地址",
+          "en": "address",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P21"
+        },
+        {
+          "cn": "仓库类型",
+          "en": "warehouseType",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P21"
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "enum",
+          "enum": [
+            "停用",
+            "充电中",
+            "启用",
+            "故障",
+            "离线",
+            "空闲",
+            "锁定"
+          ],
+          "nullable": false,
+          "source": "P21"
+        },
+        {
+          "cn": "操作人",
+          "en": "operator",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P21"
+        },
+        {
+          "cn": "更新时间",
+          "en": "updatedAt",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P21"
+        }
+      ]
+    },
+    "zone": {
+      "entity": "zone",
+      "table": "t_zone",
+      "pk": "code",
+      "pages": [
+        "P22"
+      ],
+      "fields": [
+        {
+          "cn": "库区编码",
+          "en": "code",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P22"
+        },
+        {
+          "cn": "库区名称",
+          "en": "name",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P22"
+        },
+        {
+          "cn": "所属仓库",
+          "en": "warehouseCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P22"
+        },
+        {
+          "cn": "库区类型",
+          "en": "zoneType",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P22"
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "enum",
+          "enum": [
+            "停用",
+            "充电中",
+            "启用",
+            "故障",
+            "离线",
+            "空闲",
+            "锁定"
+          ],
+          "nullable": false,
+          "source": "P22"
+        }
+      ]
+    },
+    "shelf_model": {
+      "entity": "shelf_model",
+      "table": "t_shelf_model",
+      "pk": "code",
+      "pages": [
+        "P23"
+      ],
+      "fields": [
+        {
+          "cn": "类型编码",
+          "en": "code",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P23"
+        },
+        {
+          "cn": "类型名称",
+          "en": "name",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P23"
+        },
+        {
+          "cn": "模型样式",
+          "en": "modelStyle",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P23"
+        },
+        {
+          "cn": "层数",
+          "en": "layers",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P23"
+        },
+        {
+          "cn": "列数",
+          "en": "columns",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P23"
+        },
+        {
+          "cn": "每层实际高度(mm)",
+          "en": "layerRealHeightMm",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P23"
+        },
+        {
+          "cn": "每层可用高度(mm)",
+          "en": "layerUsableHeightMm",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P23"
+        },
+        {
+          "cn": "单层承重",
+          "en": "layerLoadKg",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P23"
+        },
+        {
+          "cn": "在用货架",
+          "en": "inUseShelfCount",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P23"
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "enum",
+          "enum": [
+            "停用",
+            "充电中",
+            "启用",
+            "故障",
+            "离线",
+            "空闲",
+            "锁定"
+          ],
+          "nullable": false,
+          "source": "P23"
+        }
+      ]
+    },
+    "shelf": {
+      "entity": "shelf",
+      "table": "t_shelf",
+      "pk": "code",
+      "pages": [
+        "P24"
+      ],
+      "fields": [
+        {
+          "cn": "货架编码",
+          "en": "code",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P24"
+        },
+        {
+          "cn": "货架名称",
+          "en": "name",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P24"
+        },
+        {
+          "cn": "货架类型",
+          "en": "modelCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P24"
+        },
+        {
+          "cn": "所属仓库",
+          "en": "warehouseCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P24"
+        },
+        {
+          "cn": "所属库区",
+          "en": "zoneCode",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P24"
+        },
+        {
+          "cn": "层 × 列",
+          "en": "layerCol",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P24"
+        },
+        {
+          "cn": "每层作业高度(mm)",
+          "en": "layerHeightMm",
+          "type": "string",
+          "enum": null,
+          "nullable": false,
+          "source": "P24"
+        },
+        {
+          "cn": "生成库位数",
+          "en": "generatedCount",
+          "type": "int",
+          "enum": null,
+          "nullable": false,
+          "source": "P24"
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "enum",
+          "enum": [
+            "停用",
+            "充电中",
+            "启用",
+            "故障",
+            "离线",
+            "空闲",
+            "锁定"
+          ],
+          "nullable": false,
+          "source": "P24"
+        }
+      ]
+    }
+  },
+  "enums": {
+    "优先级": [
+      "中",
+      "低",
+      "高"
+    ],
+    "回报状态": [
+      "回报失败",
+      "已回报",
+      "未回报"
+    ],
+    "批次状态": [
+      "处理中",
+      "已完成",
+      "部分失败"
+    ],
+    "级别": [
+      "DEBUG",
+      "ERROR",
+      "INFO",
+      "WARN"
+    ],
+    "运行态": [
+      "作业中",
+      "充电",
+      "异常",
+      "离线",
+      "空闲",
+      "调度中"
+    ],
+    "作业态": [
+      "作业异常",
+      "取箱中",
+      "待取箱",
+      "放箱中"
+    ],
+    "在线": [
+      "在线",
+      "离线"
+    ],
+    "库位状态": [
+      "占用",
+      "空闲",
+      "锁定"
+    ],
+    "巡检状态": [
+      "不合格",
+      "合格",
+      "待检"
+    ],
+    "绑定状态": [
+      "2026-11-20 09:12:33",
+      "2026-11-20 09:19:33",
+      "2026-11-20 09:33:33",
+      "2026-11-21 08:40:12",
+      "2026-11-22 14:40:07",
+      "2026-11-22 15:05:44",
+      "2026-11-23 10:05:51",
+      "2026-11-25 10:20:00",
+      "已绑定",
+      "未绑定"
+    ],
+    "状态": [
+      "停用",
+      "充电中",
+      "启用",
+      "故障",
+      "离线",
+      "空闲",
+      "锁定"
+    ],
+    "使用状态": [
+      "停用",
+      "在库",
+      "在车",
+      "在途",
+      "空闲"
+    ],
+    "启用状态": [
+      "停用",
+      "启用"
+    ],
+    "库存状态": [
+      "占用",
+      "空闲",
+      "锁定"
+    ],
+    "文件状态": [
+      "失效",
+      "有效"
+    ],
+    "任务状态": [
+      "人工完成",
+      "已分派",
+      "已取消",
+      "已完成",
+      "已挂起",
+      "待分派",
+      "执行中"
+    ]
+  }
+}

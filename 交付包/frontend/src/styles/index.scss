@@ -1,0 +1,226 @@
+/* 与原型对齐的基线与主题变量：改这里就能全站换肤 */
+:root {
+  --wcs-primary: #1E5EFF;
+  --wcs-sidebar: #0D1726;
+  --wcs-bg: #F5F7FA;
+  --wcs-border: #E9ECF2;
+  --wcs-text: #1D2129;
+  --wcs-sub: #86909C;
+  --wcs-th-bg: #F7F8FB;
+  --wcs-sidebar-w: 200px;
+  --wcs-header-h: 56px;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 13px;
+  color: var(--wcs-text);
+  background: var(--wcs-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Element Plus 主题覆盖 ---------- */
+:root {
+  --el-color-primary: #1E5EFF;
+  --el-border-radius-base: 4px;
+  --el-font-size-base: 13px;
+}
+
+.el-table th.el-table__cell {
+  background: var(--wcs-th-bg) !important;
+  color: var(--wcs-sub);
+  font-weight: 500;
+  font-size: 12px;
+  padding: 5px 0;
+}
+
+.el-table td.el-table__cell {
+  font-size: 12px;
+}
+
+.el-table__row td.el-table__cell {
+  height: 40px;
+  padding: 0;
+}
+
+.el-table--border, .el-table--group {
+  border-color: var(--wcs-border);
+}
+
+.el-button { font-size: 13px; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--wcs-border);
+  border-radius: 8px;
+}
+
+/* 行内文字操作按钮：与原型「编辑｜删除」一致 */
+.op-link {
+  color: var(--wcs-primary);
+  cursor: pointer;
+  font-size: 12px;
+}
+.op-link.is-disabled {
+  color: #C9CDD4;
+  cursor: not-allowed;
+}
+.op-divider {
+  color: var(--wcs-border);
+  margin: 0 6px;
+}
+
+/* ---------- 页面级公共骨架：所有台账页共用，避免每页重复 scoped 样式 ---------- */
+.page { padding-bottom: 8px; }
+
+.page-head h1 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.page-head .desc {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--wcs-sub);
+  line-height: 1.7;
+}
+
+.page-head .desc b { color: var(--wcs-text); font-weight: 500; }
+
+.card { padding: 0 0 12px; }
+
+/* 卡片头：仅在含页签 / 统计信息时使用，纵向内边距收紧，避免大片留白 */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px 2px;
+  flex-wrap: wrap;
+  min-height: 30px;
+
+  h2 { margin: 0; font-size: 14px; font-weight: 500; }
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--wcs-sub);
+  }
+}
+
+/* 功能按钮栏：跟在筛选条件之后，靠右对齐；与左侧条件之间加一道竖线分隔 */
+.action-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+
+  /* 当按钮组直接跟在筛选栏里时，画一条细分隔，视觉上分成「查询」与「操作」两组 */
+  .filter-bar > & {
+    padding-left: 14px;
+    border-left: 1px solid var(--wcs-border, #e5e8ef);
+  }
+}
+
+/* 工具栏：筛选条件（左）+ 操作按钮（右）合并为一行 */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 16px 12px;
+  min-height: 46px;
+
+  /* 作为卡片第一行时补上顶部内边距（原本由卡片头提供） */
+  .card > &:first-child,
+  .card > .toolbar:first-child & {
+    padding-top: 14px;
+  }
+
+  /* 查询 / 重置与后面的操作按钮之间留白，避免挤在一起 */
+  .action-bar {
+    margin-left: auto;
+  }
+}
+
+/* 工具栏容器：需要把统计信息与筛选条件放在同一行时使用 */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  flex-wrap: wrap;
+}
+
+/* 兼容旧写法：未拆分的页面仍用 .tools 时保持原有表现 */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px 4px;
+}
+
+/* 状态点：绿=正常，灰=停用，红=异常，蓝=进行中 */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    background: #86909C;
+  }
+
+  .dot.on { background: #00B42A; }
+  .dot.off { background: #86909C; }
+  .dot.err { background: #F53F3F; }
+  .dot.warn { background: #FF7D00; }
+  .dot.info { background: var(--wcs-primary); }
+}
+
+.sub { color: var(--wcs-sub); font-size: 12px; }
+.mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; font-size: 12px; }
+
+/* 关联关系提示条：说明本页字段与上游/下游的绑定关系 */
+.rel-tip {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 16px 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #1D4ED8;
+  background: #EFF4FF;
+  border: 1px solid #D6E4FF;
+  border-radius: 4px;
+
+  b { font-weight: 500; }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}

@@ -1,0 +1,250 @@
+import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { mapConsoleApi, mapVersionApi } from '@/api/map'
+import { useWarehouses } from '@/composables/useOptions'
+import type {
+  MapConsole,
+  MapConsoleLine,
+  MapConsolePoint,
+  MapConsoleRobot,
+  MapConsoleZone,
+  MapVersion
+} from '@/types/domain'
+
+/** 中控地图的状态与交互：加载、缩放平移、编辑（放点/连线/画区/拖动/删除）、撤销、保存 */
+export function useMapConsole() {
+  const loading = ref(false)
+  const saving = ref(false)
+  const map = ref<MapConsole | null>(null)
+  const versions = ref<MapVersion[]>([])
+  const warehouseCode = ref('')
+  const versionId = ref<number | undefined>()
+  const { warehouses } = useWarehouses()
+
+  const layout = reactive({
+    zones: [] as MapConsoleZone[],
+    points: [] as MapConsolePoint[],
+    lines: [] as MapConsoleLine[]
+  })
+  const editing = ref(false)
+  const dirty = ref(false)
+  const mode = ref<'select' | 'point' | 'line' | 'zone' | 'delete'>('select')
+  const zoom = ref(1)
+  const pan = reactive({ x: 0, y: 0 })
+  const layers = reactive({ zone: true, line: true, point: true, robot: true, label: true })
+
+  const canvasW = computed(() => map.value?.canvasW || 1100)
+  const canvasH = computed(() => map.value?.canvasH || 780)
+  const stats = computed(() => map.value?.stats)
+  const pointIndex = computed(() => new Map(layout.points.map((p) => [p.code, p])))
+
+  /* ---------------- 视图换算 ---------------- */
+  const svgEl = ref<SVGSVGElement>()
+  const gEl = ref<SVGGElement>()
+
+  function clientToSvg(evt: MouseEvent) {
+    const svg = svgEl.value
+    const m = svg?.getScreenCTM()
+    if (!svg || !m) return { x: 0, y: 0 }
+    const pt = svg.createSVGPoint()
+    pt.x = evt.clientX
+    pt.y = evt.clientY
+    const p = pt.matrixTransform(m.inverse())
+    return { x: p.x, y: p.y }
+  }
+
+  function toMap(evt: MouseEvent) {
+    const g = gEl.value
+    const m = g?.getScreenCTM()
+    if (!g || !m) return { x: 0, y: 0 }
+    const pt = svgEl.value!.createSVGPoint()
+    pt.x = evt.clientX
+    pt.y = evt.clientY
+    const p = pt.matrixTransform(m.inverse())
+    return { x: p.x, y: p.y }
+  }
+
+  function resetView() {
+    zoom.value = 1
+    pan.x = 0
+    pan.y = 0
+  }
+
+  function onWheel(evt: WheelEvent) {
+    const before = clientToSvg(evt)
+    const p = toMap(evt)
+    const factor = evt.deltaY < 0 ? 1.12 : 1 / 1.12
+    zoom.value = Math.min(2.4, Math.max(0.45, zoom.value * factor))
+    pan.x = before.x - p.x * zoom.value
+    pan.y = before.y - p.y * zoom.value
+  }
+
+  function zoomBy(delta: number) {
+    const cx = canvasW.value / 2
+    const cy = canvasH.value / 2
+    const p = { x: (cx - pan.x) / zoom.value, y: (cy - pan.y) / zoom.value }
+    zoom.value = Math.min(2.4, Math.max(0.45, zoom.value + delta))
+    pan.x = cx - p.x * zoom.value
+    pan.y = cy - p.y * zoom.value
+  }
+
+  function centerOn(x?: number | null, y?: number | null) {
+    if (x == null || y == null) return
+    pan.x = canvasW.value / 2 - x * zoom.value
+    pan.y = canvasH.value / 2 - y * zoom.value
+  }
+
+  /* ---------------- 加载 ---------------- */
+  /** 只做「地图切换」：不限仓库，列出全部地图版本，便于在同一页面预览任意历史版本 */
+  async function loadVersions() {
+    try {
+      versions.value = await mapVersionApi.list()
+    } catch {
+      versions.value = []
+    }
+  }
+
+  async function load() {
+    loading.value = true
+    try {
+      const data = await mapConsoleApi.overview({
+        warehouseCode: warehouseCode.value || undefined,
+        versionId: versionId.value
+      })
+      map.value = data
+      versionId.value = data.versionId
+      if (!warehouseCode.value) warehouseCode.value = data.warehouseCode
+      layout.zones = data.zones.map((z) => ({ ...z }))
+      layout.points = data.points.map((p) => ({ ...p }))
+      layout.lines = data.lines.map((l) => ({ ...l }))
+      history.stack = []
+      history.redo = []
+      dirty.value = false
+      editing.value = false
+      mode.value = 'select'
+      selection.value = null
+      resetView()
+      await loadVersions()
+    } catch {
+      map.value = null
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function changeWarehouse() {
+    versionId.value = undefined
+    await load()
+  }
+
+  async function refreshQuiet() {
+    if (!map.value) return
+    try {
+      const data = await mapConsoleApi.overview({
+        warehouseCode: map.value.warehouseCode,
+        versionId: map.value.versionId
+      })
+      map.value.robots = data.robots
+      map.value.alerts = data.alerts
+      map.value.stats = data.stats
+      const cur = selection.value
+      if (cur?.kind === 'robot') {
+        const hit = data.robots.find((r) => r.code === cur.code)
+        if (hit) selection.value = { kind: 'robot', code: hit.code, robot: hit }
+      }
+    } catch {
+      /* 轮询失败静默 */
+    }
+  }
+
+  let timer: ReturnType<typeof setInterval> | undefined
+  function startPolling() {
+    timer = setInterval(() => {
+      if (!editing.value && !dirty.value) refreshQuiet()
+    }, 20000)
+  }
+  onBeforeUnmount(() => {
+    if (timer) clearInterval(timer)
+  })
+
+  /* ---------------- 历史 ---------------- */
+  const history = reactive({ stack: [] as string[], redo: [] as string[] })
+  const snapshot = () => JSON.stringify(layout)
+
+  function pushHistory() {
+    history.stack.push(snapshot())
+    if (history.stack.length > 60) history.stack.shift()
+    history.redo = []
+  }
+
+  function applySnapshot(s: string) {
+    const o = JSON.parse(s)
+    layout.zones = o.zones
+    layout.points = o.points
+    layout.lines = o.lines
+  }
+
+  function undo() {
+    if (!history.stack.length) return
+    history.redo.push(snapshot())
+    applySnapshot(history.stack.pop()!)
+    dirty.value = true
+  }
+
+  function redo() {
+    if (!history.redo.length) return
+    history.stack.push(snapshot())
+    applySnapshot(history.redo.pop()!)
+    dirty.value = true
+  }
+
+  /* ---------------- 选择 ---------------- */
+  const selection = ref<
+    | null
+    | { kind: 'point'; code: string; point: MapConsolePoint }
+    | { kind: 'line'; code: string; line: MapConsoleLine }
+    | { kind: 'zone'; code: string; zone: MapConsoleZone }
+    | { kind: 'robot'; code: string; robot: MapConsoleRobot }
+  >(null)
+  const drawer = ref(false)
+
+  function selectPoint(p: MapConsolePoint) {
+    selection.value = { kind: 'point', code: p.code, point: p }
+    drawer.value = true
+  }
+  /** center=true 时才移动视图；点击图标只选中并打开抽屉，避免视角被强行拽走 */
+  function selectRobot(r: MapConsoleRobot, center = false) {
+    selection.value = { kind: 'robot', code: r.code, robot: r }
+    drawer.value = true
+    if (center) centerOn(r.x, r.y)
+  }
+  function selectLine(l: MapConsoleLine) {
+    selection.value = { kind: 'line', code: l.lineCode, line: l }
+    drawer.value = true
+  }
+  function selectZone(z: MapConsoleZone) {
+    selection.value = { kind: 'zone', code: z.code, zone: z }
+    drawer.value = true
+  }
+
+  function focusAlert(a: { deviceCode?: string; taskNo?: string }) {
+    const r = map.value?.robots.find((x) => x.code === a.deviceCode)
+    if (r) return selectRobot(r, true)
+    const p = layout.points.find((x) => x.taskNo && x.taskNo === a.taskNo)
+    if (p) {
+      centerOn(p.x, p.y)
+      return selectPoint(p)
+    }
+    ElMessage.info('该告警未关联地图对象')
+  }
+
+  return {
+    loading, saving, map, versions, warehouseCode, versionId, warehouses,
+    layout, editing, dirty, mode, zoom, pan, layers,
+    canvasW, canvasH, stats, pointIndex,
+    svgEl, gEl, toMap,
+    load, changeWarehouse, refreshQuiet, startPolling, resetView, onWheel, zoomBy, centerOn,
+    history, pushHistory, undo, redo,
+    selection, drawer, selectPoint, selectRobot, selectLine, selectZone, focusAlert
+  }
+}

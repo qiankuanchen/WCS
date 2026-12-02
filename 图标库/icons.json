@@ -1,0 +1,381 @@
+{
+  "name": "WCS 调度系统矢量图标库",
+  "version": "V0.1",
+  "generated": "2026-11-26",
+  "note": "图标均取自原型渲染层，保留原始 viewBox 与描边宽度，零失真；描边类图标使用 currentColor，颜色由外层 CSS 控制",
+  "categories": [
+    "点位类型",
+    "机器人",
+    "地图操作",
+    "界面通用"
+  ],
+  "count": 36,
+  "icons": [
+    {
+      "id": "point-path",
+      "name": "路径点",
+      "category": "点位类型",
+      "viewBox": "-11 -11 22 22",
+      "usage": "地图上可通行 / 可停靠的路径点",
+      "source": "P14 中控地图",
+      "file": "svg/point-path.svg",
+      "symbol": "<use href=\"#point-path\"/>"
+    },
+    {
+      "id": "point-location",
+      "name": "库位点",
+      "category": "点位类型",
+      "viewBox": "-11 -11 22 22",
+      "usage": "地堆库位取放点",
+      "source": "P14 中控地图",
+      "file": "svg/point-location.svg",
+      "symbol": "<use href=\"#point-location\"/>"
+    },
+    {
+      "id": "point-charger",
+      "name": "充电桩",
+      "category": "点位类型",
+      "viewBox": "-11 -11 22 22",
+      "usage": "充电桩泊位",
+      "source": "P14 中控地图 / P11 充电桩管理",
+      "file": "svg/point-charger.svg",
+      "symbol": "<use href=\"#point-charger\"/>"
+    },
+    {
+      "id": "point-wait",
+      "name": "等待点",
+      "category": "点位类型",
+      "viewBox": "-11 -11 22 22",
+      "usage": "巷道待命 / 避让点",
+      "source": "P14 中控地图",
+      "file": "svg/point-wait.svg",
+      "symbol": "<use href=\"#point-wait\"/>"
+    },
+    {
+      "id": "point-handover",
+      "name": "交接点",
+      "category": "点位类型",
+      "viewBox": "-11 -11 22 22",
+      "usage": "人机 / 站台交接点",
+      "source": "P14 中控地图",
+      "file": "svg/point-handover.svg",
+      "symbol": "<use href=\"#point-handover\"/>"
+    },
+    {
+      "id": "point-station",
+      "name": "工作站",
+      "category": "点位类型",
+      "viewBox": "-11 -11 22 22",
+      "usage": "人工复核 / 作业工位",
+      "source": "P14 中控地图",
+      "file": "svg/point-station.svg",
+      "symbol": "<use href=\"#point-station\"/>"
+    },
+    {
+      "id": "point-lift",
+      "name": "电梯口",
+      "category": "点位类型",
+      "viewBox": "-11 -11 22 22",
+      "usage": "跨层出入口",
+      "source": "P14 中控地图",
+      "file": "svg/point-lift.svg",
+      "symbol": "<use href=\"#point-lift\"/>"
+    },
+    {
+      "id": "point-blocked",
+      "name": "禁行点",
+      "category": "点位类型",
+      "viewBox": "-11 -11 22 22",
+      "usage": "封闭 / 不可通行点位",
+      "source": "P14 中控地图",
+      "file": "svg/point-blocked.svg",
+      "symbol": "<use href=\"#point-blocked\"/>"
+    },
+    {
+      "id": "point-default",
+      "name": "通用点位",
+      "category": "点位类型",
+      "viewBox": "-11 -11 22 22",
+      "usage": "未归类点位的兜底图形",
+      "source": "P14 中控地图",
+      "file": "svg/point-default.svg",
+      "symbol": "<use href=\"#point-default\"/>"
+    },
+    {
+      "id": "state-idle",
+      "name": "空闲",
+      "category": "机器人",
+      "viewBox": "-6 -6 12 12",
+      "usage": "空闲待派",
+      "source": "P14 中控地图 / P04 机器人管理",
+      "file": "svg/state-idle.svg",
+      "symbol": "<use href=\"#state-idle\"/>"
+    },
+    {
+      "id": "state-working",
+      "name": "作业中",
+      "category": "机器人",
+      "viewBox": "-6 -6 12 12",
+      "usage": "取放箱中",
+      "source": "P14 中控地图 / P04 机器人管理",
+      "file": "svg/state-working.svg",
+      "symbol": "<use href=\"#state-working\"/>"
+    },
+    {
+      "id": "state-moving",
+      "name": "调度中",
+      "category": "机器人",
+      "viewBox": "-6 -6 12 12",
+      "usage": "前往目标点",
+      "source": "P14 中控地图 / P04 机器人管理",
+      "file": "svg/state-moving.svg",
+      "symbol": "<use href=\"#state-moving\"/>"
+    },
+    {
+      "id": "state-charging",
+      "name": "充电中",
+      "category": "机器人",
+      "viewBox": "-6 -6 12 12",
+      "usage": "回充中",
+      "source": "P14 中控地图 / P04 机器人管理",
+      "file": "svg/state-charging.svg",
+      "symbol": "<use href=\"#state-charging\"/>"
+    },
+    {
+      "id": "state-fault",
+      "name": "异常",
+      "category": "机器人",
+      "viewBox": "-6 -6 12 12",
+      "usage": "报错需人工清错",
+      "source": "P14 中控地图 / P04 机器人管理",
+      "file": "svg/state-fault.svg",
+      "symbol": "<use href=\"#state-fault\"/>"
+    },
+    {
+      "id": "state-offline",
+      "name": "离线",
+      "category": "机器人",
+      "viewBox": "-6 -6 12 12",
+      "usage": "无心跳",
+      "source": "P14 中控地图 / P04 机器人管理",
+      "file": "svg/state-offline.svg",
+      "symbol": "<use href=\"#state-offline\"/>"
+    },
+    {
+      "id": "state-estop",
+      "name": "急停",
+      "category": "机器人",
+      "viewBox": "-6 -6 12 12",
+      "usage": "急停锁定",
+      "source": "P14 中控地图",
+      "file": "svg/state-estop.svg",
+      "symbol": "<use href=\"#state-estop\"/>"
+    },
+    {
+      "id": "robot-agv",
+      "name": "AGV 顶视图",
+      "category": "机器人",
+      "viewBox": "-15.4 -12.6 30.8 25.2",
+      "usage": "车体顶视图（车头朝上，带四轮与方向楔形）",
+      "source": "P14 中控地图 / P04 机器人管理",
+      "file": "svg/robot-agv.svg",
+      "symbol": "<use href=\"#robot-agv\"/>"
+    },
+    {
+      "id": "act-home",
+      "name": "一键归巢",
+      "category": "地图操作",
+      "viewBox": "0 0 16 16",
+      "usage": "机器人回空闲停放区",
+      "source": "P14 中控地图 图标栏",
+      "file": "svg/act-home.svg",
+      "symbol": "<use href=\"#act-home\"/>"
+    },
+    {
+      "id": "act-estop-all",
+      "name": "全场急停 / 恢复",
+      "category": "地图操作",
+      "viewBox": "0 0 20 20",
+      "usage": "全场上锁 / 恢复（二合一，首字母 S）",
+      "source": "P14 中控地图 图标栏",
+      "file": "svg/act-estop-all.svg",
+      "symbol": "<use href=\"#act-estop-all\"/>"
+    },
+    {
+      "id": "act-edit",
+      "name": "编辑地图",
+      "category": "地图操作",
+      "viewBox": "0 0 16 16",
+      "usage": "进入地图编辑态",
+      "source": "P14 中控地图 图标栏",
+      "file": "svg/act-edit.svg",
+      "symbol": "<use href=\"#act-edit\"/>"
+    },
+    {
+      "id": "act-message",
+      "name": "消息快捷栏",
+      "category": "地图操作",
+      "viewBox": "0 0 16 16",
+      "usage": "告警 / 提示消息面板",
+      "source": "P14 中控地图 面板",
+      "file": "svg/act-message.svg",
+      "symbol": "<use href=\"#act-message\"/>"
+    },
+    {
+      "id": "act-layers",
+      "name": "图层",
+      "category": "地图操作",
+      "viewBox": "0 0 16 16",
+      "usage": "图层树开关面板",
+      "source": "P14 中控地图 面板",
+      "file": "svg/act-layers.svg",
+      "symbol": "<use href=\"#act-layers\"/>"
+    },
+    {
+      "id": "act-robot",
+      "name": "机器人面板",
+      "category": "地图操作",
+      "viewBox": "0 0 16 16",
+      "usage": "机器人列表 / 详情面板",
+      "source": "P14 中控地图 面板",
+      "file": "svg/act-robot.svg",
+      "symbol": "<use href=\"#act-robot\"/>"
+    },
+    {
+      "id": "act-trend",
+      "name": "趋势统计",
+      "category": "地图操作",
+      "viewBox": "0 0 16 16",
+      "usage": "运营指标趋势",
+      "source": "P26 运营仪表盘 / 面板",
+      "file": "svg/act-trend.svg",
+      "symbol": "<use href=\"#act-trend\"/>"
+    },
+    {
+      "id": "map-oneway",
+      "name": "单向通行箭头",
+      "category": "地图操作",
+      "viewBox": "0 0 24 24",
+      "usage": "线边设为单向时的通行方向标识",
+      "source": "P14 中控地图 线边",
+      "file": "svg/map-oneway.svg",
+      "symbol": "<use href=\"#map-oneway\"/>"
+    },
+    {
+      "id": "act-icons",
+      "name": "图标总览",
+      "category": "地图操作",
+      "viewBox": "0 0 16 16",
+      "usage": "面包屑 / 图标使用总览",
+      "source": "P14 中控地图",
+      "file": "svg/act-icons.svg",
+      "symbol": "<use href=\"#act-icons\"/>"
+    },
+    {
+      "id": "ui-menu",
+      "name": "菜单",
+      "category": "界面通用",
+      "viewBox": "0 0 16 16",
+      "usage": "收起 / 展开侧边栏",
+      "source": "全站顶栏",
+      "file": "svg/ui-menu.svg",
+      "symbol": "<use href=\"#ui-menu\"/>"
+    },
+    {
+      "id": "ui-fullscreen",
+      "name": "全屏",
+      "category": "界面通用",
+      "viewBox": "0 0 16 16",
+      "usage": "进入全屏",
+      "source": "全站顶栏 / 中控地图",
+      "file": "svg/ui-fullscreen.svg",
+      "symbol": "<use href=\"#ui-fullscreen\"/>"
+    },
+    {
+      "id": "ui-exit-fullscreen",
+      "name": "退出全屏",
+      "category": "界面通用",
+      "viewBox": "0 0 16 16",
+      "usage": "退出全屏",
+      "source": "全站顶栏 / 中控地图",
+      "file": "svg/ui-exit-fullscreen.svg",
+      "symbol": "<use href=\"#ui-exit-fullscreen\"/>"
+    },
+    {
+      "id": "ui-user",
+      "name": "用户",
+      "category": "界面通用",
+      "viewBox": "0 0 16 16",
+      "usage": "个人中心",
+      "source": "全站顶栏 用户菜单",
+      "file": "svg/ui-user.svg",
+      "symbol": "<use href=\"#ui-user\"/>"
+    },
+    {
+      "id": "ui-lock",
+      "name": "修改密码",
+      "category": "界面通用",
+      "viewBox": "0 0 16 16",
+      "usage": "修改登录密码",
+      "source": "全站顶栏 用户菜单",
+      "file": "svg/ui-lock.svg",
+      "symbol": "<use href=\"#ui-lock\"/>"
+    },
+    {
+      "id": "ui-logout",
+      "name": "退出登录",
+      "category": "界面通用",
+      "viewBox": "0 0 16 16",
+      "usage": "退出并返回登录",
+      "source": "全站顶栏 用户菜单",
+      "file": "svg/ui-logout.svg",
+      "symbol": "<use href=\"#ui-logout\"/>"
+    },
+    {
+      "id": "ui-upload",
+      "name": "上传文件",
+      "category": "界面通用",
+      "viewBox": "0 0 24 24",
+      "usage": "上传订单 / 地图文件",
+      "source": "P02 手动建单 / P09 地图版本",
+      "file": "svg/ui-upload.svg",
+      "symbol": "<use href=\"#ui-upload\"/>"
+    },
+    {
+      "id": "ui-caret",
+      "name": "下拉箭头",
+      "category": "界面通用",
+      "viewBox": "0 0 10 10",
+      "usage": "下拉 / 折叠指示",
+      "source": "全站",
+      "file": "svg/ui-caret.svg",
+      "symbol": "<use href=\"#ui-caret\"/>"
+    },
+    {
+      "id": "ui-frame-select",
+      "name": "框选",
+      "category": "界面通用",
+      "viewBox": "0 0 14 14",
+      "usage": "进入框选 / 圈选",
+      "source": "P14 中控地图 编辑态",
+      "file": "svg/ui-frame-select.svg",
+      "symbol": "<use href=\"#ui-frame-select\"/>"
+    },
+    {
+      "id": "ui-frame-cancel",
+      "name": "取消框选",
+      "category": "界面通用",
+      "viewBox": "0 0 14 14",
+      "usage": "退出框选",
+      "source": "P14 中控地图 编辑态",
+      "file": "svg/ui-frame-cancel.svg",
+      "symbol": "<use href=\"#ui-frame-cancel\"/>"
+    }
+  ],
+  "brand": {
+    "name": "brand-mark",
+    "cn": "品牌标识",
+    "file": "assets/brand-mark.png",
+    "note": "品牌图形为位图源文件（PNG，透明底），未矢量化；如需矢量版需按原件描摹"
+  }
+}

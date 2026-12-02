@@ -1,0 +1,2517 @@
+{
+  "meta": {
+    "generatedAt": "2026-11-30 15:36:58",
+    "pageCount": 28,
+    "entityCount": 11,
+    "source": "prototype_data.py"
+  },
+  "pages": {
+    "P01": {
+      "title": "任务池",
+      "route": "/task/pool",
+      "cardTitle": "任务池",
+      "columns": [
+        {
+          "cn": "WCS 订单号",
+          "en": null,
+          "type": "key",
+          "width": 118,
+          "enumKey": null
+        },
+        {
+          "cn": "外部订单号",
+          "en": null,
+          "type": "text",
+          "width": 112,
+          "enumKey": null
+        },
+        {
+          "cn": "来源",
+          "en": "source",
+          "type": "text",
+          "width": 104,
+          "enumKey": null
+        },
+        {
+          "cn": "任务类型",
+          "en": null,
+          "type": "text",
+          "width": 88,
+          "enumKey": null
+        },
+        {
+          "cn": "作业点位",
+          "en": null,
+          "type": "text",
+          "width": 158,
+          "enumKey": null
+        },
+        {
+          "cn": "箱数",
+          "en": "boxes",
+          "type": "num",
+          "width": 52,
+          "enumKey": null
+        },
+        {
+          "cn": "优先级",
+          "en": null,
+          "type": "level",
+          "width": 60,
+          "enumKey": "优先级"
+        },
+        {
+          "cn": "接入时间",
+          "en": null,
+          "type": "text",
+          "width": 128,
+          "enumKey": null
+        },
+        {
+          "cn": "回报状态",
+          "en": null,
+          "type": "status",
+          "width": 84,
+          "enumKey": "回报状态"
+        },
+        {
+          "cn": "机器人任务",
+          "en": null,
+          "type": "text",
+          "width": 96,
+          "enumKey": null
+        }
+      ],
+      "filters": [
+        {
+          "cn": "来源",
+          "options": [
+            "上游系统",
+            "手动导入"
+          ],
+          "en": "source"
+        },
+        {
+          "cn": "回报状态",
+          "options": [
+            "未回报",
+            "已回报",
+            "回报失败"
+          ],
+          "en": null
+        }
+      ],
+      "ops": [
+        "详情",
+        "重新回报"
+      ],
+      "total": "共 128 条"
+    },
+    "P02": {
+      "title": "手动建单",
+      "route": null,
+      "cardTitle": "建单批次",
+      "columns": [
+        {
+          "cn": "批次号",
+          "en": null,
+          "type": "key",
+          "width": 132,
+          "enumKey": null
+        },
+        {
+          "cn": "建单方式",
+          "en": null,
+          "type": "text",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "源文件 / 订单范围",
+          "en": null,
+          "type": "text",
+          "width": 172,
+          "enumKey": null
+        },
+        {
+          "cn": "提交行数",
+          "en": null,
+          "type": "num",
+          "width": 72,
+          "enumKey": null
+        },
+        {
+          "cn": "通过",
+          "en": null,
+          "type": "num",
+          "width": 58,
+          "enumKey": null
+        },
+        {
+          "cn": "失败",
+          "en": null,
+          "type": "num",
+          "width": 58,
+          "enumKey": null
+        },
+        {
+          "cn": "重复拦截",
+          "en": null,
+          "type": "num",
+          "width": 76,
+          "enumKey": null
+        },
+        {
+          "cn": "生成时间",
+          "en": null,
+          "type": "text",
+          "width": 152,
+          "enumKey": null
+        },
+        {
+          "cn": "操作人",
+          "en": "operator",
+          "type": "text",
+          "width": 84,
+          "enumKey": null
+        },
+        {
+          "cn": "批次状态",
+          "en": null,
+          "type": "status",
+          "width": 88,
+          "enumKey": "批次状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "建单方式",
+          "options": [
+            "订单生成",
+            "Excel 导入",
+            "手工逐条"
+          ],
+          "en": null
+        },
+        {
+          "cn": "批次状态",
+          "options": [
+            "处理中",
+            "已完成",
+            "部分失败"
+          ],
+          "en": null
+        }
+      ],
+      "ops": [
+        "详情",
+        "重新导入"
+      ],
+      "total": "共 79 条"
+    },
+    "P03": {
+      "title": "作业日志查询",
+      "route": "/log/operation",
+      "cardTitle": "日志明细",
+      "columns": [
+        {
+          "cn": "时间",
+          "en": null,
+          "type": "text",
+          "width": 170,
+          "enumKey": null
+        },
+        {
+          "cn": "设备编号",
+          "en": "deviceCode",
+          "type": "text",
+          "width": 110,
+          "enumKey": null
+        },
+        {
+          "cn": "任务号",
+          "en": "taskNo",
+          "type": "text",
+          "width": 120,
+          "enumKey": null
+        },
+        {
+          "cn": "日志类型",
+          "en": "logType",
+          "type": "text",
+          "width": 110,
+          "enumKey": null
+        },
+        {
+          "cn": "级别",
+          "en": "level",
+          "type": "sev",
+          "width": 80,
+          "enumKey": "级别"
+        },
+        {
+          "cn": "内容",
+          "en": "content",
+          "type": "text",
+          "width": 320,
+          "enumKey": null
+        },
+        {
+          "cn": "来源",
+          "en": "source",
+          "type": "text",
+          "width": 100,
+          "enumKey": null
+        }
+      ],
+      "filters": [
+        {
+          "cn": "日志类型",
+          "options": [
+            "任务",
+            "状态机",
+            "异常",
+            "操作"
+          ],
+          "en": "logType"
+        },
+        {
+          "cn": "级别",
+          "options": [
+            "INFO",
+            "WARN",
+            "ERROR"
+          ],
+          "en": "level"
+        }
+      ],
+      "ops": [
+        "详情"
+      ],
+      "total": "共 8,642 条"
+    },
+    "P29": {
+      "title": "机器人状态上报日志",
+      "route": "/log/robot-report",
+      "cardTitle": "状态上报明细",
+      "columns": [
+        {
+          "cn": "时间",
+          "en": null,
+          "type": "text",
+          "width": 152,
+          "enumKey": null
+        },
+        {
+          "cn": "级别",
+          "en": "level",
+          "type": "sev",
+          "width": 74,
+          "enumKey": "级别"
+        },
+        {
+          "cn": "机器人",
+          "en": null,
+          "type": "text",
+          "width": 92,
+          "enumKey": null
+        },
+        {
+          "cn": "上报类型",
+          "en": "reportType",
+          "type": "text",
+          "width": 104,
+          "enumKey": null
+        },
+        {
+          "cn": "状态码",
+          "en": "stateCode",
+          "type": "text",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "内容",
+          "en": "content",
+          "type": "text",
+          "width": 340,
+          "enumKey": null
+        },
+        {
+          "cn": "关联任务",
+          "en": "taskNo",
+          "type": "text",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "上报来源",
+          "en": "reportSource",
+          "type": "text",
+          "width": 82,
+          "enumKey": null
+        }
+      ],
+      "filters": [
+        {
+          "cn": "级别",
+          "options": [
+            "ERROR",
+            "WARN",
+            "INFO",
+            "DEBUG"
+          ],
+          "en": "level"
+        },
+        {
+          "cn": "上报类型",
+          "options": [
+            "心跳",
+            "位姿",
+            "电量",
+            "任务状态",
+            "故障码",
+            "扫码",
+            "急停",
+            "充电",
+            "交通"
+          ],
+          "en": "reportType"
+        }
+      ],
+      "ops": [
+        "详情"
+      ],
+      "total": "共 12,486 条"
+    },
+    "P04": {
+      "title": "机器人管理",
+      "route": "/device/robot",
+      "cardTitle": "机器人台账",
+      "columns": [
+        {
+          "cn": "机器人编码",
+          "en": "code",
+          "type": "key",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "机器人名称",
+          "en": "name",
+          "type": "text",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "机器人型号",
+          "en": "modelCode",
+          "type": "text",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "载货位数",
+          "en": "slots",
+          "type": "num",
+          "width": 66,
+          "enumKey": null
+        },
+        {
+          "cn": "序列号",
+          "en": "serialNo",
+          "type": "text",
+          "width": 98,
+          "enumKey": null
+        },
+        {
+          "cn": "运行态",
+          "en": "runState",
+          "type": "status",
+          "width": 80,
+          "enumKey": "运行态"
+        },
+        {
+          "cn": "作业态",
+          "en": "jobState",
+          "type": "status",
+          "width": 84,
+          "enumKey": "作业态"
+        },
+        {
+          "cn": "当前任务",
+          "en": "currentTask",
+          "type": "text",
+          "width": 102,
+          "enumKey": null
+        },
+        {
+          "cn": "电量",
+          "en": "battery",
+          "type": "bar",
+          "width": 60,
+          "enumKey": null
+        },
+        {
+          "cn": "在线",
+          "en": "online",
+          "type": "status",
+          "width": 56,
+          "enumKey": "在线"
+        },
+        {
+          "cn": "当前点位",
+          "en": "currentPoint",
+          "type": "text",
+          "width": 104,
+          "enumKey": null
+        },
+        {
+          "cn": "停放点位",
+          "en": "parkingPoint",
+          "type": "text",
+          "width": 96,
+          "enumKey": null
+        }
+      ],
+      "filters": [
+        {
+          "cn": "运行态",
+          "options": [
+            "空闲",
+            "调度中",
+            "作业中",
+            "充电",
+            "离线",
+            "异常"
+          ],
+          "en": "runState"
+        },
+        {
+          "cn": "机器人型号",
+          "options": [
+            "R-MODEL-X1",
+            "R-MODEL-X2",
+            "R-MODEL-S1",
+            "R-MODEL-X2H"
+          ],
+          "en": "modelCode"
+        }
+      ],
+      "ops": [
+        [
+          "编辑",
+          true
+        ],
+        [
+          "删除",
+          true
+        ]
+      ],
+      "total": "共 18 条"
+    },
+    "P05": {
+      "title": "自身库配置",
+      "route": null,
+      "cardTitle": "自身库位",
+      "columns": [
+        {
+          "cn": "自身库位编码",
+          "en": null,
+          "type": "key",
+          "width": 160,
+          "enumKey": null
+        },
+        {
+          "cn": "所属机器人",
+          "en": null,
+          "type": "text",
+          "width": 130,
+          "enumKey": null
+        },
+        {
+          "cn": "机型",
+          "en": null,
+          "type": "text",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "层",
+          "en": "layer",
+          "type": "num",
+          "width": 60,
+          "enumKey": null
+        },
+        {
+          "cn": "列",
+          "en": "col",
+          "type": "num",
+          "width": 60,
+          "enumKey": null
+        },
+        {
+          "cn": "当前载具",
+          "en": null,
+          "type": "text",
+          "width": 150,
+          "enumKey": null
+        },
+        {
+          "cn": "库位状态",
+          "en": null,
+          "type": "status",
+          "width": 110,
+          "enumKey": "库位状态"
+        },
+        {
+          "cn": "锁定规则",
+          "en": null,
+          "type": "status",
+          "width": 102,
+          "enumKey": "锁定规则"
+        },
+        {
+          "cn": "更新时间",
+          "en": "updatedAt",
+          "type": "text",
+          "width": 152,
+          "enumKey": null
+        }
+      ],
+      "filters": [
+        {
+          "cn": "所属机器人",
+          "options": [
+            "RBT-001",
+            "RBT-002",
+            "RBT-003",
+            "RBT-004",
+            "RBT-005",
+            "RBT-006",
+            "RBT-007",
+            "RBT-008",
+            "RBT-009",
+            "RBT-010",
+            "RBT-011",
+            "RBT-012",
+            "RBT-013",
+            "RBT-014",
+            "RBT-015",
+            "RBT-016",
+            "RBT-017",
+            "RBT-018"
+          ],
+          "en": null
+        },
+        {
+          "cn": "库位状态",
+          "options": [
+            "空闲",
+            "占用",
+            "锁定"
+          ],
+          "en": null
+        }
+      ],
+      "ops": [
+        "编辑",
+        "清空"
+      ],
+      "total": "共 105 条"
+    },
+    "P06": {
+      "title": "库位台账",
+      "route": "/master/location",
+      "cardTitle": "库位清单",
+      "columns": [
+        {
+          "cn": "库位编码",
+          "en": "code",
+          "type": "key",
+          "width": 180,
+          "enumKey": null
+        },
+        {
+          "cn": "库位类型",
+          "en": "locType",
+          "type": "text",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "所属货架",
+          "en": "shelfCode",
+          "type": "text",
+          "width": 90,
+          "enumKey": null
+        },
+        {
+          "cn": "层",
+          "en": "layer",
+          "type": "num",
+          "width": 60,
+          "enumKey": null
+        },
+        {
+          "cn": "列",
+          "en": "col",
+          "type": "num",
+          "width": 60,
+          "enumKey": null
+        },
+        {
+          "cn": "作业面",
+          "en": "face",
+          "type": "text",
+          "width": 76,
+          "enumKey": null
+        },
+        {
+          "cn": "所属巷道",
+          "en": "aisle",
+          "type": "text",
+          "width": 90,
+          "enumKey": null
+        },
+        {
+          "cn": "所属库区",
+          "en": "zoneCode",
+          "type": "text",
+          "width": 150,
+          "enumKey": null
+        },
+        {
+          "cn": "作业高度(mm)",
+          "en": "heightMm",
+          "type": "num",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "巡检状态",
+          "en": "inspectionStatus",
+          "type": "status",
+          "width": 90,
+          "enumKey": "巡检状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "库位类型",
+          "options": [
+            "货架库位",
+            "地堆库位"
+          ],
+          "en": "locType"
+        },
+        {
+          "cn": "所属库区",
+          "options": [
+            "A 区 · 拣选作业区",
+            "B 区 · 补货作业区",
+            "C 区 · 高位货架区",
+            "2F 高位货架区"
+          ],
+          "en": "zoneCode"
+        },
+        {
+          "cn": "巡检状态",
+          "options": [
+            "合格",
+            "待检",
+            "不合格"
+          ],
+          "en": "inspectionStatus"
+        }
+      ],
+      "ops": [
+        "编辑",
+        "删除"
+      ],
+      "total": "共 1,284 条"
+    },
+    "P28": {
+      "title": "作业点绑定",
+      "route": "/master/location-bind",
+      "cardTitle": "库位作业点绑定关系",
+      "columns": [
+        {
+          "cn": "库位编码",
+          "en": "code",
+          "type": "key",
+          "width": 170,
+          "enumKey": null
+        },
+        {
+          "cn": "库位类型",
+          "en": "locType",
+          "type": "text",
+          "width": 92,
+          "enumKey": null
+        },
+        {
+          "cn": "所属库区",
+          "en": "zoneCode",
+          "type": "text",
+          "width": 140,
+          "enumKey": null
+        },
+        {
+          "cn": "层 / 列",
+          "en": "layerCol",
+          "type": "text",
+          "width": 84,
+          "enumKey": null
+        },
+        {
+          "cn": "作业点 ID",
+          "en": "pointCode",
+          "type": "text",
+          "width": 110,
+          "enumKey": null
+        },
+        {
+          "cn": "作业点名称",
+          "en": "pointName",
+          "type": "text",
+          "width": 186,
+          "enumKey": null
+        },
+        {
+          "cn": "绑定状态",
+          "en": "bindStatus",
+          "type": "status",
+          "width": 80,
+          "enumKey": "绑定状态"
+        },
+        {
+          "cn": "绑定时间",
+          "en": "bindAt",
+          "type": "text",
+          "width": 130,
+          "enumKey": null
+        }
+      ],
+      "filters": [
+        {
+          "cn": "绑定状态",
+          "options": [
+            "已绑定",
+            "未绑定"
+          ],
+          "en": "bindStatus"
+        },
+        {
+          "cn": "所属库区",
+          "options": [
+            "A 区 · 拣选作业区",
+            "B 区 · 补货作业区",
+            "C 区 · 高位货架区",
+            "2F 高位货架区"
+          ],
+          "en": "zoneCode"
+        }
+      ],
+      "ops": [
+        "绑定",
+        "解绑"
+      ],
+      "total": "共 1,284 条"
+    },
+    "P17": {
+      "title": "载具类型",
+      "route": null,
+      "cardTitle": "载具类型清单",
+      "columns": [
+        {
+          "cn": "类型编码",
+          "en": "code",
+          "type": "key",
+          "width": 118,
+          "enumKey": null
+        },
+        {
+          "cn": "类型名称",
+          "en": "name",
+          "type": "text",
+          "width": 172,
+          "enumKey": null
+        },
+        {
+          "cn": "外形尺寸 (mm)",
+          "en": "dimension",
+          "type": "text",
+          "width": 150,
+          "enumKey": null
+        },
+        {
+          "cn": "自重",
+          "en": null,
+          "type": "text",
+          "width": 80,
+          "enumKey": null
+        },
+        {
+          "cn": "额定载重",
+          "en": "ratedLoadKg",
+          "type": "text",
+          "width": 92,
+          "enumKey": null
+        },
+        {
+          "cn": "适配库位数",
+          "en": null,
+          "type": "num",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "在用载具数",
+          "en": null,
+          "type": "num",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "适用箱规",
+          "en": null,
+          "type": "text",
+          "width": 126,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 76,
+          "enumKey": "状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用"
+          ],
+          "en": "status"
+        }
+      ],
+      "ops": [
+        [
+          "编辑",
+          true
+        ],
+        [
+          "停用",
+          true
+        ]
+      ],
+      "total": "共 6 条"
+    },
+    "P07": {
+      "title": "载具维护",
+      "route": null,
+      "cardTitle": "载具台账",
+      "columns": [
+        {
+          "cn": "载具编号",
+          "en": "toolCode",
+          "type": "key",
+          "width": 110,
+          "enumKey": null
+        },
+        {
+          "cn": "载具名称",
+          "en": null,
+          "type": "text",
+          "width": 140,
+          "enumKey": null
+        },
+        {
+          "cn": "载具类型",
+          "en": "toolType",
+          "type": "text",
+          "width": 118,
+          "enumKey": null
+        },
+        {
+          "cn": "外形尺寸 (mm)",
+          "en": "dimension",
+          "type": "text",
+          "width": 138,
+          "enumKey": null
+        },
+        {
+          "cn": "额定载重",
+          "en": "ratedLoadKg",
+          "type": "text",
+          "width": 88,
+          "enumKey": null
+        },
+        {
+          "cn": "所属区域",
+          "en": "zone",
+          "type": "text",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "当前库位",
+          "en": null,
+          "type": "text",
+          "width": 130,
+          "enumKey": null
+        },
+        {
+          "cn": "使用状态",
+          "en": null,
+          "type": "status",
+          "width": 94,
+          "enumKey": "使用状态"
+        },
+        {
+          "cn": "启用状态",
+          "en": null,
+          "type": "status",
+          "width": 88,
+          "enumKey": "启用状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "载具类型",
+          "options": [
+            "周转箱",
+            "小件箱",
+            "纸箱",
+            "料盘",
+            "高位箱",
+            "托盘"
+          ],
+          "en": "toolType"
+        },
+        {
+          "cn": "使用状态",
+          "options": [
+            "在库",
+            "在车",
+            "在途",
+            "空闲",
+            "停用"
+          ],
+          "en": null
+        }
+      ],
+      "ops": [
+        [
+          "编辑",
+          true
+        ],
+        [
+          "删除",
+          true
+        ]
+      ],
+      "total": "共 26 条"
+    },
+    "P08": {
+      "title": "库存管理",
+      "route": "/master/stock",
+      "cardTitle": "库位库存",
+      "columns": [
+        {
+          "cn": "库位编码",
+          "en": "code",
+          "type": "key",
+          "width": 150,
+          "enumKey": null
+        },
+        {
+          "cn": "载具编号",
+          "en": "toolCode",
+          "type": "text",
+          "width": 122,
+          "enumKey": null
+        },
+        {
+          "cn": "载具类型",
+          "en": "toolType",
+          "type": "text",
+          "width": 104,
+          "enumKey": null
+        },
+        {
+          "cn": "物料编码",
+          "en": "sku",
+          "type": "text",
+          "width": 132,
+          "enumKey": null
+        },
+        {
+          "cn": "箱数",
+          "en": "boxes",
+          "type": "num",
+          "width": 82,
+          "enumKey": null
+        },
+        {
+          "cn": "入库时间",
+          "en": "inboundAt",
+          "type": "text",
+          "width": 160,
+          "enumKey": null
+        },
+        {
+          "cn": "库存状态",
+          "en": "stockStatus",
+          "type": "status",
+          "width": 110,
+          "enumKey": "库存状态"
+        },
+        {
+          "cn": "入库来源",
+          "en": "inboundSource",
+          "type": "text",
+          "width": 112,
+          "enumKey": null
+        },
+        {
+          "cn": "最后变动",
+          "en": "lastChangeAt",
+          "type": "text",
+          "width": 160,
+          "enumKey": null
+        }
+      ],
+      "filters": [
+        {
+          "cn": "库存状态",
+          "options": [
+            "空闲",
+            "占用",
+            "锁定"
+          ],
+          "en": "stockStatus"
+        },
+        {
+          "cn": "载具类型",
+          "options": [
+            "周转箱",
+            "小件箱",
+            "纸箱",
+            "料盘",
+            "高位箱"
+          ],
+          "en": "toolType"
+        }
+      ],
+      "ops": null,
+      "total": "共 1,284 条"
+    },
+    "P09": {
+      "title": "地图版本管理",
+      "route": "/map/version",
+      "cardTitle": "地图文件列表",
+      "columns": [
+        {
+          "cn": "地图文件名称",
+          "en": "fileName",
+          "type": "key",
+          "width": 200,
+          "enumKey": null
+        },
+        {
+          "cn": "版本号",
+          "en": "versionNo",
+          "type": "text",
+          "width": 110,
+          "enumKey": null
+        },
+        {
+          "cn": "扫描设备",
+          "en": "scanDevice",
+          "type": "text",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "楼层 / 区域",
+          "en": "floor",
+          "type": "text",
+          "width": 90,
+          "enumKey": null
+        },
+        {
+          "cn": "点位数",
+          "en": "pointCount",
+          "type": "num",
+          "width": 76,
+          "enumKey": null
+        },
+        {
+          "cn": "路径数",
+          "en": "lineCount",
+          "type": "num",
+          "width": 70,
+          "enumKey": null
+        },
+        {
+          "cn": "文件大小",
+          "en": "fileSize",
+          "type": "text",
+          "width": 80,
+          "enumKey": null
+        },
+        {
+          "cn": "扫描时间",
+          "en": "scannedAt",
+          "type": "text",
+          "width": 150,
+          "enumKey": null
+        },
+        {
+          "cn": "文件状态",
+          "en": "mapStatus",
+          "type": "status",
+          "width": 90,
+          "enumKey": "文件状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "文件状态",
+          "options": [
+            "有效",
+            "失效"
+          ],
+          "en": "mapStatus"
+        },
+        {
+          "cn": "楼层 / 区域",
+          "options": [
+            "1F 全场",
+            "2F 全场",
+            "A 区",
+            "B 区"
+          ],
+          "en": "floor"
+        }
+      ],
+      "ops": [
+        "编辑",
+        [
+          "启用",
+          false
+        ]
+      ],
+      "total": "共 12 条"
+    },
+    "P10": {
+      "title": "调度策略设置",
+      "route": null,
+      "cardTitle": null,
+      "columns": [],
+      "filters": [],
+      "ops": null,
+      "total": null
+    },
+    "P11": {
+      "title": "充电桩管理",
+      "route": "/device/pile",
+      "cardTitle": "充电桩清单",
+      "columns": [
+        {
+          "cn": "充电桩编码",
+          "en": "code",
+          "type": "key",
+          "width": 108,
+          "enumKey": null
+        },
+        {
+          "cn": "充电桩名称",
+          "en": "name",
+          "type": "text",
+          "width": 150,
+          "enumKey": null
+        },
+        {
+          "cn": "充电桩类型",
+          "en": "typeCode",
+          "type": "text",
+          "width": 110,
+          "enumKey": null
+        },
+        {
+          "cn": "绑定点位编码",
+          "en": "pointCode",
+          "type": "text",
+          "width": 110,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 96,
+          "enumKey": "状态"
+        },
+        {
+          "cn": "电压 / 电流",
+          "en": "voltageCurrent",
+          "type": "text",
+          "width": 120,
+          "enumKey": null
+        },
+        {
+          "cn": "功率 (kW)",
+          "en": "powerKw",
+          "type": "num",
+          "width": 78,
+          "enumKey": null
+        },
+        {
+          "cn": "当前充电机器人",
+          "en": "chargingRobot",
+          "type": "text",
+          "width": 128,
+          "enumKey": null
+        },
+        {
+          "cn": "机器人电量",
+          "en": "robotBattery",
+          "type": "bar",
+          "width": 112,
+          "enumKey": null
+        }
+      ],
+      "filters": [
+        {
+          "cn": "状态",
+          "options": [
+            "空闲",
+            "充电中",
+            "故障",
+            "离线",
+            "停用"
+          ],
+          "en": "status"
+        },
+        {
+          "cn": "充电桩类型",
+          "options": [
+            "CHG-MODEL-A1",
+            "CHG-MODEL-B2",
+            "CHG-MODEL-C3"
+          ],
+          "en": "typeCode"
+        }
+      ],
+      "ops": [
+        "编辑",
+        [
+          "停止充电",
+          false
+        ],
+        [
+          "复位",
+          false
+        ],
+        [
+          "绑定点位",
+          false
+        ],
+        [
+          "停用",
+          true
+        ]
+      ],
+      "total": "共 9 条"
+    },
+    "P25": {
+      "title": "充电桩类型",
+      "route": "/device/pile-type",
+      "cardTitle": "充电桩类型清单",
+      "columns": [
+        {
+          "cn": "类型编码",
+          "en": "code",
+          "type": "key",
+          "width": 136,
+          "enumKey": null
+        },
+        {
+          "cn": "类型名称",
+          "en": "name",
+          "type": "text",
+          "width": 104,
+          "enumKey": null
+        },
+        {
+          "cn": "充电方式",
+          "en": "charge_mode",
+          "type": "text",
+          "width": 110,
+          "enumKey": null
+        },
+        {
+          "cn": "额定功率",
+          "en": "ratedPowerKw",
+          "type": "text",
+          "width": 78,
+          "enumKey": null
+        },
+        {
+          "cn": "输出电压 (V)",
+          "en": "outputVoltageV",
+          "type": "text",
+          "width": 92,
+          "enumKey": null
+        },
+        {
+          "cn": "输出电流 (A)",
+          "en": "outputCurrentA",
+          "type": "text",
+          "width": 92,
+          "enumKey": null
+        },
+        {
+          "cn": "桩仓位",
+          "en": "slots",
+          "type": "num",
+          "width": 64,
+          "enumKey": null
+        },
+        {
+          "cn": "适配机型",
+          "en": "fitModels",
+          "type": "text",
+          "width": 190,
+          "enumKey": null
+        },
+        {
+          "cn": "在用桩数",
+          "en": "inUseCount",
+          "type": "num",
+          "width": 76,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 66,
+          "enumKey": "状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "充电方式",
+          "options": [
+            "自动对接接触式",
+            "自动对接无线",
+            "手动插枪",
+            "换电"
+          ],
+          "en": "charge_mode"
+        },
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用"
+          ],
+          "en": "status"
+        }
+      ],
+      "ops": [
+        "编辑",
+        [
+          "停用",
+          true
+        ]
+      ],
+      "total": "共 3 条"
+    },
+    "P26": {
+      "title": "运营仪表盘",
+      "route": null,
+      "cardTitle": null,
+      "columns": [],
+      "filters": [],
+      "ops": null,
+      "total": null
+    },
+    "P12": {
+      "title": "机器人型号",
+      "route": "/device/robot-model",
+      "cardTitle": "机器人型号清单",
+      "columns": [
+        {
+          "cn": "型号编码",
+          "en": "code",
+          "type": "key",
+          "width": 112,
+          "enumKey": null
+        },
+        {
+          "cn": "型号名称",
+          "en": "name",
+          "type": "text",
+          "width": 80,
+          "enumKey": null
+        },
+        {
+          "cn": "轮系",
+          "en": "wheelType",
+          "type": "text",
+          "width": 88,
+          "enumKey": null
+        },
+        {
+          "cn": "外形尺寸 (mm)",
+          "en": "dimension",
+          "type": "text",
+          "width": 112,
+          "enumKey": null
+        },
+        {
+          "cn": "底盘旋转范围 (mm)",
+          "en": "chassisTurn",
+          "type": "num",
+          "width": 88,
+          "enumKey": null
+        },
+        {
+          "cn": "上装空闲范围 (mm)",
+          "en": "armIdleRange",
+          "type": "text",
+          "width": 80,
+          "enumKey": null
+        },
+        {
+          "cn": "上装作业范围 (mm)",
+          "en": "armWorkRange",
+          "type": "text",
+          "width": 72,
+          "enumKey": null
+        },
+        {
+          "cn": "本体载货位",
+          "en": "slots",
+          "type": "num",
+          "width": 48,
+          "enumKey": null
+        },
+        {
+          "cn": "额定载重",
+          "en": "ratedLoadKg",
+          "type": "text",
+          "width": 52,
+          "enumKey": null
+        },
+        {
+          "cn": "充电方式",
+          "en": "charge_mode",
+          "type": "text",
+          "width": 68,
+          "enumKey": null
+        },
+        {
+          "cn": "充电位置",
+          "en": "chargePosition",
+          "type": "text",
+          "width": 80,
+          "enumKey": null
+        },
+        {
+          "cn": "匹配充电桩型号",
+          "en": "matchPileModel",
+          "type": "text",
+          "width": 64,
+          "enumKey": null
+        },
+        {
+          "cn": "在用台数",
+          "en": "inUseCount",
+          "type": "num",
+          "width": 60,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 44,
+          "enumKey": "状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "充电方式",
+          "options": [
+            "自动对接接触式",
+            "自动对接无线",
+            "手动插枪",
+            "换电"
+          ],
+          "en": "charge_mode"
+        },
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用"
+          ],
+          "en": "status"
+        }
+      ],
+      "ops": [
+        "编辑",
+        [
+          "停用",
+          true
+        ]
+      ],
+      "total": "共 6 条"
+    },
+    "P27": {
+      "title": "机器人目标对象配置",
+      "route": null,
+      "cardTitle": "目标对象配置清单",
+      "columns": [
+        {
+          "cn": "机器人型号",
+          "en": "modelCode",
+          "type": "key",
+          "width": 116,
+          "enumKey": null
+        },
+        {
+          "cn": "型号名称",
+          "en": "name",
+          "type": "text",
+          "width": 158,
+          "enumKey": null
+        },
+        {
+          "cn": "目标对象（载具类型）",
+          "en": null,
+          "type": "text",
+          "width": 220,
+          "enumKey": null
+        },
+        {
+          "cn": "本体载货位",
+          "en": "slots",
+          "type": "num",
+          "width": 84,
+          "enumKey": null
+        },
+        {
+          "cn": "额定载重",
+          "en": "ratedLoadKg",
+          "type": "text",
+          "width": 80,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 66,
+          "enumKey": "状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "目标对象",
+          "options": [
+            "周转箱",
+            "小件箱",
+            "纸箱",
+            "料盘",
+            "高位箱",
+            "托盘"
+          ],
+          "en": null
+        },
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用"
+          ],
+          "en": "status"
+        }
+      ],
+      "ops": [
+        "编辑",
+        [
+          "停用",
+          true
+        ]
+      ],
+      "total": "共 6 条"
+    },
+    "P13": {
+      "title": "智能充电配置",
+      "route": null,
+      "cardTitle": "充电策略规则",
+      "columns": [
+        {
+          "cn": "规则编码",
+          "en": null,
+          "type": "key",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "规则名称",
+          "en": null,
+          "type": "text",
+          "width": 108,
+          "enumKey": null
+        },
+        {
+          "cn": "适用机型",
+          "en": null,
+          "type": "text",
+          "width": 90,
+          "enumKey": null
+        },
+        {
+          "cn": "触发 / 目标电量",
+          "en": null,
+          "type": "text",
+          "width": 98,
+          "enumKey": null
+        },
+        {
+          "cn": "最低接单电量",
+          "en": null,
+          "type": "num",
+          "width": 84,
+          "enumKey": null
+        },
+        {
+          "cn": "选桩口径",
+          "en": null,
+          "type": "text",
+          "width": 128,
+          "enumKey": null
+        },
+        {
+          "cn": "充电时长上限",
+          "en": null,
+          "type": "num",
+          "width": 82,
+          "enumKey": null
+        },
+        {
+          "cn": "回充失败重试",
+          "en": null,
+          "type": "text",
+          "width": 84,
+          "enumKey": null
+        },
+        {
+          "cn": "充电中可接单",
+          "en": null,
+          "type": "text",
+          "width": 78,
+          "enumKey": null
+        },
+        {
+          "cn": "抢占规则",
+          "en": null,
+          "type": "text",
+          "width": 86,
+          "enumKey": null
+        },
+        {
+          "cn": "生效时段",
+          "en": null,
+          "type": "text",
+          "width": 76,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 52,
+          "enumKey": "状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "适用机型",
+          "options": [
+            "R-MODEL-X1",
+            "R-MODEL-X2",
+            "R-MODEL-S1",
+            "R-MODEL-X2H",
+            "R-MODEL-C1",
+            "全部机型"
+          ],
+          "en": null
+        },
+        {
+          "cn": "抢占规则",
+          "options": [
+            "不抢占",
+            "任务可抢占",
+            "强制抢占"
+          ],
+          "en": null
+        },
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用"
+          ],
+          "en": "status"
+        }
+      ],
+      "ops": [
+        "编辑",
+        [
+          "停用",
+          true
+        ]
+      ],
+      "total": "共 9 条"
+    },
+    "P14": {
+      "title": "中控地图",
+      "route": "/map/editor",
+      "cardTitle": null,
+      "columns": [],
+      "filters": [],
+      "ops": null,
+      "total": null
+    },
+    "P15": {
+      "title": "机器人任务",
+      "route": "/task/robot-task",
+      "cardTitle": "机器人任务 · 单明细",
+      "columns": [
+        {
+          "cn": "机器人任务号",
+          "en": null,
+          "type": "key",
+          "width": 104,
+          "enumKey": null
+        },
+        {
+          "cn": "WCS 订单号",
+          "en": null,
+          "type": "key",
+          "width": 104,
+          "enumKey": null
+        },
+        {
+          "cn": "执行机器人",
+          "en": null,
+          "type": "text",
+          "width": 86,
+          "enumKey": null
+        },
+        {
+          "cn": "任务类型",
+          "en": null,
+          "type": "text",
+          "width": 74,
+          "enumKey": null
+        },
+        {
+          "cn": "起点",
+          "en": null,
+          "type": "text",
+          "width": 140,
+          "enumKey": null
+        },
+        {
+          "cn": "终点",
+          "en": null,
+          "type": "text",
+          "width": 140,
+          "enumKey": null
+        },
+        {
+          "cn": "任务状态",
+          "en": null,
+          "type": "status",
+          "width": 80,
+          "enumKey": "任务状态"
+        },
+        {
+          "cn": "分派时间",
+          "en": null,
+          "type": "text",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "完成时间",
+          "en": null,
+          "type": "text",
+          "width": 100,
+          "enumKey": null
+        }
+      ],
+      "filters": [
+        {
+          "cn": "任务状态",
+          "options": [
+            "待分派",
+            "已分派",
+            "执行中",
+            "已完成",
+            "人工完成",
+            "已挂起",
+            "已取消"
+          ],
+          "en": null
+        },
+        {
+          "cn": "任务类型",
+          "options": [
+            "移动",
+            "拣货出库",
+            "补货入位",
+            "空箱回收"
+          ],
+          "en": null
+        },
+        {
+          "cn": "执行机器人",
+          "options": [
+            "RBT-001",
+            "RBT-002",
+            "RBT-003",
+            "RBT-005",
+            "RBT-007",
+            "RBT-008",
+            "未分派"
+          ],
+          "en": null
+        }
+      ],
+      "ops": [
+        "详情",
+        "挂起",
+        "人工完成",
+        "人工取消",
+        "重派"
+      ],
+      "total": "共 96 条"
+    },
+    "P18": {
+      "title": "用户维护",
+      "route": null,
+      "cardTitle": "用户清单",
+      "columns": [
+        {
+          "cn": "用户账号",
+          "en": null,
+          "type": "key",
+          "width": 106,
+          "enumKey": null
+        },
+        {
+          "cn": "姓名",
+          "en": null,
+          "type": "text",
+          "width": 70,
+          "enumKey": null
+        },
+        {
+          "cn": "所属角色",
+          "en": null,
+          "type": "text",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "所属部门",
+          "en": null,
+          "type": "text",
+          "width": 90,
+          "enumKey": null
+        },
+        {
+          "cn": "所属组织",
+          "en": "org",
+          "type": "text",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "可见仓库",
+          "en": null,
+          "type": "text",
+          "width": 128,
+          "enumKey": null
+        },
+        {
+          "cn": "手机号",
+          "en": null,
+          "type": "text",
+          "width": 106,
+          "enumKey": null
+        },
+        {
+          "cn": "最近登录",
+          "en": null,
+          "type": "text",
+          "width": 130,
+          "enumKey": null
+        },
+        {
+          "cn": "登录次数",
+          "en": null,
+          "type": "num",
+          "width": 72,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 70,
+          "enumKey": "状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "所属角色",
+          "options": [
+            "系统管理员",
+            "调度主管",
+            "调度员",
+            "地图维护员",
+            "只读访客"
+          ],
+          "en": null
+        },
+        {
+          "cn": "所属组织",
+          "options": [
+            "项目总部",
+            "仓储部",
+            "信息部",
+            "计划部"
+          ],
+          "en": "org"
+        },
+        {
+          "cn": "可见仓库",
+          "options": [
+            "全部仓库",
+            "WH-01 平顶山主仓",
+            "WH-02 二号成品仓",
+            "WH-03 备件缓存仓"
+          ],
+          "en": null
+        },
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用",
+            "锁定"
+          ],
+          "en": "status"
+        }
+      ],
+      "ops": [
+        [
+          "编辑",
+          true
+        ],
+        [
+          "重置密码",
+          true
+        ],
+        [
+          "停用",
+          true
+        ]
+      ],
+      "total": "共 8 条"
+    },
+    "P19": {
+      "title": "角色维护",
+      "route": null,
+      "cardTitle": "角色清单",
+      "columns": [
+        {
+          "cn": "角色编码",
+          "en": null,
+          "type": "key",
+          "width": 116,
+          "enumKey": null
+        },
+        {
+          "cn": "角色名称",
+          "en": null,
+          "type": "text",
+          "width": 120,
+          "enumKey": null
+        },
+        {
+          "cn": "数据范围",
+          "en": null,
+          "type": "text",
+          "width": 104,
+          "enumKey": null
+        },
+        {
+          "cn": "用户数",
+          "en": null,
+          "type": "num",
+          "width": 78,
+          "enumKey": null
+        },
+        {
+          "cn": "可访问菜单",
+          "en": null,
+          "type": "num",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "可操作按钮",
+          "en": null,
+          "type": "num",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 78,
+          "enumKey": "状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用"
+          ],
+          "en": "status"
+        }
+      ],
+      "ops": [
+        [
+          "编辑",
+          true
+        ],
+        [
+          "权限配置",
+          true
+        ],
+        [
+          "删除",
+          true
+        ]
+      ],
+      "total": "共 5 条"
+    },
+    "P20": {
+      "title": "权限维护",
+      "route": null,
+      "cardTitle": null,
+      "columns": [],
+      "filters": [],
+      "ops": null,
+      "total": null
+    },
+    "P21": {
+      "title": "仓库管理",
+      "route": "/master/warehouse",
+      "cardTitle": "仓库台账",
+      "columns": [
+        {
+          "cn": "仓库编码",
+          "en": "code",
+          "type": "key",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "仓库名称",
+          "en": "name",
+          "type": "text",
+          "width": 130,
+          "enumKey": null
+        },
+        {
+          "cn": "所属组织",
+          "en": "org",
+          "type": "text",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "所在城市",
+          "en": "city",
+          "type": "text",
+          "width": 108,
+          "enumKey": null
+        },
+        {
+          "cn": "详细地址",
+          "en": "address",
+          "type": "text",
+          "width": 120,
+          "enumKey": null
+        },
+        {
+          "cn": "仓库类型",
+          "en": "warehouseType",
+          "type": "text",
+          "width": 110,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 72,
+          "enumKey": "状态"
+        },
+        {
+          "cn": "操作人",
+          "en": "operator",
+          "type": "text",
+          "width": 88,
+          "enumKey": null
+        },
+        {
+          "cn": "更新时间",
+          "en": "updatedAt",
+          "type": "text",
+          "width": 132,
+          "enumKey": null
+        }
+      ],
+      "filters": [
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用"
+          ],
+          "en": "status"
+        },
+        {
+          "cn": "仓库类型",
+          "options": [
+            "立体库 + 拣选区",
+            "多层货架库",
+            "缓存区 + 备件区"
+          ],
+          "en": "warehouseType"
+        }
+      ],
+      "ops": [
+        "编辑",
+        "查看库区",
+        "停用"
+      ],
+      "total": "共 3 条"
+    },
+    "P22": {
+      "title": "库区管理",
+      "route": "/master/zone",
+      "cardTitle": "库区清单",
+      "columns": [
+        {
+          "cn": "库区编码",
+          "en": "code",
+          "type": "key",
+          "width": 160,
+          "enumKey": null
+        },
+        {
+          "cn": "库区名称",
+          "en": "name",
+          "type": "text",
+          "width": 300,
+          "enumKey": null
+        },
+        {
+          "cn": "所属仓库",
+          "en": "warehouseCode",
+          "type": "text",
+          "width": 200,
+          "enumKey": null
+        },
+        {
+          "cn": "库区类型",
+          "en": "zoneType",
+          "type": "text",
+          "width": 140,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 100,
+          "enumKey": "状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "所属仓库",
+          "options": [
+            "平顶山主仓",
+            "二号成品仓",
+            "备件缓存仓"
+          ],
+          "en": "warehouseCode"
+        },
+        {
+          "cn": "库区类型",
+          "options": [
+            "拣选区",
+            "补货区",
+            "存储区",
+            "暂存区",
+            "充电区",
+            "缓存区",
+            "待检区"
+          ],
+          "en": "zoneType"
+        },
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用"
+          ],
+          "en": "status"
+        }
+      ],
+      "ops": [
+        "编辑",
+        "查看库位",
+        "停用"
+      ],
+      "total": "共 8 条"
+    },
+    "P23": {
+      "title": "货架类型",
+      "route": "/master/shelf-model",
+      "cardTitle": "货架类型清单",
+      "columns": [
+        {
+          "cn": "类型编码",
+          "en": "code",
+          "type": "key",
+          "width": 112,
+          "enumKey": null
+        },
+        {
+          "cn": "类型名称",
+          "en": "name",
+          "type": "text",
+          "width": 158,
+          "enumKey": null
+        },
+        {
+          "cn": "模型样式",
+          "en": "modelStyle",
+          "type": "text",
+          "width": 116,
+          "enumKey": null
+        },
+        {
+          "cn": "层数",
+          "en": "layers",
+          "type": "num",
+          "width": 62,
+          "enumKey": null
+        },
+        {
+          "cn": "列数",
+          "en": "columns",
+          "type": "num",
+          "width": 62,
+          "enumKey": null
+        },
+        {
+          "cn": "每层实际高度(mm)",
+          "en": "layerRealHeightMm",
+          "type": "num",
+          "width": 126,
+          "enumKey": null
+        },
+        {
+          "cn": "每层可用高度(mm)",
+          "en": "layerUsableHeightMm",
+          "type": "num",
+          "width": 126,
+          "enumKey": null
+        },
+        {
+          "cn": "单层承重",
+          "en": "layerLoadKg",
+          "type": "text",
+          "width": 90,
+          "enumKey": null
+        },
+        {
+          "cn": "在用货架",
+          "en": "inUseShelfCount",
+          "type": "num",
+          "width": 80,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 66,
+          "enumKey": "状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "模型样式",
+          "options": [
+            "横梁式货架",
+            "层板式货架",
+            "贯通式货架",
+            "移动货架",
+            "地堆"
+          ],
+          "en": "modelStyle"
+        },
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用"
+          ],
+          "en": "status"
+        }
+      ],
+      "ops": [
+        "编辑",
+        [
+          "停用",
+          true
+        ]
+      ],
+      "total": "共 5 条"
+    },
+    "P24": {
+      "title": "货架管理",
+      "route": "/master/shelf",
+      "cardTitle": "货架清单",
+      "columns": [
+        {
+          "cn": "货架编码",
+          "en": "code",
+          "type": "key",
+          "width": 100,
+          "enumKey": null
+        },
+        {
+          "cn": "货架名称",
+          "en": "name",
+          "type": "text",
+          "width": 116,
+          "enumKey": null
+        },
+        {
+          "cn": "货架类型",
+          "en": "modelCode",
+          "type": "text",
+          "width": 128,
+          "enumKey": null
+        },
+        {
+          "cn": "所属仓库",
+          "en": "warehouseCode",
+          "type": "text",
+          "width": 96,
+          "enumKey": null
+        },
+        {
+          "cn": "所属库区",
+          "en": "zoneCode",
+          "type": "text",
+          "width": 118,
+          "enumKey": null
+        },
+        {
+          "cn": "层 × 列",
+          "en": "layerCol",
+          "type": "text",
+          "width": 76,
+          "enumKey": null
+        },
+        {
+          "cn": "每层作业高度(mm)",
+          "en": "layerHeightMm",
+          "type": "text",
+          "width": 200,
+          "enumKey": null
+        },
+        {
+          "cn": "生成库位数",
+          "en": "generatedCount",
+          "type": "num",
+          "width": 92,
+          "enumKey": null
+        },
+        {
+          "cn": "状态",
+          "en": "status",
+          "type": "status",
+          "width": 66,
+          "enumKey": "状态"
+        }
+      ],
+      "filters": [
+        {
+          "cn": "所属仓库",
+          "options": [
+            "平顶山主仓",
+            "二号成品仓",
+            "备件缓存仓"
+          ],
+          "en": "warehouseCode"
+        },
+        {
+          "cn": "状态",
+          "options": [
+            "启用",
+            "停用"
+          ],
+          "en": "status"
+        }
+      ],
+      "ops": [
+        "编辑",
+        "查看库位",
+        [
+          "停用",
+          true
+        ]
+      ],
+      "total": "共 6 条"
+    }
+  }
+}

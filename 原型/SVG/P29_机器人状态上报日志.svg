@@ -1,0 +1,505 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1372" viewBox="0 0 1440 1372">
+<title>机器人状态上报日志 · WCS 调度系统</title>
+<desc>D3 基础功能 P0 ｜ 页面需求映射：—</desc>
+<rect x="0" y="0" width="1440" height="1372" rx="0" fill="#F5F7FA"/>
+<g id="sidebar" data-axure="sidebar">
+<rect x="0" y="0" width="200" height="1372" rx="0" fill="#0D1726"/>
+<rect x="16" y="16" width="22" height="22" rx="5" fill="#1E5EFF"/>
+<text x="24" y="32" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="start">W</text>
+<text x="46" y="33" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#FFFFFF" font-weight="600" text-anchor="start">WCS 调度系统</text>
+<g id="nav-仪表盘" data-axure="nav-group">
+<rect x="20" y="84" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="95" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">仪表盘</text>
+<text x="178" y="95" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-运营仪表盘" data-axure="nav-item">
+<text x="58" y="127" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">运营仪表盘</text>
+</g>
+<g id="nav-仓库管理" data-axure="nav-group">
+<rect x="20" y="146" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">仓库管理</text>
+<text x="178" y="157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-仓库管理" data-axure="nav-item">
+<text x="58" y="189" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">仓库管理</text>
+</g>
+<g id="nav-库区管理" data-axure="nav-item">
+<text x="58" y="217" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">库区管理</text>
+</g>
+<g id="nav-库位管理" data-axure="nav-group">
+<rect x="20" y="236" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="247" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">库位管理</text>
+<text x="178" y="247" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-库位台账" data-axure="nav-item">
+<text x="58" y="279" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">库位台账</text>
+</g>
+<g id="nav-作业点绑定" data-axure="nav-item">
+<text x="58" y="307" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">作业点绑定</text>
+</g>
+<g id="nav-货架类型" data-axure="nav-item">
+<text x="58" y="335" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">货架类型</text>
+</g>
+<g id="nav-货架管理" data-axure="nav-item">
+<text x="58" y="363" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">货架管理</text>
+</g>
+<g id="nav-库存管理" data-axure="nav-item">
+<text x="58" y="391" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">库存管理</text>
+</g>
+<g id="nav-载具管理" data-axure="nav-group">
+<rect x="20" y="410" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="421" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">载具管理</text>
+<text x="178" y="421" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-载具类型" data-axure="nav-item">
+<text x="58" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">载具类型</text>
+</g>
+<g id="nav-载具维护" data-axure="nav-item">
+<text x="58" y="481" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">载具维护</text>
+</g>
+<g id="nav-任务管理" data-axure="nav-group">
+<rect x="20" y="500" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="511" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">任务管理</text>
+<text x="178" y="511" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-任务池" data-axure="nav-item">
+<text x="58" y="543" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">任务池</text>
+</g>
+<g id="nav-手动建单" data-axure="nav-item">
+<text x="58" y="571" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">手动建单</text>
+</g>
+<g id="nav-机器人任务" data-axure="nav-item">
+<text x="58" y="599" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">机器人任务</text>
+</g>
+<g id="nav-日志管理" data-axure="nav-group">
+<rect x="20" y="618" width="14" height="14" rx="3" fill="#1E5EFF"/>
+<rect x="24" y="622" width="6" height="6" rx="1" fill="#FFFFFF" opacity="0.95"/>
+<text x="44" y="629" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#FFFFFF" font-weight="500" text-anchor="start">日志管理</text>
+<text x="178" y="629" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-作业日志查询" data-axure="nav-item">
+<text x="58" y="661" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">作业日志查询</text>
+</g>
+<g id="nav-机器人状态上报日志" data-axure="nav-item">
+<rect x="8" y="670" width="184" height="28" rx="4" fill="#1E5EFF"/>
+<text x="58" y="689" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#FFFFFF" font-weight="500" text-anchor="start">机器人状态上报日志</text>
+</g>
+<g id="nav-设备管理" data-axure="nav-group">
+<rect x="20" y="708" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="719" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">设备管理</text>
+<text x="178" y="719" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-机器人" data-axure="nav-group">
+<text x="44" y="751" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人</text>
+<text x="178" y="751" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-机器人管理" data-axure="nav-item">
+<text x="72" y="779" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人管理</text>
+</g>
+<g id="nav-机器人型号" data-axure="nav-item">
+<text x="72" y="807" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人型号</text>
+</g>
+<g id="nav-机器人目标对象配置" data-axure="nav-item">
+<text x="72" y="835" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">机器人目标对象配置</text>
+</g>
+<g id="nav-自身库配置" data-axure="nav-item">
+<text x="72" y="863" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">自身库配置</text>
+</g>
+<g id="nav-充电桩" data-axure="nav-group">
+<text x="44" y="891" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">充电桩</text>
+<text x="178" y="891" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-充电桩类型" data-axure="nav-item">
+<text x="72" y="919" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">充电桩类型</text>
+</g>
+<g id="nav-充电桩管理" data-axure="nav-item">
+<text x="72" y="947" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#93A1B5" font-weight="400" text-anchor="start">充电桩管理</text>
+</g>
+<g id="nav-地图管理" data-axure="nav-group">
+<rect x="20" y="966" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="977" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">地图管理</text>
+<text x="178" y="977" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-地图版本管理" data-axure="nav-item">
+<text x="58" y="1009" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">地图版本管理</text>
+</g>
+<g id="nav-中控地图" data-axure="nav-item">
+<text x="58" y="1037" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">中控地图</text>
+</g>
+<g id="nav-调度策略" data-axure="nav-group">
+<rect x="20" y="1056" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="1067" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">调度策略</text>
+<text x="178" y="1067" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-调度策略设置" data-axure="nav-item">
+<text x="58" y="1099" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">调度策略设置</text>
+</g>
+<g id="nav-智能充电配置" data-axure="nav-item">
+<text x="58" y="1127" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">智能充电配置</text>
+</g>
+<g id="nav-系统维护" data-axure="nav-group">
+<rect x="20" y="1146" width="14" height="14" rx="3" fill="#2A3A50"/>
+<text x="44" y="1157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#A8B3C4" font-weight="500" text-anchor="start">系统维护</text>
+<text x="178" y="1157" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="10" fill="#5C6B80" font-weight="400" text-anchor="start">▾</text>
+</g>
+<g id="nav-用户维护" data-axure="nav-item">
+<text x="58" y="1189" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">用户维护</text>
+</g>
+<g id="nav-角色维护" data-axure="nav-item">
+<text x="58" y="1217" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">角色维护</text>
+</g>
+<g id="nav-权限维护" data-axure="nav-item">
+<text x="58" y="1245" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#93A1B5" font-weight="400" text-anchor="start">权限维护</text>
+</g>
+<text x="20" y="1340" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="11" fill="#4A5A70" font-weight="400" text-anchor="start">v1.0 · 生产环境</text>
+</g>
+<g id="topbar" data-axure="topbar">
+<rect x="200" y="0" width="1240" height="56" rx="0" fill="#FFFFFF"/>
+<line x1="200" y1="56" x2="1440" y2="56" stroke="#E9ECF2" stroke-width="1"/>
+<rect x="224" y="22" width="15" height="1.6" rx="1" fill="#4E5969"/>
+<rect x="224" y="27" width="15" height="1.6" rx="1" fill="#4E5969"/>
+<rect x="224" y="32" width="15" height="1.6" rx="1" fill="#4E5969"/>
+<text x="254" y="34" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#86909C" font-weight="400" text-anchor="start">日志管理</text>
+<text x="306" y="34" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#C9CDD4" font-weight="400" text-anchor="start">/</text>
+<text x="320" y="34" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="500" text-anchor="start">机器人状态上报日志</text>
+<g id="btn-fullscreen" data-axure="btn">
+<rect x="1200" y="16" width="32" height="32" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<path d="M1210 24 h-4 v4 M1222 24 h4 v4 M1210 40 h-4 v-4 M1222 40 h4 v-4" stroke="#4E5969" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+</g>
+<circle cx="1260" cy="32" r="11" fill="#1E5EFF"/>
+<text x="1260" y="36" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="500" text-anchor="middle">张</text>
+<text x="1278" y="36" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#1D2129" font-weight="400" text-anchor="start">陈钱宽</text>
+</g>
+<g id="page-header" data-axure="page-header">
+<text x="224" y="100" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="16" fill="#1D2129" font-weight="600" text-anchor="start">机器人状态上报日志</text>
+<text x="224" y="122" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">机器人本体经上位机上报的运行状态流水，按 ERROR / WARN / INFO / DEBUG 分级留存，用于异常回溯与现场联调</text>
+</g>
+<g id="notice" data-axure="notice">
+<rect x="224" y="144" width="1192" height="96" rx="6" fill="#F7F8FB" stroke="#E9ECF2" stroke-width="1"/>
+<circle cx="240" cy="160" r="3" fill="#1E5EFF"/>
+<text x="254" y="164" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="500" text-anchor="start">上报链路：下位机（本体控制器 / 驱动）→ 上位机（Robot OS）→ WCS（本页），WCS 只落库与展示，不参与实时控制</text>
+<text x="254" y="183" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">级别口径：ERROR = 停机 / 故障码 / 急停，WARN = 可自恢复的降级（读码重试、电量偏低、绕行），INFO = 常规状态变更，DEBUG = 位姿与调试明细（排查时勾选）</text>
+<text x="254" y="202" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">上报频率：心跳 3 s、位姿 200 ms、电量 30 s、任务状态变化即报；DEBUG 明细默认折叠，按需筛选查看</text>
+<text x="254" y="221" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">ERROR 级同时推送中控地图消息栏并置红；日志在线保留 30 天，导出按当前筛选结果生成</text>
+</g>
+<g id="card-table" data-axure="card">
+<rect x="224" y="252" width="1192" height="1096" rx="8" fill="#FFFFFF" stroke="#E9ECF2" stroke-width="1"/>
+<text x="244" y="280" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#1D2129" font-weight="600" text-anchor="start">状态上报明细</text>
+<rect x="1316" y="266" width="80" height="28" rx="4" fill="#1E5EFF"/>
+<text x="1356.0" y="284" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#FFFFFF" font-weight="500" text-anchor="middle">导出日志</text>
+<rect x="1216" y="266" width="90" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1226" y="284" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#4E5969" font-weight="400" text-anchor="start">自定义字段</text>
+<text x="1292" y="283" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<rect x="1038" y="266" width="168" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1050" y="285" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">搜索机器人编号 / 状态码 / 内容关键字</text>
+<rect x="974" y="266" width="54" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1001.0" y="284" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#4E5969" font-weight="400" text-anchor="middle">重置</text>
+<rect x="818" y="266" width="146" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="828" y="285" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">上报类型：全部</text>
+<text x="948" y="284" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<rect x="676" y="266" width="132" height="28" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="686" y="285" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">级别：全部</text>
+<text x="792" y="284" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<rect x="224" y="308" width="1192" height="40" rx="0" fill="#F7F8FB"/>
+<text x="244" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">时间</text>
+<path d="M272 328 L275 324 L278 328 Z" fill="#1E5EFF"/>
+<path d="M272 332 L275 336 L278 332 Z" fill="#D6DAE1"/>
+<text x="396" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">级别</text>
+<path d="M424 328 L427 324 L430 328 Z" fill="#D6DAE1"/>
+<path d="M424 332 L427 336 L430 332 Z" fill="#D6DAE1"/>
+<text x="470" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">机器人</text>
+<path d="M510 328 L513 324 L516 328 Z" fill="#D6DAE1"/>
+<path d="M510 332 L513 336 L516 332 Z" fill="#D6DAE1"/>
+<text x="562" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">上报类型</text>
+<path d="M614 328 L617 324 L620 328 Z" fill="#D6DAE1"/>
+<path d="M614 332 L617 336 L620 332 Z" fill="#D6DAE1"/>
+<text x="666" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">状态码</text>
+<path d="M706 328 L709 324 L712 328 Z" fill="#D6DAE1"/>
+<path d="M706 332 L709 336 L712 332 Z" fill="#D6DAE1"/>
+<text x="762" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">内容</text>
+<path d="M790 328 L793 324 L796 328 Z" fill="#D6DAE1"/>
+<path d="M790 332 L793 336 L796 332 Z" fill="#D6DAE1"/>
+<text x="1102" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">关联任务</text>
+<path d="M1154 328 L1157 324 L1160 328 Z" fill="#D6DAE1"/>
+<path d="M1154 332 L1157 336 L1160 332 Z" fill="#D6DAE1"/>
+<text x="1202" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">上报来源</text>
+<path d="M1254 328 L1257 324 L1260 328 Z" fill="#D6DAE1"/>
+<path d="M1254 332 L1257 336 L1260 332 Z" fill="#D6DAE1"/>
+<text x="1284" y="333" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="500" text-anchor="start">操作</text>
+<rect x="224" y="348" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="388" x2="1416" y2="388" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:52:41</text>
+<text x="396" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">ERROR</text>
+<text x="470" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-003</text>
+<text x="562" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">故障码</text>
+<text x="666" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">E-204</text>
+<text x="762" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">双腕相机识别失败 3 次，本体停机；保持现场占用，需人工清错后方可复位</text>
+<text x="1102" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0107</text>
+<text x="1202" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">下位机</text>
+<text x="1284" y="373" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="428" x2="1416" y2="428" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:52:39</text>
+<text x="396" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">WARN</text>
+<text x="470" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-003</text>
+<text x="562" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">扫码</text>
+<text x="666" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">SCAN-RETRY</text>
+<text x="762" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">第 2 次读码失败，进入第 3 次重试（重试上限 3 次，间隔 800 ms）</text>
+<text x="1102" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0107</text>
+<text x="1202" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">下位机</text>
+<text x="1284" y="413" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="428" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="468" x2="1416" y2="468" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:52:30</text>
+<text x="396" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">INFO</text>
+<text x="470" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-001</text>
+<text x="562" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">任务状态</text>
+<text x="666" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">TASK-RUN</text>
+<text x="762" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">取箱动作开始，目标库位 LOC-A01-03-03，双臂协同就绪</text>
+<text x="1102" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0104</text>
+<text x="1202" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="453" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="508" x2="1416" y2="508" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:52:28</text>
+<text x="396" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">DEBUG</text>
+<text x="470" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-001</text>
+<text x="562" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">位姿</text>
+<text x="666" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">POSE</text>
+<text x="762" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">x=200 y=330 θ=180°，与停靠点 ImI4Jf 偏差 6 mm（容差 30 mm）</text>
+<text x="1102" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0104</text>
+<text x="1202" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">下位机</text>
+<text x="1284" y="493" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="508" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="548" x2="1416" y2="548" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:52:12</text>
+<text x="396" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">WARN</text>
+<text x="470" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-002</text>
+<text x="562" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">电量</text>
+<text x="666" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">BAT-LOW</text>
+<text x="762" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">电量 18%，低于最低接单电量 25%，按 CHG-RUL-001 自动转回充</text>
+<text x="1102" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1202" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="533" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="588" x2="1416" y2="588" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="573" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:51:58</text>
+<text x="396" y="573" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">ERROR</text>
+<text x="470" y="573" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-005</text>
+<text x="562" y="573" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">充电</text>
+<text x="666" y="573" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-FAIL</text>
+<text x="762" y="573" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">充电桩 CHG-003 握手失败，重试 3 次后放弃并推送告警</text>
+<text x="1102" y="573" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1202" y="573" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="573" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="588" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="628" x2="1416" y2="628" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="613" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:51:40</text>
+<text x="396" y="613" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">INFO</text>
+<text x="470" y="613" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-007</text>
+<text x="562" y="613" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">心跳</text>
+<text x="666" y="613" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">HB-OK</text>
+<text x="762" y="613" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">心跳正常，运行态 空闲，位姿稳定在待命点</text>
+<text x="1102" y="613" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1202" y="613" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">下位机</text>
+<text x="1284" y="613" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="668" x2="1416" y2="668" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="653" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:51:30</text>
+<text x="396" y="653" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">DEBUG</text>
+<text x="470" y="653" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-008</text>
+<text x="562" y="653" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">位姿</text>
+<text x="666" y="653" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">POSE</text>
+<text x="762" y="653" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">x=900 y=350 θ=180°，东主干道中段，线速度 1.1 m/s</text>
+<text x="1102" y="653" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0106</text>
+<text x="1202" y="653" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">下位机</text>
+<text x="1284" y="653" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="668" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="708" x2="1416" y2="708" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="693" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:51:05</text>
+<text x="396" y="693" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">ERROR</text>
+<text x="470" y="693" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-003</text>
+<text x="562" y="693" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">急停</text>
+<text x="666" y="693" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">ESTOP</text>
+<text x="762" y="693" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">本体急停按钮触发，全部动作立即停止；任务与点位占用保持不释放</text>
+<text x="1102" y="693" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0107</text>
+<text x="1202" y="693" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">下位机</text>
+<text x="1284" y="693" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="748" x2="1416" y2="748" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="733" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:50:47</text>
+<text x="396" y="733" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">INFO</text>
+<text x="470" y="733" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-003</text>
+<text x="562" y="733" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">故障码</text>
+<text x="666" y="733" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">E-RESET</text>
+<text x="762" y="733" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">人工清错完成，本体自检通过，恢复为急停前运行态</text>
+<text x="1102" y="733" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0107</text>
+<text x="1202" y="733" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="733" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="748" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="788" x2="1416" y2="788" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="773" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:50:22</text>
+<text x="396" y="773" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">WARN</text>
+<text x="470" y="773" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-008</text>
+<text x="562" y="773" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">交通</text>
+<text x="666" y="773" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">TRAFFIC-REROUTE</text>
+<text x="762" y="773" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">前方点位被 RBT-001 占用，按绕行策略改道，路径增加 18 m</text>
+<text x="1102" y="773" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0106</text>
+<text x="1202" y="773" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="773" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="828" x2="1416" y2="828" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="813" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:50:03</text>
+<text x="396" y="813" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">INFO</text>
+<text x="470" y="813" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-001</text>
+<text x="562" y="813" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">任务状态</text>
+<text x="666" y="813" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">TASK-STEP</text>
+<text x="762" y="813" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">第 3/5 箱取箱完成，箱码 BOX-88230115 校验通过</text>
+<text x="1102" y="813" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0104</text>
+<text x="1202" y="813" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="813" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="828" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="868" x2="1416" y2="868" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="853" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:49:58</text>
+<text x="396" y="853" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">DEBUG</text>
+<text x="470" y="853" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-001</text>
+<text x="562" y="853" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">扫码</text>
+<text x="666" y="853" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">SCAN-OK</text>
+<text x="762" y="853" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">读码耗时 46 ms，置信度 0.98，箱码 BOX-88230115</text>
+<text x="1102" y="853" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0104</text>
+<text x="1202" y="853" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">下位机</text>
+<text x="1284" y="853" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="908" x2="1416" y2="908" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="893" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:49:31</text>
+<text x="396" y="893" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">ERROR</text>
+<text x="470" y="893" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-005</text>
+<text x="562" y="893" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">故障码</text>
+<text x="666" y="893" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">E-118</text>
+<text x="762" y="893" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">电池管理系统通讯中断（CAN 丢帧率 12%），转停用待检</text>
+<text x="1102" y="893" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1202" y="893" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">下位机</text>
+<text x="1284" y="893" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="908" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="948" x2="1416" y2="948" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="933" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:49:12</text>
+<text x="396" y="933" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">INFO</text>
+<text x="470" y="933" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-005</text>
+<text x="562" y="933" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">充电</text>
+<text x="666" y="933" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-START</text>
+<text x="762" y="933" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">开始充电，当前电量 12%，目标 90%，预计 22 min</text>
+<text x="1102" y="933" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1202" y="933" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="933" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="988" x2="1416" y2="988" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="973" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:48:56</text>
+<text x="396" y="973" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">WARN</text>
+<text x="470" y="973" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-007</text>
+<text x="562" y="973" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">任务状态</text>
+<text x="666" y="973" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">TASK-IDLE</text>
+<text x="762" y="973" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">待命超过 30 min，按「待命超时」策略归巢断电待机</text>
+<text x="1102" y="973" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1202" y="973" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="973" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="988" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="1028" x2="1416" y2="1028" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="1013" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:48:40</text>
+<text x="396" y="1013" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">DEBUG</text>
+<text x="470" y="1013" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-007</text>
+<text x="562" y="1013" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">心跳</text>
+<text x="666" y="1013" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">HB-DBG</text>
+<text x="762" y="1013" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">心跳包 200 ms 抖动 3 ms，链路质量良好</text>
+<text x="1102" y="1013" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1202" y="1013" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">下位机</text>
+<text x="1284" y="1013" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="1068" x2="1416" y2="1068" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="1053" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:48:19</text>
+<text x="396" y="1053" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">INFO</text>
+<text x="470" y="1053" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-008</text>
+<text x="562" y="1053" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">任务状态</text>
+<text x="666" y="1053" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">TASK-ASSIGN</text>
+<text x="762" y="1053" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">接单 RTK-0106，起点东主干道中段，终点南主干道 → 电梯口</text>
+<text x="1102" y="1053" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0106</text>
+<text x="1202" y="1053" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="1053" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="1068" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="1108" x2="1416" y2="1108" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="1093" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:47:52</text>
+<text x="396" y="1093" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">ERROR</text>
+<text x="470" y="1093" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-002</text>
+<text x="562" y="1093" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">充电</text>
+<text x="666" y="1093" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">CHG-ABORT</text>
+<text x="762" y="1093" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">充电中被调度打断，按「充电优先」策略拒绝本次派单</text>
+<text x="1102" y="1093" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="start">—</text>
+<text x="1202" y="1093" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="1093" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="1148" x2="1416" y2="1148" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="1133" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:47:30</text>
+<text x="396" y="1133" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">INFO</text>
+<text x="470" y="1133" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-001</text>
+<text x="562" y="1133" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">电量</text>
+<text x="666" y="1133" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">BAT-OK</text>
+<text x="762" y="1133" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">电量 82%，满足接单阈值，参与派单候选</text>
+<text x="1102" y="1133" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0104</text>
+<text x="1202" y="1133" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="1133" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="1148" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="1188" x2="1416" y2="1188" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="1173" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:47:11</text>
+<text x="396" y="1173" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">DEBUG</text>
+<text x="470" y="1173" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-001</text>
+<text x="562" y="1173" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">任务状态</text>
+<text x="666" y="1173" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">PLAN-DBG</text>
+<text x="762" y="1173" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">路径规划耗时 12 ms，途经 4 个点位，未触发绕行</text>
+<text x="1102" y="1173" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0104</text>
+<text x="1202" y="1173" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="1173" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="1228" x2="1416" y2="1228" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="1213" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:46:48</text>
+<text x="396" y="1213" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">WARN</text>
+<text x="470" y="1213" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-001</text>
+<text x="562" y="1213" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">位姿</text>
+<text x="666" y="1213" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">POSE-DEV</text>
+<text x="762" y="1213" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">与目标点位横向偏差 38 mm，超出停靠容差 30 mm，执行二次对位</text>
+<text x="1102" y="1213" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0104</text>
+<text x="1202" y="1213" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">下位机</text>
+<text x="1284" y="1213" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<rect x="224" y="1228" width="1192" height="40" rx="0" fill="#FCFCFD"/>
+<line x1="224" y1="1268" x2="1416" y2="1268" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="1253" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:46:20</text>
+<text x="396" y="1253" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">INFO</text>
+<text x="470" y="1253" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-003</text>
+<text x="562" y="1253" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">任务状态</text>
+<text x="666" y="1253" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">TASK-SUSPEND</text>
+<text x="762" y="1253" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">任务 RTK-0107 挂起（异常不可自恢复），等待人工处置</text>
+<text x="1102" y="1253" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0107</text>
+<text x="1202" y="1253" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="1253" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="1308" x2="1416" y2="1308" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="1293" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">2026-11-26 18:45:57</text>
+<text x="396" y="1293" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">DEBUG</text>
+<text x="470" y="1293" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RBT-008</text>
+<text x="562" y="1293" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">交通</text>
+<text x="666" y="1293" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">TRAFFIC-DBG</text>
+<text x="762" y="1293" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">前方 5 点位预占成功，通行令牌已获取</text>
+<text x="1102" y="1293" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">RTK-0106</text>
+<text x="1202" y="1293" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="start">Robot OS</text>
+<text x="1284" y="1293" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="400" text-anchor="start">详情</text>
+<line x1="224" y1="1308" x2="1416" y2="1308" stroke="#F0F2F5" stroke-width="1"/>
+<text x="244" y="1341" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">共 24 条</text>
+<text x="330" y="1341" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="start">10 条/页</text>
+<text x="386" y="1340" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="9" fill="#C9CDD4" font-weight="400" text-anchor="start">▾</text>
+<text x="1396" y="1341" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="end">页</text>
+<rect x="1338" y="1326" width="40" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1358" y="1342" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1D2129" font-weight="400" text-anchor="middle">1</text>
+<text x="1330" y="1341" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="end">跳至</text>
+<rect x="1286" y="1326" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1299" y="1342" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="middle">»</text>
+<rect x="1256" y="1326" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1269" y="1342" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="middle">›</text>
+<rect x="1226" y="1326" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1239" y="1342" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="middle">3</text>
+<rect x="1196" y="1326" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1209" y="1342" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#86909C" font-weight="400" text-anchor="middle">2</text>
+<rect x="1166" y="1326" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#1E5EFF" stroke-width="1"/>
+<text x="1179" y="1342" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#1E5EFF" font-weight="500" text-anchor="middle">1</text>
+<rect x="1136" y="1326" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1149" y="1342" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="middle">‹</text>
+<rect x="1106" y="1326" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#E0E4EB" stroke-width="1"/>
+<text x="1119" y="1342" font-family="PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" fill="#C9CDD4" font-weight="400" text-anchor="middle">«</text>
+</g>
+</svg>

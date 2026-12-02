@@ -1,0 +1,699 @@
+openapi: 3.0.3
+info:
+  title: WCS 主数据与绑定服务 API
+  version: 1.0.0
+  description: |
+    SAS2516 平顶山项目 WCS。第一轮范围：库位台账、作业点绑定、充电桩、机器人、地图版本。
+    统一约定：
+    - 响应包体 `{ code, msg, data, traceId }`，`code=0` 成功，其余见错误码表
+    - 分页参数 `page`(1 起) / `size`(默认 20，上限 200)，返回 `{ total, page, size, records }`
+    - 时间格式 `yyyy-MM-dd HH:mm:ss`，时区 Asia/Shanghai
+    - 幂等：写接口支持请求头 `Idempotency-Key`
+servers:
+  - url: http://localhost:8080/api/v1
+tags:
+  - name: warehouse
+    description: 仓库管理
+  - name: location
+    description: 库位台账
+  - name: bind
+    description: 作业点绑定
+  - name: map
+    description: 地图版本与点位
+  - name: pile
+    description: 充电桩
+  - name: robot
+    description: 机器人
+
+paths:
+  /location-code-rules:
+    get:
+      tags: [location]
+      summary: 查询库位编码规则
+      description: 分类型返回两套规则；规则仅对后续生成生效
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+    put:
+      tags: [location]
+      summary: 保存库位编码规则
+      description: 前缀 1–8 位；地堆位数 3–8、起始序号 ≥1；货架层 / 列位数 1–3。保存前做唯一性预检，冲突返回 2008
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CodeRuleSaveReq' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /locations:generate:
+    post:
+      tags: [location]
+      summary: 批量生成库位
+      description: |
+        按货架（分层 × 列）或按地堆（分排 × 位）批量生成。编码按当前规则分配。
+        任一编码与现有库位冲突时**整体回滚**，返回冲突清单（错误码 2008），不生成半批。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LocationGenerateReq' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResult'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/LocationGenerateResp' }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /warehouses:
+    get:
+      tags: [warehouse]
+      summary: 仓库分页查询
+      parameters:
+        - { name: keyword, in: query, schema: { type: string }, description: 编码 / 名称 / 地址模糊匹配 }
+        - { name: status, in: query, schema: { type: string, enum: [启用, 停用] } }
+        - { name: warehouseType, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResult'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/PageOfWarehouse' }
+    post:
+      tags: [warehouse]
+      summary: 新增仓库
+      description: 编码手工指定且不可修改；新增默认状态为「启用」
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WarehouseSaveReq' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /warehouses/{code}:
+    get:
+      tags: [warehouse]
+      summary: 仓库详情
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResult'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/Warehouse' }
+    put:
+      tags: [warehouse]
+      summary: 编辑仓库（编码不可改）
+      description: 入参 code 被忽略，主键以路径参数为准
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WarehouseSaveReq' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+    delete:
+      tags: [warehouse]
+      summary: 删除仓库
+      description: 仓库下存在库区时拒绝删除（2007）
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /warehouses/{code}/status:
+    patch:
+      tags: [warehouse]
+      summary: 启用 / 停用仓库
+      description: 停用前该仓下不能有「启用」状态的库区（2006）；重复提交同一状态幂等返回
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [启用, 停用] }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /locations:
+    get:
+      tags: [location]
+      summary: 分页查询库位
+      parameters:
+        - { name: keyword, in: query, schema: { type: string }, description: 库位编码 / 货架 / 库区模糊匹配 }
+        - { name: warehouseCode, in: query, schema: { type: string } }
+        - { name: zoneCode, in: query, schema: { type: string } }
+        - { name: locType, in: query, schema: { $ref: '#/components/schemas/LocType' } }
+        - { name: bindStatus, in: query, schema: { type: string, enum: [已绑定, 未绑定] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResult'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/PageOfLocation' }
+    post:
+      tags: [location]
+      summary: 新增库位（编码由系统生成）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LocationSaveReq' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /locations/{code}:
+    get:
+      tags: [location]
+      summary: 库位详情
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResult'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/Location' }
+    put:
+      tags: [location]
+      summary: 编辑库位（编码与类型不可改）
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LocationSaveReq' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+    delete:
+      tags: [location]
+      summary: 删除库位
+      description: 有库存或有在途任务时拒绝删除；删除后其作业点绑定一并解除（写绑定变更记录）
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /locations/{code}/point:
+    put:
+      tags: [bind]
+      summary: 单个绑定 / 换绑作业点
+      description: |
+        幂等：重复绑定同一点位直接返回成功。
+        校验：点位必须存在于库位所属仓库的生效地图；类型必须属于可绑定类型；点位被禁用（disabled）不可绑定。
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pointCode]
+              properties:
+                pointCode: { type: string, example: IYiIP9 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+    delete:
+      tags: [bind]
+      summary: 解绑作业点
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+
+  /locations/points:batch-bind:
+    post:
+      tags: [bind]
+      summary: 批量绑定点位（多个库位绑同一点位）
+      description: |
+        语义：勾选 N 个库位 + 选 1 个作业点 → 一次性把 N 个库位的作业点更新为该点位。
+        允许同一点位被多个库位共用（同排左右库位共享停靠点）；库位只能有一个作业点，重绑定即覆盖。
+        事务：全部成功或全部回滚；单个库位失败不静默跳过，整体失败并返回明细。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [locCodes, pointCode]
+              properties:
+                locCodes:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items: { type: string }
+                pointCode: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResult'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          successCount: { type: integer }
+                          failed: { type: array, items: { type: object, properties: { locCode: { type: string }, reason: { type: string } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /locations/points:batch-unbind:
+    post:
+      tags: [bind]
+      summary: 批量解绑
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [locCodes]
+              properties:
+                locCodes: { type: array, items: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+
+  /map-points:
+    get:
+      tags: [map]
+      summary: 可绑定点位枚举（支持模糊搜索）
+      description: 默认取当前仓库的生效地图；排除禁行点、充电桩与已禁用点位。
+      parameters:
+        - { name: warehouseCode, in: query, schema: { type: string } }
+        - { name: mapVersionId, in: query, schema: { type: integer }, description: 不传则取生效版本 }
+        - { name: keyword, in: query, schema: { type: string }, description: 编码 / 名称 / 类型模糊匹配 }
+        - { name: type, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResult'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/MapPointBrief' }
+
+  /map-versions:
+    get:
+      tags: [map]
+      summary: 地图版本列表（含生效标记）
+      parameters:
+        - { name: warehouseCode, in: query, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+  /map-versions/{id}:activate:
+    post:
+      tags: [map]
+      summary: 生效某地图版本
+      description: 同仓库原生效版本自动置为失效；同一时刻至多 1 条生效记录。
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+
+  /map-console:
+    get:
+      tags: [map]
+      summary: 中控地图总览（区域 / 点位 / 线边 / 机器人位姿 / 告警 / 统计）
+      description: |
+        未指定 warehouseCode 时默认 WH-01；未指定 versionId 时取该仓库生效版本。
+        点位占用状态由「库存占用」与「执行中任务所在点位」联合推导（见 04_业务规则 3.6）。
+      parameters:
+        - { name: warehouseCode, in: query, schema: { type: string } }
+        - { name: versionId, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+
+  /map-console/layout:
+    put:
+      tags: [map]
+      summary: 整版保存地图布局（区域 / 点位 / 线边）
+      description: |
+        先校验后落库：点位编码唯一、类型合法、画布边界内；线边端点必须存在、无向唯一、禁止自连；
+        区域类型合法；被库位绑定（t_location.point_code）的点位禁止删除；fixed_zone 区域禁止删除。
+        保存为整版替换（先删后插），成功后回写版本 point_count / line_count 并写入审计日志。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [versionId]
+              properties:
+                versionId: { type: integer }
+                zones:
+                  type: array
+                  items: { $ref: '#/components/schemas/MapZoneSaveItem' }
+                points:
+                  type: array
+                  items: { $ref: '#/components/schemas/MapPointSaveItem' }
+                lines:
+                  type: array
+                  items: { $ref: '#/components/schemas/MapLineSaveItem' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /map-console/points/{code}/toggle:
+    post:
+      tags: [map]
+      summary: 点位启用 / 禁用
+      description: 禁用只影响调度放行，不改变地图拓扑，也不解除库位绑定。
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+        - { name: disabled, in: query, required: true, schema: { type: boolean } }
+        - { name: versionId, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /map-console/zone-code:
+    get:
+      tags: [map]
+      summary: 生成下一个区域编码
+      description: 按区域类型前缀顺延（作业区 WK-###、交接区 HO-###、充电区 CG-###、缓存区 BF-###、归巢区 HOMER-###），保存时由服务端兜底重算。
+      parameters:
+        - { name: zoneType, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+
+  /piles/{code}/state:
+    put:
+      tags: [pile]
+      summary: 充电桩状态变更（上线 / 下线 / 故障 / 停用）
+      description: |
+        无网络通讯场景：系统不自检故障，「故障」由现场人员标记。
+        下线与故障均从选桩候选中排除；上线回到空闲。
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetState]
+              properties:
+                targetState: { type: string, enum: [空闲, 停用, 故障] }
+                remark: { type: string }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+        '400': { $ref: '#/components/responses/BizError' }
+
+  /piles:
+    get:
+      tags: [pile]
+      summary: 充电桩分页查询
+      parameters:
+        - { name: keyword, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/PileStatus' } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+
+  /robots:
+    get:
+      tags: [robot]
+      summary: 机器人分页查询
+      parameters:
+        - { name: keyword, in: query, schema: { type: string } }
+        - { name: runState, in: query, schema: { $ref: '#/components/schemas/RobotRunState' } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResult' } } } }
+
+components:
+  responses:
+    BizError:
+      description: 业务校验失败（返回统一包体，code≠0）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiResult' }
+
+  schemas:
+    ApiResult:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        msg: { type: string, example: OK }
+        traceId: { type: string }
+        data: {}
+
+    Warehouse:
+      type: object
+      properties:
+        code: { type: string, example: WH-01 }
+        name: { type: string }
+        org: { type: string, example: 仓储部 }
+        city: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        warehouseType: { type: string, enum: [立体库 + 拣选区, 多层货架库, 缓存区 + 备件区] }
+        remark: { type: string, nullable: true }
+        status: { type: string, enum: [启用, 停用] }
+        operator: { type: string, nullable: true }
+        updatedAt: { type: string, nullable: true }
+        activeZoneCount:
+          type: integer
+          description: 启用中的库区数，停用前置校验依据（前端可先拦截）
+
+    WarehouseSaveReq:
+      type: object
+      required: [name, org, warehouseType]
+      properties:
+        code: { type: string, pattern: '^WH-[0-9]{2}$', description: 仅新增时生效 }
+        name: { type: string, maxLength: 64 }
+        org: { type: string, maxLength: 32 }
+        city: { type: string, maxLength: 64, nullable: true }
+        address: { type: string, maxLength: 128, nullable: true }
+        warehouseType: { type: string, enum: [立体库 + 拣选区, 多层货架库, 缓存区 + 备件区] }
+        status: { type: string, enum: [启用, 停用], default: 启用 }
+        remark: { type: string, maxLength: 255, nullable: true }
+
+    PageOfWarehouse:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }
+        records: { type: array, items: { $ref: '#/components/schemas/Warehouse' } }
+
+    CodeRule:
+      type: object
+      properties:
+        floor:
+          type: object
+          description: 地堆库位流水号规则
+          properties:
+            prefix: { type: string, maxLength: 8, example: 'LOC-FLOOR-' }
+            width: { type: integer, minimum: 3, maximum: 8, example: 4 }
+            startSeq: { type: integer, minimum: 1, example: 5 }
+        shelf:
+          type: object
+          description: 货架库位结构号规则
+          properties:
+            prefix: { type: string, maxLength: 8, example: 'LOC-' }
+            layerWidth: { type: integer, minimum: 1, maximum: 3, example: 2 }
+            colWidth: { type: integer, minimum: 1, maximum: 3, example: 2 }
+
+    CodeRuleSaveReq: { $ref: '#/components/schemas/CodeRule' }
+
+    LocationGenerateReq:
+      type: object
+      required: [warehouseCode, zoneCode, mode]
+      properties:
+        mode: { type: string, enum: [按货架生成, 按地堆生成] }
+        warehouseCode: { type: string, example: WH-01 }
+        zoneCode: { type: string, example: ZONE-A01 }
+        shelfCodes:
+          type: array
+          items: { type: string }
+          description: mode=按货架生成 时必填，可多选
+        layerFrom: { type: integer, minimum: 1 }
+        layerTo: { type: integer, minimum: 1 }
+        colFrom: { type: integer, minimum: 1 }
+        colTo: { type: integer, minimum: 1 }
+        face: { type: string, enum: [左面, 右面, 双面] }
+        rowFrom: { type: string, example: D-01, description: mode=按地堆生成 时必填 }
+        rowTo: { type: string, example: D-04 }
+        slotsPerRow: { type: integer, minimum: 1, example: 6 }
+        remark: { type: string, nullable: true }
+
+    LocationGenerateResp:
+      type: object
+      properties:
+        count: { type: integer, example: 24 }
+        firstCode: { type: string, example: LOC-FLOOR-0005 }
+        lastCode: { type: string, example: LOC-FLOOR-0028 }
+        conflicts:
+          type: array
+          description: 冲突编码；非空时整体回滚，count 为 0
+          items: { type: string }
+
+    LocType: { type: string, enum: [货架库位, 地堆库位] }
+    PileStatus: { type: string, enum: [空闲, 充电中, 故障, 离线, 停用] }
+    RobotRunState: { type: string, enum: [空闲, 调度中, 作业中, 充电, 异常, 离线, 急停] }
+
+    Location:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string, example: LOC-A01-01-03 }
+        locType: { $ref: '#/components/schemas/LocType' }
+        shelfCode: { type: string, nullable: true, example: SH-A01 }
+        layer: { type: integer, nullable: true }
+        col: { type: integer, nullable: true }
+        face: { type: string, nullable: true }
+        aisle: { type: string, nullable: true, example: A 巷 }
+        zoneCode: { type: string, example: ZONE-A01 }
+        zoneName: { type: string }
+        heightMm: { type: integer, example: 1200 }
+        pointCode: { type: string, nullable: true, example: IYiIP9 }
+        pointName: { type: string, nullable: true, example: A 巷第 1 排停靠点 }
+        bindAt: { type: string, nullable: true }
+        bindBy: { type: string, nullable: true }
+        status: { type: string, enum: [启用, 停用] }
+        updatedAt: { type: string }
+
+    LocationSaveReq:
+      type: object
+      required: [locType, zoneCode, heightMm]
+      properties:
+        locType: { $ref: '#/components/schemas/LocType' }
+        shelfCode: { type: string, nullable: true }
+        layer: { type: integer, nullable: true }
+        col: { type: integer, nullable: true }
+        face: { type: string, nullable: true }
+        aisle: { type: string, nullable: true }
+        zoneCode: { type: string }
+        heightMm: { type: integer, minimum: 0 }
+        status: { type: string, enum: [启用, 停用] }
+        remark: { type: string }
+
+    MapZoneSaveItem:
+      type: object
+      required: [code, name, zoneType]
+      properties:
+        id: { type: integer, nullable: true }
+        code: { type: string, example: WK-001 }
+        name: { type: string, example: 拣选区 }
+        zoneType: { type: string, enum: [作业区, 交接区, 充电区, 缓存区, 归巢区] }
+        x: { type: integer }
+        y: { type: integer }
+        w: { type: integer }
+        h: { type: integer }
+        fixed: { type: boolean, description: 固定区域不可删除 }
+
+    MapPointSaveItem:
+      type: object
+      required: [code, pointType]
+      properties:
+        id: { type: integer, nullable: true }
+        code: { type: string, example: IYiIP9 }
+        name: { type: string, example: A 巷第 1 排停靠点 }
+        pointType: { type: string, enum: [库位点, 充电桩, 等待点, 交接点, 工作站, 电梯口, 禁行点, 路径点] }
+        x: { type: integer }
+        y: { type: integer }
+        zone: { type: string, nullable: true }
+        state: { type: string, enum: [空闲, 占用, 锁定] }
+        disabled: { type: boolean }
+        attrsJson: { type: string, nullable: true, description: 扩展属性 JSON 字符串 }
+
+    MapLineSaveItem:
+      type: object
+      required: [lineCode, fromPoint, toPoint]
+      properties:
+        id: { type: integer, nullable: true }
+        lineCode: { type: string, example: L-001 }
+        fromPoint: { type: string, description: 起点点位编码，必填且须存在于本次提交的点位集合 }
+        toPoint: { type: string, description: 终点点位编码，不得与起点相同 }
+        forwardOn: { type: boolean }
+        backwardOn: { type: boolean }
+        allowModels: { type: string, nullable: true, description: 允许机型，逗号分隔，空为全部 }
+
+    MapPointBrief:
+      type: object
+      properties:
+        code: { type: string, example: IYiIP9 }
+        name: { type: string, example: A 巷第 1 排停靠点 }
+        type: { type: string, example: 路径点 }
+        zone: { type: string, nullable: true, example: A 巷 }
+        x: { type: integer }
+        y: { type: integer }
+        displayY: { type: integer, description: 展示坐标 Y = 700 - y }
+
+    PageOfLocation:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }
+        records: { type: array, items: { $ref: '#/components/schemas/Location' } }
+
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+security:
+  - bearerAuth: []
+x-error-codes:
+  '0': 成功
+  '1001': 参数校验失败
+  '2001': 库位不存在
+  '2004': 仓库不存在
+  '2005': 仓库编码已存在
+  '2006': 仓库下存在启用中的库区，不能停用
+  '2007': 仓库下存在库区，不能删除
+  '2008': 库位编码冲突（批量生成整体回滚）
+  '2002': 库位编码已存在
+  '2003': 库位有库存或在途任务，禁止删除
+  '3001': 点位不存在或不属于当前生效地图
+  '3002': 点位类型不可作为作业点
+  '3003': 点位已被禁用
+  '3004': 当前仓库无生效地图
+  '4001': 充电桩状态非法流转
+  '4002': 充电桩不在线，无法下发充电

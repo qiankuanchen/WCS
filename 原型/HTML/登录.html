@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<title>登录 · WCS 调度系统</title>
+<meta name="generator" content="WorkBuddy 原型生成器">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ color:#E8EEFA;background:#05080F;overflow-x:hidden;display:flex;flex-direction:column;min-height:100vh}
+/* ===== 科技背景层：深色渐变 + 流动网格 + 光斑 + 星点 + 扫描线 ===== */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;
+ background:radial-gradient(1200px 820px at 18% 6%,#0E1D3C 0%,#081226 44%,#04070F 100%)}
+.bg-grid{position:absolute;inset:-45%;
+ background-image:linear-gradient(rgba(90,140,255,.10) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(90,140,255,.10) 1px,transparent 1px);
+ background-size:46px 46px;
+ -webkit-mask-image:radial-gradient(circle at 50% 46%,#000 0%,rgba(0,0,0,.5) 46%,transparent 80%);
+ mask-image:radial-gradient(circle at 50% 46%,#000 0%,rgba(0,0,0,.5) 46%,transparent 80%);
+ animation:gridmove 26s linear infinite}
+@keyframes gridmove{from{background-position:0 0,0 0}to{background-position:46px 46px,46px 46px}}
+.bg-glow{position:absolute;border-radius:50%;filter:blur(72px);opacity:.62;will-change:transform}
+.bg-glow.g1{width:640px;height:640px;left:-140px;top:-180px;
+ background:radial-gradient(circle,#1E5EFF 0%,rgba(30,94,255,0) 68%);animation:drift1 18s ease-in-out infinite}
+.bg-glow.g2{width:580px;height:580px;right:-150px;top:4%;
+ background:radial-gradient(circle,#00D3FF 0%,rgba(0,211,255,0) 70%);animation:drift2 22s ease-in-out infinite}
+.bg-glow.g3{width:540px;height:540px;left:32%;bottom:-240px;
+ background:radial-gradient(circle,#7B61FF 0%,rgba(123,97,255,0) 70%);animation:drift3 26s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(62px,52px) scale(1.12)}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-52px,64px) scale(1.08)}}
+@keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(44px,-42px) scale(1.1)}}
+.bg-stars{position:absolute;inset:0;opacity:.85;
+ background-image:
+  radial-gradient(1px 1px at 24px 38px,rgba(255,255,255,.55),transparent),
+  radial-gradient(1.4px 1.4px at 138px 92px,rgba(160,205,255,.5),transparent),
+  radial-gradient(1px 1px at 76px 176px,rgba(255,255,255,.4),transparent),
+  radial-gradient(1.2px 1.2px at 208px 148px,rgba(120,180,255,.45),transparent),
+  radial-gradient(1px 1px at 178px 28px,rgba(255,255,255,.35),transparent);
+ background-size:240px 220px;animation:twinkle 6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.5}50%{opacity:1}}
+.bg-line{position:absolute;height:1px;left:0;right:0;opacity:.3;
+ background:linear-gradient(90deg,transparent,rgba(78,139,255,.55),transparent)}
+.bg-line.l1{top:23%}.bg-line.l2{top:73%}
+.bg-scan{position:absolute;left:0;right:0;height:190px;top:-190px;pointer-events:none;
+ background:linear-gradient(180deg,transparent,rgba(78,139,255,.09) 55%,rgba(120,200,255,.2) 86%,transparent);
+ animation:scan 9s linear infinite}
+@keyframes scan{0%{top:-190px}100%{top:100%}}
+/* ===== 布局 ===== */
+.lg{position:relative;z-index:1;display:flex;flex:1;min-height:0}
+.lg-l{width:46%;min-width:420px;padding:56px 56px 40px;color:#fff;
+ display:flex;flex-direction:column;position:relative;overflow:hidden}
+.lg-l::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 16% 28%,rgba(30,94,255,.20),transparent 56%)}
+/* 左侧雷达扫描环 */
+.lg-radar{position:absolute;right:-140px;bottom:-160px;width:540px;height:540px;border-radius:50%;
+ border:1px solid rgba(78,139,255,.22);pointer-events:none;z-index:0}
+.lg-radar::before,.lg-radar::after{content:"";position:absolute;border-radius:50%;
+ border:1px solid rgba(78,139,255,.15)}
+.lg-radar::before{inset:74px}.lg-radar::after{inset:158px}
+.lg-radar .sweep{position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from 0deg,rgba(78,139,255,.20),rgba(78,139,255,.06) 28deg,
+  rgba(78,139,255,.015) 58deg,transparent 92deg,transparent);
+ animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lg-brand{display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.lg-brand .lg-logo{display:inline-flex;align-items:center;justify-content:center;background:#fff;
+ border-radius:8px;padding:4px 8px;height:32px;flex:none;box-shadow:0 2px 16px rgba(78,139,255,.45)}
+.lg-brand .lg-logo img{display:block;height:21px;width:auto}
+.lg-name{font-size:18px;font-weight:600;letter-spacing:.6px;line-height:32px}
+/* 软著版权：整页居中、沉到页面最底部（独立于登录框，静态流非 fixed / float） */
+.lg-copy{flex:none;padding:12px 20px 22px;text-align:center;font-size:11.5px;color:#7C8DA6;
+ line-height:1.9;position:relative;z-index:2}
+.lg-copy .en{font-size:10.5px;color:#5E7089;letter-spacing:.2px}
+.lg-r{flex:1;display:flex;flex-direction:column;align-items:center;
+ padding:36px 40px;position:relative;z-index:2}
+.lg-card{margin:auto 0}
+/* 玻璃拟态登录卡片 */
+.lg-card{width:376px;padding:34px 34px 28px;border-radius:14px;
+ background:linear-gradient(155deg,rgba(26,40,72,.78),rgba(10,18,36,.88));
+ border:1px solid rgba(90,140,255,.26);
+ backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
+ box-shadow:0 28px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.09),
+  0 0 0 1px rgba(78,139,255,.06);
+ animation:cardIn .5s cubic-bezier(.22,.9,.3,1)}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.lg-card h1{font-size:22px;margin:0 0 6px;color:#fff;letter-spacing:.5px}
+.lg-card .sub{font-size:12.5px;color:#8FA3C4;margin:0 0 24px;line-height:1.7}
+.f{margin-bottom:15px}
+.f label{display:block;font-size:12.5px;color:#9FB0CC;margin-bottom:6px}
+.f .ipt{position:relative}
+.f input{width:100%;height:40px;border:1px solid rgba(255,255,255,.16);border-radius:7px;
+ padding:0 38px 0 12px;font-size:13.5px;font-family:inherit;color:#E8EEFA;outline:none;
+ background:rgba(255,255,255,.055);transition:border-color .16s,box-shadow .16s,background .16s}
+.f input::placeholder{color:#5B6B85}
+.f input:focus{border-color:#4E8BFF;background:rgba(78,139,255,.10);
+ box-shadow:0 0 0 3px rgba(78,139,255,.18),0 0 18px rgba(78,139,255,.22)}
+.f.bad input{border-color:#F53F3F;box-shadow:0 0 0 3px rgba(245,63,63,.16)}
+.f .eye{position:absolute;right:6px;top:6px;width:28px;height:28px;border:none;background:none;
+ cursor:pointer;color:#7F8FA8;display:flex;align-items:center;justify-content:center;border-radius:5px}
+.f .eye:hover{background:rgba(255,255,255,.08);color:#7FB0FF}
+.f .hint{font-size:11.5px;color:#FF7875;margin-top:5px;min-height:15px}
+.row{display:flex;align-items:center;justify-content:space-between;margin:2px 0 18px;font-size:12.5px}
+.row .cb{display:flex;align-items:center;gap:6px;color:#9FB0CC;cursor:pointer}
+.row .cb input{accent-color:#4E8BFF;margin:0}
+.row a{color:#6FA5FF;text-decoration:none}
+.row a:hover{text-decoration:underline;color:#9CC2FF}
+.lg-btn{width:100%;height:43px;border:none;border-radius:7px;color:#fff;cursor:pointer;
+ font-size:14.5px;font-weight:500;font-family:inherit;letter-spacing:2px;
+ background:linear-gradient(135deg,#1E5EFF,#3E7BFF 55%,#00B4E6);background-size:180% 100%;
+ box-shadow:0 10px 26px rgba(30,94,255,.42);
+ transition:background-position .4s,box-shadow .2s,transform .12s}
+.lg-btn:hover{background-position:100% 0;box-shadow:0 12px 32px rgba(30,94,255,.58);transform:translateY(-1px)}
+.lg-btn:active{transform:translateY(0)}
+.lg-btn:disabled{background:rgba(78,139,255,.35);box-shadow:none;cursor:not-allowed}
+.msg{margin-top:14px;font-size:12.5px;border-radius:7px;padding:9px 12px;display:none;line-height:1.6}
+.msg.show{display:block}
+.msg.err{background:rgba(245,63,63,.14);border:1px solid rgba(245,63,63,.36);color:#FF8A87}
+.msg.ok{background:rgba(0,180,42,.13);border:1px solid rgba(0,180,42,.34);color:#5FE07C}
+.demo{margin-top:22px;border-top:1px dashed rgba(255,255,255,.12);padding-top:14px}
+.demo h4{margin:0 0 8px;font-size:11.5px;color:#7F8FA8;font-weight:400;letter-spacing:.3px}
+.demo .d{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#9FB0CC;padding:3px 0;cursor:pointer}
+.demo .d:hover{color:#9CC2FF}
+.demo .d code{font-family:Consolas,Menlo,monospace;font-size:11px;
+ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:4px;
+ padding:1px 5px;color:#C8D6EC}
+.demo .d .r{margin-left:auto;color:#6B7A94;font-size:10.5px}
+.shake{animation:shk .28s ease}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:900px){.lg-l{display:none}}
+</style></head><body>
+<div class="bg">
+  <div class="bg-grid"></div>
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+  <div class="bg-glow g3"></div>
+  <div class="bg-stars"></div>
+  <div class="bg-line l1"></div>
+  <div class="bg-line l2"></div>
+  <div class="bg-scan"></div>
+</div>
+<div class="lg">
+  <div class="lg-l">
+    <div class="lg-radar"><span class="sweep"></span></div>
+    <div class="lg-brand"><span class="lg-logo"><img src="assets/brand-logo.png" alt="北京擎仓机器人"></span><span class="lg-name">WCS 调度系统</span></div>
+  </div>
+  <div class="lg-r">
+    <form class="lg-card" id="lgform" autocomplete="off">
+      <h1>登录</h1>
+      <p class="sub">请使用企业分配的账号登录，账号由系统管理员在「用户维护」中创建</p>
+      <div class="f" id="fu">
+        <label for="u">账号</label>
+        <div class="ipt"><input id="u" placeholder="请输入账号，如 admin" autocomplete="username"></div>
+        <div class="hint"></div>
+      </div>
+      <div class="f" id="fp">
+        <label for="p">密码</label>
+        <div class="ipt">
+          <input id="p" type="password" placeholder="请输入密码" autocomplete="current-password">
+          <button type="button" class="eye" id="eye" title="显示 / 隐藏密码">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              stroke-width="1.3"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/>
+              <circle cx="8" cy="8" r="2.2"/></svg>
+          </button>
+        </div>
+        <div class="hint"></div>
+      </div>
+      <div class="row">
+        <label class="cb"><input type="checkbox" id="rm">记住账号</label>
+        <a href="#" onclick="return false">忘记密码？联系管理员</a>
+      </div>
+      <button class="lg-btn" id="btn" type="submit">登 录</button>
+      <div class="msg" id="msg"></div>
+      <div class="demo">
+        <h4>演示账号（点击自动填入）</h4>
+        <div class="d" data-u="admin" data-p="Wcs@2026"><code>admin</code><code>Wcs@2026</code><span class="r">系统管理员</span></div><div class="d" data-u="planner01" data-p="Plan@2026"><code>planner01</code><code>Plan@2026</code><span class="r">调度主管</span></div><div class="d" data-u="op01" data-p="Op@2026"><code>op01</code><code>Op@2026</code><span class="r">调度员·WH-01</span></div><div class="d" data-u="op03" data-p="Ops3@2026"><code>op03</code><code>Ops3@2026</code><span class="r">调度员·WH-02</span></div><div class="d" data-u="map01" data-p="Map@2026"><code>map01</code><code>Map@2026</code><span class="r">地图维护员</span></div><div class="d" data-u="guest01" data-p="View@2026"><code>guest01</code><code>View@2026</code><span class="r">已停用账号</span></div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="lg-copy">
+  <div>Copyright © 2026 北京擎仓机器人科技有限公司 版权所有</div>
+  <div class="en">All Rights Reserved. · 系统版本 v1.2.0</div>
+</div>
+<script>
+(function(){
+  // 演示账号：账号 / 密码 / 姓名 / 角色 / 登录后落地页
+  var USERS={
+    'admin':    {pwd:'Wcs@2026',  name:'陈钱宽', role:'系统管理员', org:'项目总部', wh:'ALL',    go:'P01_任务池.html'},
+    'planner01':{pwd:'Plan@2026', name:'李敏', role:'调度主管',   org:'仓储部',   wh:'WH-01,WH-03', go:'P01_任务池.html'},
+    'op01':     {pwd:'Op@2026',   name:'王强', role:'调度员',     org:'仓储部',   wh:'WH-01',  go:'P01_任务池.html'},
+    'op03':     {pwd:'Ops3@2026', name:'孙鹏', role:'调度员',     org:'生产部',   wh:'WH-02',  go:'P01_任务池.html'},
+    'map01':    {pwd:'Map@2026',  name:'陈刚', role:'地图维护员', org:'信息部',   wh:'WH-01',  go:'P14_中控地图.html'},
+    'guest01':  {pwd:'View@2026', name:'刘洋', role:'只读访客',   org:'计划部',   wh:'WH-01',  go:'P01_任务池.html', off:true}
+  };
+  var u=document.getElementById('u'), p=document.getElementById('p'),
+      err=document.getElementById('err'), msg=document.getElementById('msg'),
+      btn=document.getElementById('btn'), form=document.getElementById('lgform'),
+      fu=u.closest('.f'), fp=p.closest('.f'), fails=0, locked=false;
+
+  function say(kind, txt){
+    msg.className='msg show '+kind; msg.innerHTML=txt;
+  }
+  function fieldErr(f, txt){
+    var h=f.querySelector('.hint');
+    f.classList.toggle('bad', !!txt); h.textContent=txt||'';
+  }
+  // 记住账号
+  try{
+    var rm=localStorage.getItem('wcs_rm');
+    if(rm){ u.value=rm; document.getElementById('rm').checked=true; }
+  }catch(e){}
+
+  // 密码可视
+  document.getElementById('eye').addEventListener('click',function(){
+    p.type = p.type==='password' ? 'text' : 'password';
+    this.style.color = p.type==='text' ? '#1E5EFF' : '#86909C';
+  });
+
+  // 演示账号点击填入
+  Array.prototype.forEach.call(document.querySelectorAll('.demo .d'),function(d){
+    d.addEventListener('click',function(){
+      u.value=d.dataset.u; p.value=d.dataset.p;
+      fieldErr(fu,''); fieldErr(fp,''); msg.className='msg'; u.focus();
+    });
+  });
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(locked) return;
+    var uv=u.value.trim(), pv=p.value;
+    var bad=false;
+    if(!uv){ fieldErr(fu,'请输入账号'); bad=true; } else fieldErr(fu,'');
+    if(!pv){ fieldErr(fp,'请输入密码'); bad=true; } else fieldErr(fp,'');
+    if(bad){ msg.className='msg'; return; }
+
+    var acc=USERS[uv];
+    if(!acc || acc.pwd!==pv){
+      fails++;
+      fp.closest('.f').classList.add('shake');
+      setTimeout(function(){ fp.closest('.f').classList.remove('shake'); },300);
+      if(fails>=3){
+        locked=true; btn.disabled=true; btn.textContent='已锁定，请 5 分钟后重试';
+        say('err','连续 3 次密码错误，账号 <b>'+uv+'</b> 已临时锁定 5 分钟；如需立即解锁请联系系统管理员。');
+      }else{
+        say('err','账号或密码不正确（第 '+fails+' / 3 次）。'+(acc?'':'该账号在系统中不存在。'));
+      }
+      return;
+    }
+    if(acc.off){
+      say('err','账号 <b>'+uv+'</b> 已停用，无法登录。请联系系统管理员在「用户维护」中启用。');
+      return;
+    }
+    var rmBox=document.getElementById('rm');
+    try{
+      if(rmBox.checked) localStorage.setItem('wcs_rm', uv);
+      else localStorage.removeItem('wcs_rm');
+    }catch(e){}
+    btn.disabled=true; btn.textContent='登录中…';
+    // 用户维度数据范围：组织 + 可见仓库，登录后写入会话，业务页据此限制仓库下拉与表格数据
+    try{
+      localStorage.setItem('wcs_user',JSON.stringify({acc:uv,name:acc.name,role:acc.role,org:acc.org,wh:acc.wh}));
+      localStorage.setItem('wcs_wh_scope',acc.wh||'ALL');
+      var OM={'项目总部':'ORG-HQ','仓储部':'ORG-WH','信息部':'ORG-IT','计划部':'ORG-PLAN','生产部':'ORG-PROD'};
+      var og=OM[acc.org]||'ORG-HQ';
+      localStorage.setItem('wcs_org',og);
+      // 落地仓库 = 所属组织的仓库 ∩ 账号数据范围，取第一个；组织决定仓库范围，登录后顶栏只列这个集合
+      var OW={"ORG-HQ": ["WH-01", "WH-02", "WH-03"], "ORG-WH": ["WH-01", "WH-03"], "ORG-PROD": ["WH-02", "WH-03"], "ORG-IT": ["WH-01", "WH-02", "WH-03"], "ORG-PLAN": ["WH-01", "WH-03"]};
+      var pool=(OW[og]||[]).filter(function(c){
+        return !acc.wh || acc.wh==='ALL' || String(acc.wh).split(',').indexOf(c)>=0; });
+      localStorage.setItem('wcs_wh',pool[0]||(acc.wh&&acc.wh!=='ALL'?String(acc.wh).split(',')[0]:'WH-01'));
+    }catch(e){}
+    say('ok','验证通过：'+acc.name+'（'+acc.role+' · '+acc.org+'），正在进入调度平台…');
+    setTimeout(function(){ location.href=acc.go; },650);
+  });
+})();
+</script>
+</body></html>

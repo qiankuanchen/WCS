@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>WCS 调度系统 · 矢量图标库 V0.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F5F7FA;color:#1D2129;
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.hd{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #E9ECF2;padding:18px 28px 14px}
+.hd h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.3px}
+.hd .sub{margin-top:6px;font-size:12.5px;color:#86909C;line-height:1.7}
+.hd .sub b{color:#1E5EFF;font-weight:600}
+.bar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.chip{height:28px;padding:0 12px;border:1px solid #E0E4EB;background:#fff;border-radius:14px;
+ font-size:12.5px;color:#4E5969;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:#1E5EFF;color:#1E5EFF}
+.chip.on{background:#1E5EFF;border-color:#1E5EFF;color:#fff}
+.search{height:28px;width:230px;border:1px solid #E0E4EB;border-radius:14px;padding:0 12px;
+ font-size:12.5px;font-family:inherit;outline:none}
+.search:focus{border-color:#1E5EFF;box-shadow:0 0 0 3px rgba(30,94,255,.1)}
+.sp{margin-left:auto;display:flex;gap:8px}
+.dl{height:28px;padding:0 12px;border:1px solid #1E5EFF;background:#fff;color:#1E5EFF;
+ border-radius:14px;font-size:12.5px;cursor:pointer;font-family:inherit;text-decoration:none;
+ display:inline-flex;align-items:center}
+.dl:hover{background:#F2F5FF}
+.wrap{padding:22px 28px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #E9ECF2;border-radius:8px;padding:16px 12px 12px;
+ text-align:center;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:#1E5EFF;box-shadow:0 6px 18px rgba(30,94,255,.12)}
+.card .ic{height:44px;display:flex;align-items:center;justify-content:center;color:#1E5EFF}
+.card .nm{margin-top:8px;font-size:12.5px;font-weight:500}
+.card .id{margin-top:3px;font-size:10.5px;color:#86909C;font-family:Consolas,Menlo,monospace;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .meta{margin-top:4px;font-size:10px;color:#B4BCC9;overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap}
+.empty{padding:60px 0;text-align:center;color:#9AA4B2;font-size:13px}
+.brand{margin-top:26px;background:#fff;border:1px solid #E9ECF2;border-radius:8px;padding:18px 20px;
+ display:flex;gap:18px;align-items:center}
+.brand img{height:44px;width:auto}
+.brand .t b{font-size:13px}
+.brand .t div{margin-top:5px;font-size:12px;color:#86909C;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:36px;transform:translate(-50%,14px);background:rgba(29,33,41,.92);
+ color:#fff;font-size:12.5px;padding:9px 16px;border-radius:6px;opacity:0;pointer-events:none;
+ transition:opacity .18s,transform .18s;max-width:70vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.cp{position:fixed;inset:0;background:rgba(13,23,38,.45);display:none;align-items:center;
+ justify-content:center;z-index:20}
+.cp.on{display:flex}
+.cp .box{width:640px;max-height:74vh;background:#fff;border-radius:10px;overflow:hidden;
+ display:flex;flex-direction:column}
+.cp .bh{padding:14px 18px;border-bottom:1px solid #F0F1F4;display:flex;align-items:center;gap:10px}
+.cp .bh b{font-size:14px}.cp .bh span{font-size:11.5px;color:#86909C}
+.cp .bh button{margin-left:auto;border:0;background:none;font-size:18px;color:#86909C;cursor:pointer}
+.cp pre{margin:0;padding:16px 18px;overflow:auto;font-size:11.5px;line-height:1.7;
+ font-family:Consolas,Menlo,monospace;color:#1D2129;background:#FAFBFC;white-space:pre-wrap}
+.cp .bf{padding:12px 18px;border-top:1px solid #F0F1F4;display:flex;gap:10px;justify-content:flex-end}
+.cp .bf button{height:30px;padding:0 14px;border-radius:5px;border:1px solid #1E5EFF;background:#1E5EFF;
+ color:#fff;font-size:12.5px;cursor:pointer;font-family:inherit}
+.cp .bf button.ghost{background:#fff;color:#4E5969;border-color:#E0E4EB}
+</style></head><body>
+<div style="display:none" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="point-path" viewBox="-11 -11 22 22"><circle r="7.4" fill="#fff" stroke="currentColor" stroke-width="1.6"/><circle r="3.2" fill="currentColor"/></symbol>
+  <symbol id="point-location" viewBox="-11 -11 22 22"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M-5.2 -4h10.4M-5.2 0h10.4M-5.2 4h10.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="point-charger" viewBox="-11 -11 22 22"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M1.4 -6 L-3.8 0.7 H-0.3 L-1.4 6 L3.8 -0.9 H0.3 Z" fill="currentColor"/></symbol>
+  <symbol id="point-wait" viewBox="-11 -11 22 22"><circle r="8.4" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.8 2.4"/><path d="M-2.7 -3.4v6.8M2.7 -3.4v6.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  <symbol id="point-handover" viewBox="-11 -11 22 22"><path d="M0 -9.6 L9.6 0 L0 9.6 L-9.6 0 Z" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M-4.4 -2.2 H2.6 M0.6 -4.2 L2.8 -2.2 L0.6 -0.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.4 2.2 H-2.6 M-0.6 0.2 L-2.8 2.2 L-0.6 4.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="point-station" viewBox="-11 -11 22 22"><path d="M0 -9.6 L8.3 -4.8 V4.8 L0 9.6 L-8.3 4.8 V-4.8 Z" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cy="-2.6" r="2" fill="currentColor"/><path d="M-3.5 4.6a3.5 3.5 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="point-lift" viewBox="-11 -11 22 22"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M-3.2 4.2V-4.2 M-5 -2.2 L-3.2 -4.4 L-1.4 -2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.2 -4.2V4.2 M1.4 2.2 L3.2 4.4 L5 2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="point-blocked" viewBox="-11 -11 22 22"><path d="M-3.6 -9 H3.6 L9 -3.6 V3.6 L3.6 9 H-3.6 L-9 3.6 V-3.6 Z" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M-3.3 -3.3 L3.3 3.3 M3.3 -3.3 L-3.3 3.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="point-default" viewBox="-11 -11 22 22"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><circle r="2.6" fill="currentColor"/></symbol>
+  <symbol id="state-idle" viewBox="-6 -6 12 12"><circle r="2.8" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="state-working" viewBox="-6 -6 12 12"><rect x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M-4.2 -0.6h8.4" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="state-moving" viewBox="-6 -6 12 12"><path d="M-4.4 0H3 M0.6 -3.2 L3.8 0 L0.6 3.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="state-charging" viewBox="-6 -6 12 12"><path d="M1.2 -5 L-2.8 0.6 H-0.2 L-1.2 5 L2.8 -0.7 H0.2 Z" fill="currentColor"/></symbol>
+  <symbol id="state-fault" viewBox="-6 -6 12 12"><path d="M0 -4.2V0.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cy="3.4" r="1.15" fill="currentColor"/></symbol>
+  <symbol id="state-offline" viewBox="-6 -6 12 12"><path d="M-3.4 -3.4 L3.4 3.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="state-estop" viewBox="-6 -6 12 12"><rect x="-4" y="-4" width="8" height="8" rx="1.2" fill="currentColor" fill-opacity=".9"/><rect x="-2.1" y="-2.1" width="4.2" height="4.2" rx=".6" fill="#fff"/></symbol>
+  <symbol id="robot-agv" viewBox="-15.4 -12.6 30.8 25.2"><rect x="-11.9" y="-7" width="4" height="5.6" rx="1.5" fill="currentColor" opacity=".55"/><rect x="7.9" y="-7" width="4" height="5.6" rx="1.5" fill="currentColor" opacity=".55"/><rect x="-11.9" y="1.4" width="4" height="5.6" rx="1.5" fill="currentColor" opacity=".55"/><rect x="7.9" y="1.4" width="4" height="5.6" rx="1.5" fill="currentColor" opacity=".55"/><rect x="-7.4" y="-9.7" width="14.8" height="19.4" rx="4.2" fill="currentColor" stroke="#fff" stroke-width="1.5"/><path d="M0 -9.2 L3 -6.2 H-3 Z" fill="#fff" fill-opacity=".92"/></symbol>
+  <symbol id="act-home" viewBox="0 0 16 16"><path d="M2.4 7.4 8 2.6l5.6 4.8V13a.8.8 0 0 1-.8.8h-3V9.6H6.2v4.2h-3A.8.8 0 0 1 2.4 13Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="act-estop-all" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="#F53F3F"/><circle cx="10" cy="10" r="8.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.1"/><text x="10" y="14.2" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="#fff">S</text></symbol>
+  <symbol id="act-edit" viewBox="0 0 16 16"><path d="M11.2 2.4 13.6 4.8 5.6 12.8 2.4 13.6l.8-3.2Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.8 3.8l2.4 2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="act-message" viewBox="0 0 16 16"><path d="M4 11.2V7a4 4 0 0 1 8 0v4.2l1.2 1.4H2.8Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.4 13.8a1.7 1.7 0 0 0 3.2 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="act-layers" viewBox="0 0 16 16"><path d="M8 2 2 5.2 8 8.4 14 5.2Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 8.4 8 11.6 14 8.4M2 11.6 8 14.8 14 11.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+  <symbol id="act-robot" viewBox="0 0 16 16"><rect x="3.4" y="5.4" width="9.2" height="7.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.6v2.8M1.9 9h1.5M12.6 9h1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6.2" cy="8.8" r=".85" fill="currentColor"/><circle cx="9.8" cy="8.8" r=".85" fill="currentColor"/></symbol>
+  <symbol id="act-trend" viewBox="0 0 16 16"><path d="M2.6 2.2v11.2h11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M5.4 11V7.2M8.2 11V4.6M11 11V8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="map-oneway" viewBox="0 0 24 24"><path d="M3 12h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 6.4 21 12l-7 5.6z" fill="currentColor"/></symbol>
+  <symbol id="act-icons" viewBox="0 0 16 16"><rect x="2" y="2.4" width="4.6" height="4.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="11.4" cy="4.7" r="2.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2 11.2h4.6v3.2H2zM10 10.4l1.8-1.6 1.8 1.6v4h-3.6z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+  <symbol id="ui-menu" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="ui-fullscreen" viewBox="0 0 16 16"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="ui-exit-fullscreen" viewBox="0 0 16 16"><path d="M2 6h4V2M14 6h-4V2M2 10h4v4M14 10h-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="ui-user" viewBox="0 0 16 16"><circle cx="8" cy="5.6" r="2.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 13.4c.5-2.6 2.7-4.1 5.2-4.1s4.7 1.5 5.2 4.1" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="ui-lock" viewBox="0 0 16 16"><rect x="2.5" y="7" width="11" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="ui-logout" viewBox="0 0 16 16"><path d="M9.5 2.5H4a1.5 1.5 0 00-1.5 1.5v8A1.5 1.5 0 004 13.5h5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M11 5.5L13.5 8 11 10.5M13.5 8H6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="ui-upload" viewBox="0 0 24 24"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 16V4m0 0L8 8m4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ui-caret" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="ui-frame-select" viewBox="0 0 14 14"><path d="M5 1.5H1.5V5M9 1.5h3.5V5M5 12.5H1.5V9M9 12.5h3.5V9" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="ui-frame-cancel" viewBox="0 0 14 14"><path d="M1.5 5H5V1.5M12.5 5H9V1.5M1.5 9H5v3.5M12.5 9H9v3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+</svg>
+</div>
+<div class="hd">
+  <h1>WCS 调度系统 · 矢量图标库 <span style="color:#1E5EFF;font-size:14px">V0.1</span></h1>
+  <div class="sub">共 <b>36</b> 个矢量图标，取自原型渲染层原始路径（保留原始 viewBox 与描边宽度，零失真）；<br>
+    描边类图标使用 <b>currentColor</b>，颜色由外层控制。点击任意图标可复制 SVG 源码或 sprite 引用。</div>
+  <div class="bar">
+    <button class="chip on" data-f="全部">全部</button><button class="chip" data-f="点位类型">点位类型</button><button class="chip" data-f="机器人">机器人</button><button class="chip" data-f="地图操作">地图操作</button><button class="chip" data-f="界面通用">界面通用</button>
+    <input class="search" id="q" placeholder="搜索名称 / 用途 / 页面">
+    <div class="sp">
+      <a class="dl" href="icons.svg" target="_blank">打开 sprite</a>
+      <a class="dl" href="icons.json" target="_blank">图标清单 JSON</a>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="grid" id="grid">
+      <div class="card" data-cat="点位类型" data-key="point-path 路径点 地图上可通行 / 可停靠的路径点 P14 中控地图"
+           data-id="point-path" data-vb="-11 -11 22 22" data-inner="<circle r=&quot;7.4&quot; fill=&quot;#fff&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot;/><circle r=&quot;3.2&quot; fill=&quot;currentColor&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-11 -11 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle r="7.4" fill="#fff" stroke="currentColor" stroke-width="1.6"/><circle r="3.2" fill="currentColor"/></svg></div>
+        <div class="nm">路径点</div>
+        <div class="id">point-path</div>
+        <div class="meta">P14 中控地图</div>
+      </div>
+      <div class="card" data-cat="点位类型" data-key="point-location 库位点 地堆库位取放点 P14 中控地图"
+           data-id="point-location" data-vb="-11 -11 22 22" data-inner="<rect x=&quot;-9&quot; y=&quot;-9&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;4&quot; fill=&quot;#fff&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot;/><path d=&quot;M-5.2 -4h10.4M-5.2 0h10.4M-5.2 4h10.4&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-11 -11 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M-5.2 -4h10.4M-5.2 0h10.4M-5.2 4h10.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+        <div class="nm">库位点</div>
+        <div class="id">point-location</div>
+        <div class="meta">P14 中控地图</div>
+      </div>
+      <div class="card" data-cat="点位类型" data-key="point-charger 充电桩 充电桩泊位 P14 中控地图 / P11 充电桩管理"
+           data-id="point-charger" data-vb="-11 -11 22 22" data-inner="<rect x=&quot;-9&quot; y=&quot;-9&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;4&quot; fill=&quot;#fff&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot;/><path d=&quot;M1.4 -6 L-3.8 0.7 H-0.3 L-1.4 6 L3.8 -0.9 H0.3 Z&quot; fill=&quot;currentColor&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-11 -11 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M1.4 -6 L-3.8 0.7 H-0.3 L-1.4 6 L3.8 -0.9 H0.3 Z" fill="currentColor"/></svg></div>
+        <div class="nm">充电桩</div>
+        <div class="id">point-charger</div>
+        <div class="meta">P14 中控地图 / P11 充电桩管理</div>
+      </div>
+      <div class="card" data-cat="点位类型" data-key="point-wait 等待点 巷道待命 / 避让点 P14 中控地图"
+           data-id="point-wait" data-vb="-11 -11 22 22" data-inner="<circle r=&quot;8.4&quot; fill=&quot;#fff&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-dasharray=&quot;2.8 2.4&quot;/><path d=&quot;M-2.7 -3.4v6.8M2.7 -3.4v6.8&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.1&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-11 -11 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle r="8.4" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.8 2.4"/><path d="M-2.7 -3.4v6.8M2.7 -3.4v6.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></div>
+        <div class="nm">等待点</div>
+        <div class="id">point-wait</div>
+        <div class="meta">P14 中控地图</div>
+      </div>
+      <div class="card" data-cat="点位类型" data-key="point-handover 交接点 人机 / 站台交接点 P14 中控地图"
+           data-id="point-handover" data-vb="-11 -11 22 22" data-inner="<path d=&quot;M0 -9.6 L9.6 0 L0 9.6 L-9.6 0 Z&quot; fill=&quot;#fff&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linejoin=&quot;round&quot;/><path d=&quot;M-4.4 -2.2 H2.6 M0.6 -4.2 L2.8 -2.2 L0.6 -0.2&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/><path d=&quot;M4.4 2.2 H-2.6 M-0.6 0.2 L-2.8 2.2 L-0.6 4.2&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-11 -11 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -9.6 L9.6 0 L0 9.6 L-9.6 0 Z" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M-4.4 -2.2 H2.6 M0.6 -4.2 L2.8 -2.2 L0.6 -0.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.4 2.2 H-2.6 M-0.6 0.2 L-2.8 2.2 L-0.6 4.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="nm">交接点</div>
+        <div class="id">point-handover</div>
+        <div class="meta">P14 中控地图</div>
+      </div>
+      <div class="card" data-cat="点位类型" data-key="point-station 工作站 人工复核 / 作业工位 P14 中控地图"
+           data-id="point-station" data-vb="-11 -11 22 22" data-inner="<path d=&quot;M0 -9.6 L8.3 -4.8 V4.8 L0 9.6 L-8.3 4.8 V-4.8 Z&quot; fill=&quot;#fff&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linejoin=&quot;round&quot;/><circle cy=&quot;-2.6&quot; r=&quot;2&quot; fill=&quot;currentColor&quot;/><path d=&quot;M-3.5 4.6a3.5 3.5 0 0 1 7 0&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-11 -11 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -9.6 L8.3 -4.8 V4.8 L0 9.6 L-8.3 4.8 V-4.8 Z" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cy="-2.6" r="2" fill="currentColor"/><path d="M-3.5 4.6a3.5 3.5 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <div class="nm">工作站</div>
+        <div class="id">point-station</div>
+        <div class="meta">P14 中控地图</div>
+      </div>
+      <div class="card" data-cat="点位类型" data-key="point-lift 电梯口 跨层出入口 P14 中控地图"
+           data-id="point-lift" data-vb="-11 -11 22 22" data-inner="<rect x=&quot;-9&quot; y=&quot;-9&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;4&quot; fill=&quot;#fff&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot;/><path d=&quot;M-3.2 4.2V-4.2 M-5 -2.2 L-3.2 -4.4 L-1.4 -2.2&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/><path d=&quot;M3.2 -4.2V4.2 M1.4 2.2 L3.2 4.4 L5 2.2&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-11 -11 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M-3.2 4.2V-4.2 M-5 -2.2 L-3.2 -4.4 L-1.4 -2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.2 -4.2V4.2 M1.4 2.2 L3.2 4.4 L5 2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="nm">电梯口</div>
+        <div class="id">point-lift</div>
+        <div class="meta">P14 中控地图</div>
+      </div>
+      <div class="card" data-cat="点位类型" data-key="point-blocked 禁行点 封闭 / 不可通行点位 P14 中控地图"
+           data-id="point-blocked" data-vb="-11 -11 22 22" data-inner="<path d=&quot;M-3.6 -9 H3.6 L9 -3.6 V3.6 L3.6 9 H-3.6 L-9 3.6 V-3.6 Z&quot; fill=&quot;#fff&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linejoin=&quot;round&quot;/><path d=&quot;M-3.3 -3.3 L3.3 3.3 M3.3 -3.3 L-3.3 3.3&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-11 -11 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.6 -9 H3.6 L9 -3.6 V3.6 L3.6 9 H-3.6 L-9 3.6 V-3.6 Z" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M-3.3 -3.3 L3.3 3.3 M3.3 -3.3 L-3.3 3.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
+        <div class="nm">禁行点</div>
+        <div class="id">point-blocked</div>
+        <div class="meta">P14 中控地图</div>
+      </div>
+      <div class="card" data-cat="点位类型" data-key="point-default 通用点位 未归类点位的兜底图形 P14 中控地图"
+           data-id="point-default" data-vb="-11 -11 22 22" data-inner="<rect x=&quot;-9&quot; y=&quot;-9&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;4&quot; fill=&quot;#fff&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot;/><circle r=&quot;2.6&quot; fill=&quot;currentColor&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-11 -11 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><circle r="2.6" fill="currentColor"/></svg></div>
+        <div class="nm">通用点位</div>
+        <div class="id">point-default</div>
+        <div class="meta">P14 中控地图</div>
+      </div>
+      <div class="card" data-cat="机器人" data-key="state-idle 空闲 空闲待派 P14 中控地图 / P04 机器人管理"
+           data-id="state-idle" data-vb="-6 -6 12 12" data-inner="<circle r=&quot;2.8&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-6 -6 12 12" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle r="2.8" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></div>
+        <div class="nm">空闲</div>
+        <div class="id">state-idle</div>
+        <div class="meta">P14 中控地图 / P04 机器人管理</div>
+      </div>
+      <div class="card" data-cat="机器人" data-key="state-working 作业中 取放箱中 P14 中控地图 / P04 机器人管理"
+           data-id="state-working" data-vb="-6 -6 12 12" data-inner="<rect x=&quot;-4.2&quot; y=&quot;-4.2&quot; width=&quot;8.4&quot; height=&quot;8.4&quot; rx=&quot;1.4&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot;/><path d=&quot;M-4.2 -0.6h8.4&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-6 -6 12 12" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M-4.2 -0.6h8.4" stroke="currentColor" stroke-width="1.3"/></svg></div>
+        <div class="nm">作业中</div>
+        <div class="id">state-working</div>
+        <div class="meta">P14 中控地图 / P04 机器人管理</div>
+      </div>
+      <div class="card" data-cat="机器人" data-key="state-moving 调度中 前往目标点 P14 中控地图 / P04 机器人管理"
+           data-id="state-moving" data-vb="-6 -6 12 12" data-inner="<path d=&quot;M-4.4 0H3 M0.6 -3.2 L3.8 0 L0.6 3.2&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-6 -6 12 12" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-4.4 0H3 M0.6 -3.2 L3.8 0 L0.6 3.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="nm">调度中</div>
+        <div class="id">state-moving</div>
+        <div class="meta">P14 中控地图 / P04 机器人管理</div>
+      </div>
+      <div class="card" data-cat="机器人" data-key="state-charging 充电中 回充中 P14 中控地图 / P04 机器人管理"
+           data-id="state-charging" data-vb="-6 -6 12 12" data-inner="<path d=&quot;M1.2 -5 L-2.8 0.6 H-0.2 L-1.2 5 L2.8 -0.7 H0.2 Z&quot; fill=&quot;currentColor&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-6 -6 12 12" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 -5 L-2.8 0.6 H-0.2 L-1.2 5 L2.8 -0.7 H0.2 Z" fill="currentColor"/></svg></div>
+        <div class="nm">充电中</div>
+        <div class="id">state-charging</div>
+        <div class="meta">P14 中控地图 / P04 机器人管理</div>
+      </div>
+      <div class="card" data-cat="机器人" data-key="state-fault 异常 报错需人工清错 P14 中控地图 / P04 机器人管理"
+           data-id="state-fault" data-vb="-6 -6 12 12" data-inner="<path d=&quot;M0 -4.2V0.6&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.1&quot; stroke-linecap=&quot;round&quot;/><circle cy=&quot;3.4&quot; r=&quot;1.15&quot; fill=&quot;currentColor&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-6 -6 12 12" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -4.2V0.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cy="3.4" r="1.15" fill="currentColor"/></svg></div>
+        <div class="nm">异常</div>
+        <div class="id">state-fault</div>
+        <div class="meta">P14 中控地图 / P04 机器人管理</div>
+      </div>
+      <div class="card" data-cat="机器人" data-key="state-offline 离线 无心跳 P14 中控地图 / P04 机器人管理"
+           data-id="state-offline" data-vb="-6 -6 12 12" data-inner="<path d=&quot;M-3.4 -3.4 L3.4 3.4&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-6 -6 12 12" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-3.4 -3.4 L3.4 3.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
+        <div class="nm">离线</div>
+        <div class="id">state-offline</div>
+        <div class="meta">P14 中控地图 / P04 机器人管理</div>
+      </div>
+      <div class="card" data-cat="机器人" data-key="state-estop 急停 急停锁定 P14 中控地图"
+           data-id="state-estop" data-vb="-6 -6 12 12" data-inner="<rect x=&quot;-4&quot; y=&quot;-4&quot; width=&quot;8&quot; height=&quot;8&quot; rx=&quot;1.2&quot; fill=&quot;currentColor&quot; fill-opacity=&quot;.9&quot;/><rect x=&quot;-2.1&quot; y=&quot;-2.1&quot; width=&quot;4.2&quot; height=&quot;4.2&quot; rx=&quot;.6&quot; fill=&quot;#fff&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-6 -6 12 12" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-4" y="-4" width="8" height="8" rx="1.2" fill="currentColor" fill-opacity=".9"/><rect x="-2.1" y="-2.1" width="4.2" height="4.2" rx=".6" fill="#fff"/></svg></div>
+        <div class="nm">急停</div>
+        <div class="id">state-estop</div>
+        <div class="meta">P14 中控地图</div>
+      </div>
+      <div class="card" data-cat="机器人" data-key="robot-agv AGV 顶视图 车体顶视图（车头朝上，带四轮与方向楔形） P14 中控地图 / P04 机器人管理"
+           data-id="robot-agv" data-vb="-15.4 -12.6 30.8 25.2" data-inner="<rect x=&quot;-11.9&quot; y=&quot;-7&quot; width=&quot;4&quot; height=&quot;5.6&quot; rx=&quot;1.5&quot; fill=&quot;currentColor&quot; opacity=&quot;.55&quot;/><rect x=&quot;7.9&quot; y=&quot;-7&quot; width=&quot;4&quot; height=&quot;5.6&quot; rx=&quot;1.5&quot; fill=&quot;currentColor&quot; opacity=&quot;.55&quot;/><rect x=&quot;-11.9&quot; y=&quot;1.4&quot; width=&quot;4&quot; height=&quot;5.6&quot; rx=&quot;1.5&quot; fill=&quot;currentColor&quot; opacity=&quot;.55&quot;/><rect x=&quot;7.9&quot; y=&quot;1.4&quot; width=&quot;4&quot; height=&quot;5.6&quot; rx=&quot;1.5&quot; fill=&quot;currentColor&quot; opacity=&quot;.55&quot;/><rect x=&quot;-7.4&quot; y=&quot;-9.7&quot; width=&quot;14.8&quot; height=&quot;19.4&quot; rx=&quot;4.2&quot; fill=&quot;currentColor&quot; stroke=&quot;#fff&quot; stroke-width=&quot;1.5&quot;/><path d=&quot;M0 -9.2 L3 -6.2 H-3 Z&quot; fill=&quot;#fff&quot; fill-opacity=&quot;.92&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-15.4 -12.6 30.8 25.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-11.9" y="-7" width="4" height="5.6" rx="1.5" fill="currentColor" opacity=".55"/><rect x="7.9" y="-7" width="4" height="5.6" rx="1.5" fill="currentColor" opacity=".55"/><rect x="-11.9" y="1.4" width="4" height="5.6" rx="1.5" fill="currentColor" opacity=".55"/><rect x="7.9" y="1.4" width="4" height="5.6" rx="1.5" fill="currentColor" opacity=".55"/><rect x="-7.4" y="-9.7" width="14.8" height="19.4" rx="4.2" fill="currentColor" stroke="#fff" stroke-width="1.5"/><path d="M0 -9.2 L3 -6.2 H-3 Z" fill="#fff" fill-opacity=".92"/></svg></div>
+        <div class="nm">AGV 顶视图</div>
+        <div class="id">robot-agv</div>
+        <div class="meta">P14 中控地图 / P04 机器人管理</div>
+      </div>
+      <div class="card" data-cat="地图操作" data-key="act-home 一键归巢 机器人回空闲停放区 P14 中控地图 图标栏"
+           data-id="act-home" data-vb="0 0 16 16" data-inner="<path d=&quot;M2.4 7.4 8 2.6l5.6 4.8V13a.8.8 0 0 1-.8.8h-3V9.6H6.2v4.2h-3A.8.8 0 0 1 2.4 13Z&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 7.4 8 2.6l5.6 4.8V13a.8.8 0 0 1-.8.8h-3V9.6H6.2v4.2h-3A.8.8 0 0 1 2.4 13Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="nm">一键归巢</div>
+        <div class="id">act-home</div>
+        <div class="meta">P14 中控地图 图标栏</div>
+      </div>
+      <div class="card" data-cat="地图操作" data-key="act-estop-all 全场急停 / 恢复 全场上锁 / 恢复（二合一，首字母 S） P14 中控地图 图标栏"
+           data-id="act-estop-all" data-vb="0 0 20 20" data-inner="<circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;8.6&quot; fill=&quot;#F53F3F&quot;/><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;8.6&quot; fill=&quot;none&quot; stroke=&quot;#fff&quot; stroke-opacity=&quot;.55&quot; stroke-width=&quot;1.1&quot;/><text x=&quot;10&quot; y=&quot;14.2&quot; text-anchor=&quot;middle&quot; font-size=&quot;11.5&quot; font-weight=&quot;700&quot; font-family=&quot;Arial,Helvetica,sans-serif&quot; fill=&quot;#fff&quot;>S</text>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 20 20" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8.6" fill="#F53F3F"/><circle cx="10" cy="10" r="8.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.1"/><text x="10" y="14.2" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="#fff">S</text></svg></div>
+        <div class="nm">全场急停 / 恢复</div>
+        <div class="id">act-estop-all</div>
+        <div class="meta">P14 中控地图 图标栏</div>
+      </div>
+      <div class="card" data-cat="地图操作" data-key="act-edit 编辑地图 进入地图编辑态 P14 中控地图 图标栏"
+           data-id="act-edit" data-vb="0 0 16 16" data-inner="<path d=&quot;M11.2 2.4 13.6 4.8 5.6 12.8 2.4 13.6l.8-3.2Z&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/><path d=&quot;M9.8 3.8l2.4 2.4&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11.2 2.4 13.6 4.8 5.6 12.8 2.4 13.6l.8-3.2Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.8 3.8l2.4 2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+        <div class="nm">编辑地图</div>
+        <div class="id">act-edit</div>
+        <div class="meta">P14 中控地图 图标栏</div>
+      </div>
+      <div class="card" data-cat="地图操作" data-key="act-message 消息快捷栏 告警 / 提示消息面板 P14 中控地图 面板"
+           data-id="act-message" data-vb="0 0 16 16" data-inner="<path d=&quot;M4 11.2V7a4 4 0 0 1 8 0v4.2l1.2 1.4H2.8Z&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; stroke-linejoin=&quot;round&quot;/><path d=&quot;M6.4 13.8a1.7 1.7 0 0 0 3.2 0&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2V7a4 4 0 0 1 8 0v4.2l1.2 1.4H2.8Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.4 13.8a1.7 1.7 0 0 0 3.2 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+        <div class="nm">消息快捷栏</div>
+        <div class="id">act-message</div>
+        <div class="meta">P14 中控地图 面板</div>
+      </div>
+      <div class="card" data-cat="地图操作" data-key="act-layers 图层 图层树开关面板 P14 中控地图 面板"
+           data-id="act-layers" data-vb="0 0 16 16" data-inner="<path d=&quot;M8 2 2 5.2 8 8.4 14 5.2Z&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; stroke-linejoin=&quot;round&quot;/><path d=&quot;M2 8.4 8 11.6 14 8.4M2 11.6 8 14.8 14 11.6&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; stroke-linejoin=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 2 5.2 8 8.4 14 5.2Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M2 8.4 8 11.6 14 8.4M2 11.6 8 14.8 14 11.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
+        <div class="nm">图层</div>
+        <div class="id">act-layers</div>
+        <div class="meta">P14 中控地图 面板</div>
+      </div>
+      <div class="card" data-cat="地图操作" data-key="act-robot 机器人面板 机器人列表 / 详情面板 P14 中控地图 面板"
+           data-id="act-robot" data-vb="0 0 16 16" data-inner="<rect x=&quot;3.4&quot; y=&quot;5.4&quot; width=&quot;9.2&quot; height=&quot;7.6&quot; rx=&quot;2&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot;/><path d=&quot;M8 2.6v2.8M1.9 9h1.5M12.6 9h1.5&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;6.2&quot; cy=&quot;8.8&quot; r=&quot;.85&quot; fill=&quot;currentColor&quot;/><circle cx=&quot;9.8&quot; cy=&quot;8.8&quot; r=&quot;.85&quot; fill=&quot;currentColor&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="5.4" width="9.2" height="7.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.6v2.8M1.9 9h1.5M12.6 9h1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6.2" cy="8.8" r=".85" fill="currentColor"/><circle cx="9.8" cy="8.8" r=".85" fill="currentColor"/></svg></div>
+        <div class="nm">机器人面板</div>
+        <div class="id">act-robot</div>
+        <div class="meta">P14 中控地图 面板</div>
+      </div>
+      <div class="card" data-cat="地图操作" data-key="act-trend 趋势统计 运营指标趋势 P26 运营仪表盘 / 面板"
+           data-id="act-trend" data-vb="0 0 16 16" data-inner="<path d=&quot;M2.6 2.2v11.2h11&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; stroke-linecap=&quot;round&quot;/><path d=&quot;M5.4 11V7.2M8.2 11V4.6M11 11V8.8&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 2.2v11.2h11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M5.4 11V7.2M8.2 11V4.6M11 11V8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+        <div class="nm">趋势统计</div>
+        <div class="id">act-trend</div>
+        <div class="meta">P26 运营仪表盘 / 面板</div>
+      </div>
+      <div class="card" data-cat="地图操作" data-key="map-oneway 单向通行箭头 线边设为单向时的通行方向标识 P14 中控地图 线边"
+           data-id="map-oneway" data-vb="0 0 24 24" data-inner="<path d=&quot;M3 12h13&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot;/><path d=&quot;M14 6.4 21 12l-7 5.6z&quot; fill=&quot;currentColor&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 6.4 21 12l-7 5.6z" fill="currentColor"/></svg></div>
+        <div class="nm">单向通行箭头</div>
+        <div class="id">map-oneway</div>
+        <div class="meta">P14 中控地图 线边</div>
+      </div>
+      <div class="card" data-cat="地图操作" data-key="act-icons 图标总览 面包屑 / 图标使用总览 P14 中控地图"
+           data-id="act-icons" data-vb="0 0 16 16" data-inner="<rect x=&quot;2&quot; y=&quot;2.4&quot; width=&quot;4.6&quot; height=&quot;4.6&quot; rx=&quot;1&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.2&quot;/><circle cx=&quot;11.4&quot; cy=&quot;4.7&quot; r=&quot;2.3&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.2&quot;/><path d=&quot;M2 11.2h4.6v3.2H2zM10 10.4l1.8-1.6 1.8 1.6v4h-3.6z&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.2&quot; stroke-linejoin=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.4" width="4.6" height="4.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="11.4" cy="4.7" r="2.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2 11.2h4.6v3.2H2zM10 10.4l1.8-1.6 1.8 1.6v4h-3.6z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+        <div class="nm">图标总览</div>
+        <div class="id">act-icons</div>
+        <div class="meta">P14 中控地图</div>
+      </div>
+      <div class="card" data-cat="界面通用" data-key="ui-menu 菜单 收起 / 展开侧边栏 全站顶栏"
+           data-id="ui-menu" data-vb="0 0 16 16" data-inner="<path d=&quot;M2 4h12M2 8h12M2 12h12&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+        <div class="nm">菜单</div>
+        <div class="id">ui-menu</div>
+        <div class="meta">全站顶栏</div>
+      </div>
+      <div class="card" data-cat="界面通用" data-key="ui-fullscreen 全屏 进入全屏 全站顶栏 / 中控地图"
+           data-id="ui-fullscreen" data-vb="0 0 16 16" data-inner="<path d=&quot;M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg></div>
+        <div class="nm">全屏</div>
+        <div class="id">ui-fullscreen</div>
+        <div class="meta">全站顶栏 / 中控地图</div>
+      </div>
+      <div class="card" data-cat="界面通用" data-key="ui-exit-fullscreen 退出全屏 退出全屏 全站顶栏 / 中控地图"
+           data-id="ui-exit-fullscreen" data-vb="0 0 16 16" data-inner="<path d=&quot;M2 6h4V2M14 6h-4V2M2 10h4v4M14 10h-4v4&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4V2M14 6h-4V2M2 10h4v4M14 10h-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg></div>
+        <div class="nm">退出全屏</div>
+        <div class="id">ui-exit-fullscreen</div>
+        <div class="meta">全站顶栏 / 中控地图</div>
+      </div>
+      <div class="card" data-cat="界面通用" data-key="ui-user 用户 个人中心 全站顶栏 用户菜单"
+           data-id="ui-user" data-vb="0 0 16 16" data-inner="<circle cx=&quot;8&quot; cy=&quot;5.6&quot; r=&quot;2.7&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot;/><path d=&quot;M2.8 13.4c.5-2.6 2.7-4.1 5.2-4.1s4.7 1.5 5.2 4.1&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.6" r="2.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 13.4c.5-2.6 2.7-4.1 5.2-4.1s4.7 1.5 5.2 4.1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></div>
+        <div class="nm">用户</div>
+        <div class="id">ui-user</div>
+        <div class="meta">全站顶栏 用户菜单</div>
+      </div>
+      <div class="card" data-cat="界面通用" data-key="ui-lock 修改密码 修改登录密码 全站顶栏 用户菜单"
+           data-id="ui-lock" data-vb="0 0 16 16" data-inner="<rect x=&quot;2.5&quot; y=&quot;7&quot; width=&quot;11&quot; height=&quot;7&quot; rx=&quot;1.5&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot;/><path d=&quot;M5.5 7V5a2.5 2.5 0 015 0v2&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="11" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></div>
+        <div class="nm">修改密码</div>
+        <div class="id">ui-lock</div>
+        <div class="meta">全站顶栏 用户菜单</div>
+      </div>
+      <div class="card" data-cat="界面通用" data-key="ui-logout 退出登录 退出并返回登录 全站顶栏 用户菜单"
+           data-id="ui-logout" data-vb="0 0 16 16" data-inner="<path d=&quot;M9.5 2.5H4a1.5 1.5 0 00-1.5 1.5v8A1.5 1.5 0 004 13.5h5.5&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot;/><path d=&quot;M11 5.5L13.5 8 11 10.5M13.5 8H6.5&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5H4a1.5 1.5 0 00-1.5 1.5v8A1.5 1.5 0 004 13.5h5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M11 5.5L13.5 8 11 10.5M13.5 8H6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+        <div class="nm">退出登录</div>
+        <div class="id">ui-logout</div>
+        <div class="meta">全站顶栏 用户菜单</div>
+      </div>
+      <div class="card" data-cat="界面通用" data-key="ui-upload 上传文件 上传订单 / 地图文件 P02 手动建单 / P09 地图版本"
+           data-id="ui-upload" data-vb="0 0 24 24" data-inner="<path d=&quot;M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/><path d=&quot;M12 16V4m0 0L8 8m4-4 4 4&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 16V4m0 0L8 8m4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="nm">上传文件</div>
+        <div class="id">ui-upload</div>
+        <div class="meta">P02 手动建单 / P09 地图版本</div>
+      </div>
+      <div class="card" data-cat="界面通用" data-key="ui-caret 下拉箭头 下拉 / 折叠指示 全站"
+           data-id="ui-caret" data-vb="0 0 10 10" data-inner="<path d=&quot;M2 4l3 3 3-3&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 10 10" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+        <div class="nm">下拉箭头</div>
+        <div class="id">ui-caret</div>
+        <div class="meta">全站</div>
+      </div>
+      <div class="card" data-cat="界面通用" data-key="ui-frame-select 框选 进入框选 / 圈选 P14 中控地图 编辑态"
+           data-id="ui-frame-select" data-vb="0 0 14 14" data-inner="<path d=&quot;M5 1.5H1.5V5M9 1.5h3.5V5M5 12.5H1.5V9M9 12.5h3.5V9&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 14 14" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1.5H1.5V5M9 1.5h3.5V5M5 12.5H1.5V9M9 12.5h3.5V9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></div>
+        <div class="nm">框选</div>
+        <div class="id">ui-frame-select</div>
+        <div class="meta">P14 中控地图 编辑态</div>
+      </div>
+      <div class="card" data-cat="界面通用" data-key="ui-frame-cancel 取消框选 退出框选 P14 中控地图 编辑态"
+           data-id="ui-frame-cancel" data-vb="0 0 14 14" data-inner="<path d=&quot;M1.5 5H5V1.5M12.5 5H9V1.5M1.5 9H5v3.5M12.5 9H9v3.5&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot;/>">
+        <div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 14 14" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5H5V1.5M12.5 5H9V1.5M1.5 9H5v3.5M12.5 9H9v3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></div>
+        <div class="nm">取消框选</div>
+        <div class="id">ui-frame-cancel</div>
+        <div class="meta">P14 中控地图 编辑态</div>
+      </div>
+  </div>
+  <div class="empty" id="empty" style="display:none">没有匹配的图标</div>
+  <div class="brand">
+    <img src="../原型/HTML/assets/brand-mark.png" alt="北京擎仓机器人">
+    <div class="t"><b>品牌标识（brand-mark）</b>
+      <div>品牌图形为位图源文件（PNG，透明底），未矢量化；如需矢量版需按原件描摹。源文件：<code>assets/brand-mark.png</code></div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="cp" id="cp">
+  <div class="box">
+    <div class="bh"><b id="cpName"></b><span id="cpId"></span>
+      <button data-close>&times;</button></div>
+    <pre id="cpCode"></pre>
+    <div class="bf">
+      <button class="ghost" id="cpUse">复制 &lt;use&gt; 引用</button>
+      <button id="cpSvg">复制 SVG 源码</button>
+    </div>
+  </div>
+</div>
+<script>
+var cards=[].slice.call(document.querySelectorAll('.card'));
+var cur='全部', q='';
+function apply(){
+  var n=0;
+  cards.forEach(function(c){
+    var okCat=(cur==='全部'||c.dataset.cat===cur);
+    var okQ=(!q||c.dataset.key.toLowerCase().indexOf(q)>=0);
+    var show=okCat&&okQ;
+    c.style.display=show?'':'none';
+    if(show) n++;
+  });
+  document.getElementById('empty').style.display=n?'none':'block';
+}
+document.querySelectorAll('.chip').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on'); cur=b.dataset.f; apply();
+  });
+});
+document.getElementById('q').addEventListener('input',function(e){
+  q=e.target.value.trim().toLowerCase(); apply();
+});
+function toast(t){
+  var el=document.getElementById('toast'); el.textContent=t; el.classList.add('on');
+  clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('on');},1600);
+}
+function copy(txt,msg){
+  var done=function(){toast(msg);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){fallback();});
+  }else{fallback();}
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand('copy'); toast(msg);}catch(e){toast('复制失败，请手动选择');}
+    ta.remove();
+  }
+}
+var cp=document.getElementById('cp'), curCard=null;
+function openCp(c){
+  curCard=c;
+  document.getElementById('cpName').textContent=c.querySelector('.nm').textContent;
+  document.getElementById('cpId').textContent=c.dataset.id+' · viewBox '+c.dataset.vb;
+  document.getElementById('cpCode').textContent=
+    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="'+c.dataset.vb+'"\n'
+    +'     fill="none" stroke-linecap="round" stroke-linejoin="round">\n  '
+    +c.dataset.inner.replace(/></g,'>\n  <')+'\n</svg>';
+  cp.classList.add('on');
+}
+cards.forEach(function(c){ c.addEventListener('click',function(){ openCp(c); }); });
+cp.addEventListener('click',function(e){ if(e.target===cp||e.target.hasAttribute('data-close')) cp.classList.remove('on'); });
+document.getElementById('cpSvg').addEventListener('click',function(){
+  copy(document.getElementById('cpCode').textContent,'已复制 SVG 源码');
+});
+document.getElementById('cpUse').addEventListener('click',function(){
+  copy('<svg width="24" height="24"><use href="#'+curCard.dataset.id+'"/></svg>',
+       '已复制 sprite 引用（页面需内联 icons.svg 的 symbol）');
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') cp.classList.remove('on'); });
+</script></body></html>
