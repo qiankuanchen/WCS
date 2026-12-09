@@ -68,15 +68,15 @@ UPDATE t_pile SET charging_robot = 'RBT-05', robot_battery = 46 WHERE code = 'PI
 -- 机器人：serial_no 唯一；run_state ∈ 空闲/调度中/作业中/充电/离线/异常
 -- job_state ∈ 待取箱/取箱中/放箱中/作业异常（仅作业中时有值），联动校验见 RobotService
 INSERT IGNORE INTO t_robot (code, name, model_code, slots, serial_no, run_state, job_state, current_task, battery, online,
-                            current_point, parking_point, floor_area, dispatch_priority, remark) VALUES
-('RBT-01', '搬运机器人 01', 'QC-A', 4, 'SN-QC-A-0001', '空闲', NULL, NULL, 92, b'1', 'PP0001', 'PW0001', '1F A 巷', 10, NULL),
-('RBT-02', '搬运机器人 02', 'QC-A', 4, 'SN-QC-A-0002', '空闲', NULL, NULL, 88, b'1', 'PP0002', 'PW0001', '1F A 巷', 20, NULL),
-('RBT-03', '搬运机器人 03', 'QC-A', 4, 'SN-QC-A-0003', '充电', NULL, NULL, 31, b'1', 'CW0002', 'PW0002', '1F C 区', 30, '低电量自动回桩'),
-('RBT-04', '搬运机器人 04', 'QC-B', 6, 'SN-QC-B-0004', '作业中', '取箱中', 'TASK-20261127-0001', 74, b'1', 'PJ0001', 'PW0001', '1F A 巷', 5, '优先承接出库任务'),
-('RBT-05', '搬运机器人 05', 'QC-B', 6, 'SN-QC-B-0005', '充电', NULL, NULL, 46, b'1', 'CW0004', 'PW0002', '1F C 区', 40, NULL),
-('RBT-06', '搬运机器人 06', 'QC-B', 6, 'SN-QC-B-0006', '空闲', NULL, NULL, 100, b'1', 'PP0003', 'PW0001', '1F B 巷', 50, NULL),
-('RBT-07', '搬运机器人 07', 'QC-A', 4, 'SN-QC-A-0007', '异常', '作业异常', NULL, 66, b'1', 'PP0005', 'PW0001', '1F B 巷', 60, '举升异常，待现场处理'),
-('RBT-08', '备用机器人 08', 'QC-A', 4, 'SN-QC-A-0008', '离线', NULL, NULL, 0, b'0', 'PP0004', 'PW0002', '1F A 巷', 70, '备机，长期离线存放');
+                            current_point, parking_point, dispatch_priority, remark) VALUES
+('RBT-01', '搬运机器人 01', 'QC-A', 4, 'SN-QC-A-0001', '空闲', NULL, NULL, 92, b'1', 'PP0001', 'PW0001', 10, NULL),
+('RBT-02', '搬运机器人 02', 'QC-A', 4, 'SN-QC-A-0002', '空闲', NULL, NULL, 88, b'1', 'PP0002', 'PW0001', 20, NULL),
+('RBT-03', '搬运机器人 03', 'QC-A', 4, 'SN-QC-A-0003', '充电', NULL, NULL, 31, b'1', 'CW0002', 'PW0002', 30, '低电量自动回桩'),
+('RBT-04', '搬运机器人 04', 'QC-B', 6, 'SN-QC-B-0004', '作业中', '取箱中', 'TASK-20261127-0001', 74, b'1', 'PJ0001', 'PW0001', 5, '优先承接出库任务'),
+('RBT-05', '搬运机器人 05', 'QC-B', 6, 'SN-QC-B-0005', '充电', NULL, NULL, 46, b'1', 'CW0004', 'PW0002', 40, NULL),
+('RBT-06', '搬运机器人 06', 'QC-B', 6, 'SN-QC-B-0006', '空闲', NULL, NULL, 100, b'1', 'PP0003', 'PW0001', 50, NULL),
+('RBT-07', '搬运机器人 07', 'QC-A', 4, 'SN-QC-A-0007', '异常', '作业异常', NULL, 66, b'1', 'PP0005', 'PW0001', 60, '举升异常，待现场处理'),
+('RBT-08', '备用机器人 08', 'QC-A', 4, 'SN-QC-A-0008', '离线', NULL, NULL, 0, b'0', 'PP0004', 'PW0002', 70, '备机，长期离线存放');
 
 -- 按钮级权限点：code 与前端 v-perm / hasPerm(code) 一一对应
 INSERT IGNORE INTO t_permission (code, name, module) VALUES
@@ -497,12 +497,13 @@ WHERE remark IS NULL OR remark = '';
 UPDATE t_carrier SET operator = '陈钱宽' WHERE operator IS NULL;
 
 -- 机器人型号：code 对齐 t_robot.model_code（QC-A / QC-B 现有台账在用）
-INSERT IGNORE INTO t_robot_model (code, name, wheel_type, size_mm, chassis_rotate_mm, top_idle_mm, top_work_mm, cargo_slots, rated_load_kg, speed_mps, battery_ah, charge_mode, charge_position, fit_pile_model, auto_dispatch, status, remark, operator) VALUES
-('QC-A', '青龙一号（潜伏顶升）', '两轮差速', '1145*720*1250', 1145, 'R≤680', 'R≤1250', 2, 500.00, 1.20, 48, '自动对接接触式', '侧充', 'CHG-MODEL-A1', '是', '启用', 'A 区拣选主力机型，顶升托盘至货架完成取放', '陈钱宽'),
-('QC-B', '青龙二号（背负式）', '四轮差速', '1250*900*600', 1250, 'R≤900', 'R≤1500', 4, 800.00, 1.00, 60, '自动对接接触式', '尾充', 'CHG-MODEL-B2', '是', '启用', 'B 区补货机型，背负料箱直接对接输送线', '张伟'),
-('QC-C', '青龙三号（料箱机器人）', '麦克纳姆轮', '1000*700*1100', 1000, 'R≤600', 'R≤1850', 2, 300.00, 1.50, 40, '自动对接无线', '侧充', 'CHG-MODEL-A1', '是', '启用', '高位货架料箱取放，支持横移与原地旋转', '陈钱宽'),
-('QC-D', '重载搬运车', '四轮差速', '1600*1200*700', 1600, 'R≤1200', 'R≤1200', 6, 1200.00, 0.80, 80, '换电', '不适用', 'CHG-MODEL-C3', '否', '启用', '整托搬运，换电模式 24h 连续作业', '刘强'),
-('QC-E', '轻载分拣车', '两轮差速', '900*600*1000', 900, 'R≤500', 'R≤1000', 1, 100.00, 1.80, 24, '手动插枪', '不适用', NULL, '是', '停用', '早期试制机型，已停止派单，仅留档', '刘强');
+-- 注意：本体载货位不再放在型号上，改由「自身库配置」按型号维护层×行×列模板（见 t_self_slot）
+INSERT IGNORE INTO t_robot_model (code, name, wheel_type, size_mm, chassis_rotate_mm, top_idle_mm, top_work_mm, rated_load_kg, speed_mps, battery_ah, charge_mode, charge_position, fit_pile_model, auto_dispatch, status, remark, operator) VALUES
+('QC-A', '青龙一号（潜伏顶升）', '两轮差速', '1145*720*1250', 1145, 'R≤680', 'R≤1250', 500.00, 1.20, 48, '自动对接接触式', '侧充', 'CHG-MODEL-A1', '是', '启用', 'A 区拣选主力机型，顶升托盘至货架完成取放', '陈钱宽'),
+('QC-B', '青龙二号（背负式）', '四轮差速', '1250*900*600', 1250, 'R≤900', 'R≤1500', 800.00, 1.00, 60, '自动对接接触式', '尾充', 'CHG-MODEL-B2', '是', '启用', 'B 区补货机型，背负料箱直接对接输送线', '张伟'),
+('QC-C', '青龙三号（料箱机器人）', '麦克纳姆轮', '1000*700*1100', 1000, 'R≤600', 'R≤1850', 300.00, 1.50, 40, '自动对接无线', '侧充', 'CHG-MODEL-A1', '是', '启用', '高位货架料箱取放，支持横移与原地旋转', '陈钱宽'),
+('QC-D', '重载搬运车', '四轮差速', '1600*1200*700', 1600, 'R≤1200', 'R≤1200', 1200.00, 0.80, 80, '换电', '不适用', 'CHG-MODEL-C3', '否', '启用', '整托搬运，换电模式 24h 连续作业', '刘强'),
+('QC-E', '轻载分拣车', '两轮差速', '900*600*1000', 900, 'R≤500', 'R≤1000', 100.00, 1.80, 24, '手动插枪', '不适用', NULL, '是', '停用', '早期试制机型，已停止派单，仅留档', '刘强');
 
 -- 目标对象配置：型号能承载哪些载具类型（uk_target_model_type 保证不重复）
 INSERT IGNORE INTO t_robot_target (model_code, carrier_type_code, status, remark, operator) VALUES
@@ -517,24 +518,32 @@ INSERT IGNORE INTO t_robot_target (model_code, carrier_type_code, status, remark
 ('QC-D', 'CT-PALLET', '启用', '整托重载搬运唯一组合', '刘强'),
 ('QC-E', 'CT-TURN', '停用', '机型已停用，配置仅留档', '刘强');
 
--- 自身库位：按机器人本体载货位数生成（2 列/层），编码规则 SLF-{机器人编码去连字符}-{层}-{列}
--- slot_status ∈ 空闲/占用/锁定；lock_rule ∈ 不锁定/取放箱时锁定/常驻锁定
-INSERT IGNORE INTO t_self_slot (wh_code, slot_code, robot_code, model_code, layer, col, carrier_code, slot_status, lock_rule, remark, operator)
+-- 自身库位：按「机器人型号」维护载货位模板（同型号机器人共用），位置 = 层 × 层内行 × 层内列
+-- 编码规则 SLF-{型号编码去连字符}-{层}-{行}-{列}；lock_rule ∈ 不锁定/取放箱时锁定/常驻锁定
+-- 这里给 QC-A 铺 3 层、每层 1 行 × 2 列（共 6 格）；QC-B 铺 2 层、每层 2 行 × 2 列（共 8 格）
+INSERT IGNORE INTO t_self_slot (wh_code, slot_code, model_code, layer, grid_row, grid_col, lock_rule, remark, operator)
 WITH RECURSIVE seq AS (
   SELECT 1 AS n
   UNION ALL
-  SELECT n + 1 FROM seq WHERE n < 12
+  SELECT n + 1 FROM seq WHERE n < 20
 )
 SELECT 'WH-01',
-       CONCAT('SLF-', REPLACE(r.code, '-', ''), '-', CEIL(seq.n / 2), '-', MOD(seq.n - 1, 2) + 1),
-       r.code, r.model_code, CEIL(seq.n / 2), MOD(seq.n - 1, 2) + 1,
-       NULL, '空闲', '取放箱时锁定', '按机器人本体载货位数自动生成', '系统'
-FROM t_robot r
-JOIN seq ON seq.n <= r.slots;
--- 演示数据：2 个占用（带载具）、1 个常驻锁定，便于验证清空与锁定规则
-UPDATE t_self_slot SET carrier_code = 'CR-0001', slot_status = '占用', lock_rule = '常驻锁定' WHERE slot_code = 'SLF-RBT01-1-1';
-UPDATE t_self_slot SET carrier_code = 'CR-0002', slot_status = '占用' WHERE slot_code = 'SLF-RBT04-1-1';
-UPDATE t_self_slot SET slot_status = '锁定', lock_rule = '常驻锁定' WHERE slot_code = 'SLF-RBT02-2-1';
+       CONCAT('SLF-QCA-', CEIL(seq.n / 2), '-1-', MOD(seq.n - 1, 2) + 1),
+       'QC-A', CEIL(seq.n / 2), 1, MOD(seq.n - 1, 2) + 1,
+       '取放箱时锁定', 'QC-A 每层 1 行 2 列模板', '系统'
+FROM seq WHERE seq.n <= 6;
+
+INSERT IGNORE INTO t_self_slot (wh_code, slot_code, model_code, layer, grid_row, grid_col, lock_rule, remark, operator)
+WITH RECURSIVE seq AS (
+  SELECT 1 AS n
+  UNION ALL
+  SELECT n + 1 FROM seq WHERE n < 20
+)
+SELECT 'WH-01',
+       CONCAT('SLF-QCB-', CEIL(seq.n / 4), '-', CEIL(MOD(seq.n - 1, 4) / 2) + 1, '-', MOD(seq.n - 1, 2) + 1),
+       'QC-B', CEIL(seq.n / 4), CEIL(MOD(seq.n - 1, 4) / 2) + 1, MOD(seq.n - 1, 2) + 1,
+       '取放箱时锁定', 'QC-B 每层 2 行 2 列模板', '系统'
+FROM seq WHERE seq.n <= 8;
 
 -- 角色：菜单/按钮计数与权限点维护页保持同一口径
 INSERT IGNORE INTO t_role (code, name, data_scope, menu_count, button_count, status, remark, operator) VALUES

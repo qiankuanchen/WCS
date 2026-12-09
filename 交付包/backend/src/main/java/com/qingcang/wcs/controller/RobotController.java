@@ -15,6 +15,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 机器人台账接口：列表、详情、增删改、运行态切换、指令下发、急停。
+ * 热重载探针注释（改此行后 mvn compile，devtools 会自动重启）。
+ */
 @RestController
 @RequestMapping("/api/v1/robots")
 @RequiredArgsConstructor

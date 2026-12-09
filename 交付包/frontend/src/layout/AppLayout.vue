@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { clearSession, currentOperator, getSession } from '@/api/http'
+import { connectRealtime, disconnectRealtime } from '@/api/realtime'
 import { userApi } from '@/api/admin'
 import type { UserVO } from '@/types/domain'
 import brandMark from '@/assets/brand-mark.png'
@@ -95,6 +96,7 @@ async function logout() {
     return
   }
   clearSession()
+  disconnectRealtime()
   ElMessage.success('已退出登录')
   router.replace('/login')
 }
@@ -105,7 +107,11 @@ function onUserCommand(cmd: string) {
   else if (cmd === 'logout') logout()
 }
 
-onMounted(loadProfile)
+onMounted(() => {
+  void loadProfile()
+  // 进入系统即建立实时连接，页面订阅后即可收到增量推送
+  connectRealtime()
+})
 
 interface NavLeaf {
   title: string
@@ -158,9 +164,9 @@ const menus: NavGroup[] = [
     ]
   },
   {
-    title: '调度策略',
+    title: '策略配置库',
     children: [
-      { title: '调度策略设置', path: '/policy/dispatch' },
+      { title: '基础策略配置', path: '/policy/dispatch' },
       { title: '智能充电配置', path: '/policy/charge' }
     ]
   },
@@ -179,8 +185,8 @@ const menus: NavGroup[] = [
       {
         title: '充电桩',
         children: [
-          { title: '充电桩类型', path: '/device/pile-type' },
-          { title: '充电桩管理', path: '/device/pile' }
+          { title: '充电桩管理', path: '/device/pile' },
+          { title: '充电桩类型', path: '/device/pile-type' }
         ]
       }
     ]
@@ -197,7 +203,9 @@ const menus: NavGroup[] = [
     children: [
       { title: '绑定日志', path: '/master/bind-log' },
       { title: '作业日志查询', path: '/log/job-log' },
-      { title: '机器人状态上报日志', path: '/log/robot-status' }
+      { title: '机器人状态上报日志', path: '/log/robot-status' },
+      { title: '接口交互记录', path: '/log/api-log' },
+      { title: '库存快照记录', path: '/log/stock-snapshot' }
     ]
   },
   {
@@ -342,6 +350,7 @@ function openConsole() {
       </nav>
 
       <div class="side-foot">
+        <span class="ver">V1.0</span>
         <span class="env">生产环境</span>
       </div>
     </aside>

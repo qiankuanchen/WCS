@@ -24,10 +24,9 @@ public class WarehouseController {
     @GetMapping
     public ApiResult<PageResult<WarehouseVO>> page(@RequestParam(required = false) String keyword,
                                                    @RequestParam(required = false) String status,
-                                                   @RequestParam(required = false) String warehouseType,
                                                    @RequestParam(defaultValue = "1") long page,
                                                    @RequestParam(defaultValue = "20") long size) {
-        return ApiResult.ok(warehouseService.page(keyword, status, warehouseType, page, size));
+        return ApiResult.ok(warehouseService.page(keyword, status, page, size));
     }
 
     @GetMapping("/{code}")

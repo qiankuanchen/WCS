@@ -5,6 +5,7 @@ import com.qingcang.wcs.common.BatchDeleteRunner;
 import com.qingcang.wcs.common.OperatorHeader;
 import com.qingcang.wcs.common.PageResult;
 import com.qingcang.wcs.dto.BatchDeleteReq;
+import com.qingcang.wcs.dto.CarrierBatchGenReq;
 import com.qingcang.wcs.dto.CarrierSaveReq;
 import com.qingcang.wcs.dto.CarrierTypeSaveReq;
 import com.qingcang.wcs.dto.CarrierVO;
@@ -74,6 +75,16 @@ public class CarrierController {
     public ApiResult<CarrierVO> create(@RequestBody @Valid CarrierSaveReq req,
                                        @RequestHeader(value = "X-Operator", defaultValue = "system") String operator) {
         return ApiResult.ok(carrierService.create(req, OperatorHeader.decode(operator)));
+    }
+
+    /**
+     * 批量生成载具：前缀（选填）+ 起始序号 + 数字位数 + 生成数量，依次累计。
+     * 位数限制编号上限（4 位 → 最大 9999），超限直接拒绝。
+     */
+    @PostMapping("/carriers/batch-generate")
+    public ApiResult<Map<String, Object>> batchGenerate(@RequestBody @Valid CarrierBatchGenReq req,
+                                                        @RequestHeader(value = "X-Operator", defaultValue = "system") String operator) {
+        return ApiResult.ok(carrierService.batchGenerate(req, OperatorHeader.decode(operator)));
     }
 
     @PutMapping("/carriers/{code}")

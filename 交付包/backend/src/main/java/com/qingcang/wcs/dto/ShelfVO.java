@@ -22,6 +22,8 @@ public class ShelfVO {
     /** 库位编码层号 / 列号位数 */
     private Integer locLayerDigits;
     private Integer locColDigits;
+    /** 货架序号位数 */
+    private Integer locShelfNoDigits;
     private String status;
     private String remark;
     private String operator;

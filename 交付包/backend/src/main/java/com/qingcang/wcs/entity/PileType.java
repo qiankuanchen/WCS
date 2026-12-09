@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -16,12 +15,9 @@ public class PileType {
     private String name;
     /** 物理接触 / 自动对接 / 换电 */
     private String chargeMode;
-    private BigDecimal ratedPowerKw;
-    private BigDecimal outputVoltageV;
-    private BigDecimal outputCurrentA;
+    /** 是否需要通讯：true=走协议对接，能上报在线/离线与电压电流；false=无通讯，只做物理充电 */
+    private Boolean needComm;
     private Integer slots;
-    /** 适配机型，斜杠分隔，空=全部 */
-    private String fitModels;
     private String status;
     /** 最后操作人 */
     private String operator;

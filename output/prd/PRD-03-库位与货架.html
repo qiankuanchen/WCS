@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 库位与货架 V0.1</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">库位与货架</p>
+  <p class="cover-meta">文档编号：PRD-03　　版本：V0.1</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-08</p>
+  <p class="cover-meta">适用范围：库位与货架 › 库位管理 / 作业点绑定 / 货架类型 / 货架管理 / 库存管理</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、功能总览</a></li>
+    <li><a href="#section-2">二、库位管理</a><ol><li><a href="#section-2-4">（一）列表字段</a></li><li><a href="#section-2-6">（二）筛选</a></li><li><a href="#section-2-8">（三）新增地堆库位</a></li><li><a href="#section-2-11">（四）编辑与删除</a></li></ol></li>
+    <li><a href="#section-3">三、作业点绑定</a><ol><li><a href="#section-3-3">（一）列表字段</a></li><li><a href="#section-3-5">（二）两种导入模板</a></li><li><a href="#section-3-9">（三）手动配置与批量操作</a></li></ol></li>
+    <li><a href="#section-4">四、货架类型</a></li>
+    <li><a href="#section-5">五、货架管理</a><ol><li><a href="#section-5-5">（一）新增与批量创建</a></li><li><a href="#section-5-8">（二）编辑与删除</a></li></ol></li>
+    <li><a href="#section-6">六、库存管理</a><ol><li><a href="#section-6-4">（一）人工调整</a></li><li><a href="#section-6-7">（二）导出</a></li></ol></li>
+    <li><a href="#section-7">七、校验与提示</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、功能总览</h1>
+<p>本组五个页面构成一条自下而上的主数据链：货架类型定义层高与列数模板，货架按模板落成实体并自动铺设库位，库位与地图作业点绑定后才进入可作业范围，库存则是绑定与执行结果的运行期体现。</p>
+<table>
+<caption>表 1　页面职责</caption>
+<thead><tr><th style="width:18%">页面</th><th style="width:34%">职责</th><th>关键约束</th></tr></thead>
+<tbody>
+<tr><td>库位管理</td><td>库位台账维护：地堆库位新增、作业高度与状态修改</td><td>货架库位由货架创建时自动生成，本页不再生成</td></tr>
+<tr><td>作业点绑定</td><td>库位与地图点位的绑定关系，支持模板导入与手动配置</td><td>一行 = 一个库位 + 一个作业点 + 一个作业面</td></tr>
+<tr><td>货架类型</td><td>层数、列数、层高、承重的模板</td><td>全局共享，不区分仓库</td></tr>
+<tr><td>货架管理</td><td>按类型批量落成货架，同步铺设库位</td><td>删除前须先清空库位</td></tr>
+<tr><td>库存管理</td><td>库位上的载具、物料、件数，支持人工盘盈盘亏</td><td>调整需记备注，用于盘点追溯</td></tr>
+</tbody>
+</table>
+<p>数据约束有三条：库位必须归属库区；货架库位必须由货架层级列生成；一个作业点只能对应一组库位（左右两侧各一个库位）。</p>
+
+<h1 id="section-2">二、库位管理</h1>
+<p>库位是调度的最小作业单元。货架库位在创建货架时按层 × 列自动生成；本页只负责地堆库位的批量新增，以及全部库位的作业高度与状态维护。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/location-list.png" alt="图 1　库位管理列表页" width="440"></p>
+<p class="fig-cap">图 1　库位管理列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/location-dlg.png" alt="图 2　新增地堆库位弹窗" width="400"></p>
+<p class="fig-cap">图 2　新增地堆库位弹窗</p>
+<h2 id="section-2-1">（一）列表字段</h2>
+<table>
+<caption>表 2　库位列表字段</caption>
+<thead><tr><th style="width:18%">字段</th><th style="width:14%">类型</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>库位编码</td><td>文本</td><td>主键；货架库位形如 LOC-{货架}-{层}-{列}，地堆库位形如「排号-位号」或「前缀-排-位」。</td></tr>
+<tr><td>仓库</td><td>文本</td><td>由所属库区带出。</td></tr>
+<tr><td>类型</td><td>枚举</td><td>货架库位、地堆库位。</td></tr>
+<tr><td>货架 / 层-列</td><td>文本</td><td>货架库位显示货架编码与层列号；地堆显示排位或破折号。</td></tr>
+<tr><td>库区</td><td>文本</td><td>必填归属，用于派单时的库区过滤。</td></tr>
+<tr><td>作业高度(mm)</td><td>整数</td><td>货架库位取该层实际高度；地堆库位固定为 0，不可修改。</td></tr>
+<tr><td>状态</td><td>枚举</td><td>启用 / 停用；停用后不参与派单。</td></tr>
+<tr><td>更新时间</td><td>时间</td><td>yyyy-MM-dd HH:mm:ss。</td></tr>
+<tr><td>操作</td><td>按钮组</td><td>编辑、删除。绑定关系维护在「作业点绑定」页。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）筛选</h2>
+<p>筛选区提供库区、货架、库位类型三个下拉与关键字输入框；关键字对库位编码模糊匹配，四项条件按与关系组合。</p>
+<h2 id="section-2-3">（三）新增地堆库位</h2>
+<table>
+<caption>表 3　批量新增表单</caption>
+<thead><tr><th style="width:20%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>所属仓库</td><td>输入框（只读）</td><td>随顶栏仓库上下文带出。</td></tr>
+<tr><td>所属库区</td><td>下拉框（必填）</td><td>未选不允许提交，库位必须归属库区。</td></tr>
+<tr><td>库位前缀</td><td>输入框</td><td>选填，如 LOC-FLOOR；留空时编码为「排号-位号」，最长 12 位。</td></tr>
+<tr><td>数字位数</td><td>三个单字符输入</td><td>分别指定起始编号、排号、位号的补零位数，三项都必须填写。</td></tr>
+<tr><td>起始编号</td><td>输入框（必填）</td><td>按指定位数校验长度，如两位则 01 起。</td></tr>
+<tr><td>排数</td><td>输入框</td><td>本次生成的排数，如 5。</td></tr>
+<tr><td>每排数量</td><td>输入框</td><td>每排生成的库位数，如 10。</td></tr>
+<tr><td>将生成</td><td>预览文本</td><td>实时显示数量与首末编码，提交前可核对。</td></tr>
+</tbody>
+</table>
+<p>生成逻辑为双层循环：排号自起始编号递增，每排按位号 1 至 N 生成；编码已存在时跳过，因此可重复执行补齐。地堆库位不关联货架，作业高度固定为 0，提交时服务端强制校验。</p>
+<h2 id="section-2-4">（四）编辑与删除</h2>
+<p><strong>编辑。</strong>库位编码与归属只读，可改作业高度与状态；地堆库位的作业高度不可改。保存时带乐观锁版本号，被他人修改过则提示刷新后重试。</p>
+<p><strong>删除。</strong>支持单条与批量。库位上存在库存或未结束的在途任务时，服务端拒绝并返回失败原因，批量删除按条处理并汇总成功与失败数量。</p>
+
+<h1 id="section-3">三、作业点绑定</h1>
+<p>本页维护库位与地图作业点的绑定关系，是库位进入调度可作业范围的唯一入口。列表以「一行 = 一个库位 + 一个作业点 + 一个作业面」组织，同一作业点的左右两侧各占一行。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/location-bind-list.png" alt="图 3　作业点绑定列表页" width="440"></p>
+<p class="fig-cap">图 3　作业点绑定列表页</p>
+<h2 id="section-3-1">（一）列表字段</h2>
+<table>
+<caption>表 4　绑定台账字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>库位编码</td><td>已绑定的库位，与库位管理同一主键。</td></tr>
+<tr><td>作业点 ID</td><td>绑定到的地图点位编码。</td></tr>
+<tr><td>作业面</td><td>左侧 / 右侧，表示该库位位于作业点的哪一侧。</td></tr>
+<tr><td>库位类型 / 货架</td><td>货架库位显示货架编码；地堆库位货架为空。</td></tr>
+<tr><td>绑定时间 / 操作人</td><td>最近一次绑定的时间与执行人。</td></tr>
+<tr><td>行内操作</td><td>不设单独的解绑按钮；解绑通过勾选后「批量删除」完成，删除即解除绑定并记入绑定日志。</td></tr>
+</tbody>
+</table>
+<h2 id="section-3-2">（二）两种导入模板</h2>
+<p>表格导入按库位形态提供两套模板，切换模板时列定义与校验规则同步切换。</p>
+<table>
+<caption>表 5　导入模板</caption>
+<thead><tr><th style="width:20%">模板</th><th style="width:44%">列定义</th><th>校验要点</th></tr></thead>
+<tbody>
+<tr><td>多层货架</td><td>巷道编码、起始点位 ID、终点点位 ID、左侧货架编码、右侧货架编码</td><td>起终点必须存在于生效地图；左右编码必须是货架；按货架层数逐层生成库位并绑定</td></tr>
+<tr><td>地堆库位</td><td>行号、作业点 ID、左侧库位编码、右侧库位编码</td><td>左右编码必须是已存在的地堆库位；作业点必须在生效地图内且非禁行点</td></tr>
+</tbody>
+</table>
+<p>解析后以预览表呈现：行号、校验结论与逐行失败原因。同一作业点被重复使用时整行拦截，提示「一个点位只能对应一组库位」；无有效行时不允许提交。</p>
+<h2 id="section-3-3">（三）手动配置与批量操作</h2>
+<p><strong>手动配置地堆。</strong>不依赖模板，直接在弹窗内逐行添加：选择作业点，填入左侧与右侧库位编码，至少填写一侧。适合零星补绑。</p>
+<p><strong>批量删除与解绑。</strong>勾选多条后可批量删除绑定记录，删除后这些库位立即退出可作业范围，操作记入绑定日志。存在未绑定行时自动跳过，并给出跳过数量。</p>
+<p><strong>绑定结果。</strong>提交后返回新增、改绑、跳过三类计数；与原绑定完全一致的行计入跳过，不重复写日志，避免产生无效变更记录。</p>
+
+<h1 id="section-4">四、货架类型</h1>
+<p>货架类型是层高体系的模板，定义默认层数、列数、首层距地与每层高度。类型全局共享、不区分仓库，同一类型下所有货架的层高一致。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/shelf-model-list.png" alt="图 4　货架类型列表页" width="440"></p>
+<p class="fig-cap">图 4　货架类型列表页</p>
+<table>
+<caption>表 6　货架类型字段</caption>
+<thead><tr><th style="width:20%">字段</th><th style="width:14%">类型</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>类型编码</td><td>文本（16）</td><td>主键，仅字母、数字、短横线，如 SH-A；新增可录入，编辑只读。</td></tr>
+<tr><td>类型名称</td><td>文本（64）</td><td>必填，如「料箱式四层货架」。</td></tr>
+<tr><td>默认层 × 列</td><td>文本</td><td>两数字乘积决定单架库位数。</td></tr>
+<tr><td>首层距地(mm)</td><td>整数</td><td>第一层底面距地高度，影响臂展可达性。</td></tr>
+<tr><td>每层实际高度(mm)</td><td>整数</td><td>层间净距，用于计算库位作业高度。</td></tr>
+<tr><td>每层可用高度(mm)</td><td>整数</td><td>扣除横梁后的净空，用于箱规校验。</td></tr>
+<tr><td>在用货架</td><td>整数</td><td>使用该类型的货架数量。</td></tr>
+<tr><td>单层承重(kg) / 单位容量</td><td>整数 / 文本</td><td>承重上限与按箱规换算的单层可放件数。</td></tr>
+<tr><td>状态 / 操作人 / 更新时间</td><td>枚举 / 文本 / 时间</td><td>审计字段。</td></tr>
+<tr><td>操作</td><td>按钮组</td><td>编辑、删除。</td></tr>
+</tbody>
+</table>
+<p>表单内提供层高累计预览：首层距地 + 层数 × 每层实际高度，用于核对总高是否超出厂房净空。删除时若已有货架使用该类型，服务端拒绝并返回货架数量，需先删除货架。</p>
+
+<h1 id="section-5">五、货架管理</h1>
+<p>货架是库位的物理载体。新增时一次可建多架，并按类型自动铺设层 × 列库位，无需再到库位页手工生成。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/shelf-list.png" alt="图 5　货架管理列表页" width="440"></p>
+<p class="fig-cap">图 5　货架管理列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/shelf-dlg.png" alt="图 6　新增货架弹窗" width="400"></p>
+<p class="fig-cap">图 6　新增货架弹窗</p>
+<table>
+<caption>表 7　货架字段</caption>
+<thead><tr><th style="width:18%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>货架编码 / 名称</td><td>编码为前缀 + 补零序号，如 SH-A01；名称留空默认与编码一致。</td></tr>
+<tr><td>所属仓库 / 库区</td><td>库区必填，决定库位归属。</td></tr>
+<tr><td>货架类型</td><td>决定层数、列数与层高。</td></tr>
+<tr><td>层 × 列 / 每层高(mm)</td><td>单架容量与层高，来自类型。</td></tr>
+<tr><td>理论库位 / 实际库位</td><td>层 × 列的结果与已生成库位数，两者不等说明存在漏生成或被删除。</td></tr>
+<tr><td>状态 / 操作人 / 更新时间</td><td>审计字段。</td></tr>
+<tr><td>操作</td><td>编辑、停用（启用）、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-5-1">（一）新增与批量创建</h2>
+<p>表单字段为：货架编码前缀（选填，仅字母数字短横线）、起始货架序号（必填）、创建数量、货架名称、所属仓库（只读）、所属库区（必填）、货架类型（必选）、状态、备注。提交后按起始序号连续创建，编码重复自动跳过并列入跳过清单。</p>
+<p>创建同时按所选类型的层 × 列铺设库位，编码规则为 LOC-{货架}-{层}-{列}，作业面按列号奇偶判定，作业高度取该层实际高度，提示中给出「已创建 N 个货架，自动生成 M 个库位」两个结果。</p>
+<h2 id="section-5-2">（二）编辑与删除</h2>
+<p>编辑仅可改名称、类型、状态与备注；改类型不会自动重排已有库位，需人工处理差异。删除前校验库位数，大于零时拒绝并提示「该货架下仍有 N 个库位，请先删除库位」。</p>
+
+<h1 id="section-6">六、库存管理</h1>
+<p>库存页展示库位上的载具、物料与件数，由任务执行结果回写。与纯只读台账不同，本页提供人工盘盈盘亏调整，用于处理账实差异。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/stock-list.png" alt="图 7　库存管理列表页" width="440"></p>
+<p class="fig-cap">图 7　库存管理列表页</p>
+<table>
+<caption>表 8　库存字段</caption>
+<thead><tr><th style="width:18%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>库位编码</td><td>库存所在库位。</td></tr>
+<tr><td>仓库 / 库区</td><td>归属信息。</td></tr>
+<tr><td>载具编号 / 类型</td><td>当前占用该库位的载具。</td></tr>
+<tr><td>物料编码 / 箱数</td><td>箱内 SKU 与该库位存放件数。</td></tr>
+<tr><td>入库时间 / 最后变动</td><td>最近入位时间与最后变更时间。</td></tr>
+<tr><td>库存状态</td><td>在库 / 锁定 / 待出。</td></tr>
+<tr><td>入库来源</td><td>来源单据或任务号。</td></tr>
+<tr><td>操作</td><td>人工调整。</td></tr>
+</tbody>
+</table>
+<h2 id="section-6-1">（一）人工调整</h2>
+<table>
+<caption>表 9　调整表单</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>库位编码</td><td>必选，显示当前箱数供核对。</td></tr>
+<tr><td>当前箱数</td><td>只读，调整前的账面数量。</td></tr>
+<tr><td>调整类型</td><td>盘盈 / 盘亏两选一。</td></tr>
+<tr><td>调整箱数</td><td>正整数；盘亏不得大于当前箱数。</td></tr>
+<tr><td>调整后</td><td>实时预览调整后的数量。</td></tr>
+<tr><td>备注</td><td>选填，建议记录盘点原因与单据号。</td></tr>
+</tbody>
+</table>
+<p>调整提交后写入库存变动并返回调整前后的数量对比，提示「盘盈完成：LOC-A01-01-01 3 → 5 箱」。调整不产生搬运任务，仅改账面，因此必须在备注中说明依据。</p>
+<h2 id="section-6-2">（二）导出</h2>
+<p>「导出实时数据」按当前筛选条件导出 CSV，导出为当前时点快照，不留存历史。需要按日留存的历史快照，在「日志管理 › 库存快照记录」中查看。</p>
+
+<h1 id="section-7">七、校验与提示</h1>
+<table>
+<caption>表 10　主要校验与提示</caption>
+<thead><tr><th style="width:30%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>未选库区（新增库位）</td><td>请选择所属库区</td></tr>
+<tr><td>位数不完整</td><td>数字位数的三个值都必须填写</td></tr>
+<tr><td>删除库位确认</td><td>确认删除库位「LOC-A01-01-01」？存在库存或在途任务时会被拒绝（后端 3004）。</td></tr>
+<tr><td>批量删除部分失败</td><td>成功 N 条，失败 M 条；首个失败原因</td></tr>
+<tr><td>绑定未选作业点</td><td>第 2 行未选择作业点</td></tr>
+<tr><td>绑定未填库位</td><td>第 2 行至少填写一侧库位编码</td></tr>
+<tr><td>作业点重复使用</td><td>作业点 A-01 被重复使用，一个点位只能对应一组库位</td></tr>
+<tr><td>导入无有效行</td><td>没有可导入的有效行</td></tr>
+<tr><td>绑定结果</td><td>绑定完成：新增 N 条，改绑 M 条，跳过 K 条</td></tr>
+<tr><td>无变化</td><td>数据与现有绑定一致，未产生变化（跳过 K 条）</td></tr>
+<tr><td>货架类型编码格式</td><td>类型编码只能包含字母 / 数字 / 短横线，不能有其它特殊字符</td></tr>
+<tr><td>货架类型仍在使用</td><td>确认删除货架类型「SH-A」？已有货架使用该类型时会被拒绝（后端 2032）。</td></tr>
+<tr><td>货架创建成功</td><td>已创建 5 个货架，自动生成 80 个库位</td></tr>
+<tr><td>货架删除被拒</td><td>该货架下仍有 N 个库位，请先删除库位</td></tr>
+<tr><td>库存调整超量</td><td>盘亏数量不得大于当前箱数</td></tr>
+<tr><td>导出成功</td><td>已导出当前实时库存 N 条</td></tr>
+</tbody>
+</table>
+
+</section>
+</body>
+</html>

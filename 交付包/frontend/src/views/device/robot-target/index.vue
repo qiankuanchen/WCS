@@ -43,7 +43,7 @@ function reset() {
 const modelMap = computed(() => new Map(models.value.map((m) => [m.code, m])))
 const typeMap = computed(() => new Map(carrierTypes.value.map((t) => [t.code, t])))
 
-/** 选中型号的规格提示：目标对象是否超载重 / 超载货位 */
+/** 选中型号的规格提示：目标对象是否超载重 */
 const formModel = computed(() => modelMap.value.get(form.modelCode))
 const formType = computed(() => typeMap.value.get(form.carrierTypeCode))
 const loadWarning = computed(() => {
@@ -186,10 +186,13 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
       <h1>机器人目标对象配置
         <PageTip>
           <b>关联链：</b>机器人型号（t_robot_model.code）— 目标对象配置（t_robot_target）— 载具类型（t_carrier_type.code）；
-          本体载货位 / 额定载重取自型号，用于与载具类型规格做超载校验。
+          额定载重取自型号，用于与载具类型规格做超载校验。
 
           目标对象 = 机器人<b>能搬运哪一类载具（箱型）</b>。一条配置代表「某型号 × 某载具类型」的可派单组合，
-        调度在下发任务前按此表校验，未配置的组合会被直接拒绝。同一组合只能存在一条（后端 2084）。
+        调度在下发任务前按此表校验，未配置的组合会被直接拒绝。同一组合只能存在一条（后端 2084）。<br />
+          <b>承载单位（整箱 / 整托）：</b>型号能搬箱还是搬托，由这里生效——配了承载单位为「整箱」的载具，
+          该型号才能接整箱任务；配了「整托」的载具才能接整托任务。型号本身不单独配置该能力。<br />
+          <b>注意：</b>没有启用配置的型号派不到任何任务。
         </PageTip></h1>
     </div>
 
@@ -236,7 +239,13 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
             <span class="mono">（{{ row.carrierTypeCode }}）</span>
           </template>
         </el-table-column>
-        <el-table-column prop="cargoSlots" label="本体载货位" width="110" align="right" />
+        <el-table-column label="承载单位" width="100">
+          <template #default="{ row }">
+            <el-tag size="small" :type="row.cargoType === '整托' ? 'warning' : 'info'" effect="plain">
+              {{ row.cargoType || '整箱' }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="ratedLoadKg" label="额定载重(kg)" width="120" align="right" />
         <el-table-column prop="remark" label="备注" min-width="200" show-overflow-tooltip />
         <el-table-column label="状态" width="86">
@@ -276,9 +285,18 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           </el-select>
         </el-form-item>
         <el-form-item label="目标对象" prop="carrierTypeCode">
-          <el-select v-model="form.carrierTypeCode" filterable placeholder="选择载具类型" style="width: 100%">
-            <el-option v-for="t in carrierTypes" :key="t.code" :label="`${t.name}（${t.code}）`" :value="t.code" />
+          <el-select v-model="form.carrierTypeCode" filterable placeholder="选择载具类型或 ALL" style="width: 100%">
+            <el-option label="ALL（全部载具）" value="ALL" />
+            <el-option
+              v-for="t in carrierTypes"
+              :key="t.code"
+              :label="`${t.name}（${t.code}）· ${t.cargoType || '整箱'}`"
+              :value="t.code"
+            />
           </el-select>
+          <div class="sub" style="font-size: 12px; line-height: 1.6">
+            选具体载具：只有该类型载具的任务能派给此型号；选 <b>ALL</b>：整箱与整托任务都能接。
+          </div>
         </el-form-item>
         <div v-if="loadWarning" class="rel-tip" style="margin-bottom: 12px">
           <span><b>规格提醒：</b>{{ loadWarning }}</span>

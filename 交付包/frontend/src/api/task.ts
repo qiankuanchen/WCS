@@ -11,6 +11,7 @@ import type {
   RobotTaskVO,
   TaskQuery,
   TaskImportResult,
+  TaskPoolStats,
   TaskSaveReq,
   TaskStats,
   TaskVO
@@ -30,21 +31,18 @@ export const taskApi = {
 
   create: (body: TaskSaveReq) => http.post<TaskVO>('/tasks', body),
 
-  /** 重新回报上游：回报失败时可重试，成功也允许重发以对齐状态 */
-  report: (taskNo: string) => http.post<TaskVO>(`/tasks/${encodeURIComponent(taskNo)}/report`),
-
   /** 取消任务：存在未结束的机器人任务时后端会拒绝 */
   cancel: (taskNo: string) => http.post<void>(`/tasks/${encodeURIComponent(taskNo)}/cancel`),
 
   /** 批量取消：逐条执行单条取消规则，返回成功/失败明细 */
   cancelBatch: (taskNos: string[]) => http.post<BatchCancelResult>('/tasks/cancel-batch', { codes: taskNos }),
 
-  /** 表格导入：dryRun=true 只校验不落库 */
-  importExcel: (file: File, dryRun: boolean) => {
+  /** 表格导入：dryRun=true 只校验不落库；remark 会写入建单批次 */
+  importExcel: (file: File, dryRun: boolean, remark?: string) => {
     const form = new FormData()
     form.append('file', file)
     return http.post<TaskImportResult>('/tasks/import', form, {
-      params: { dryRun },
+      params: { dryRun, remark: remark || undefined },
       headers: { 'Content-Type': 'multipart/form-data' }
     })
   },
@@ -56,7 +54,9 @@ export const taskApi = {
 
 /** 中控地图「今日任务统计」（P14 右侧面板） */
 export const taskStatsApi = {
-  today: () => http.get<TaskStats>('/tasks/stats/today')
+  today: () => http.get<TaskStats>('/tasks/stats/today'),
+  /** 任务池顶部统计：只统计今日入池，不跟随筛选条件 */
+  pool: () => http.get<TaskPoolStats>('/tasks/stats/pool')
 }
 
 /** 手动建单批次（P02） */
@@ -71,7 +71,16 @@ export const robotTaskApi = {
   page: (q: RobotTaskQuery) => http.get<PageResult<RobotTaskVO>>('/robot-tasks', { ...q }),
 
   /** 状态动作：挂起 / 恢复 / 重派（带 robotCode）/ 人工完成 / 取消 / 异常 */
-  act: (id: number, body: RobotTaskActionReq) => http.patch<void>(`/robot-tasks/${id}`, body)
+  act: (id: number, body: RobotTaskActionReq) => http.patch<void>(`/robot-tasks/${id}`, body),
+
+  /** 批量动作：挂起 / 恢复 / 人工完成 / 人工取消，逐条独立处理 */
+  batchAct: (body: { ids: number[]; status: string; remark?: string }) =>
+    http.post<{
+      total: number
+      successCount: number
+      failCount: number
+      failures: { id: number; taskNo?: string; reason: string }[]
+    }>('/robot-tasks/batch-action', body)
 }
 
 /** 作业日志（P03） */

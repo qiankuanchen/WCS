@@ -4,6 +4,20 @@ server:
 spring:
   application:
     name: wcs
+  # 开发热重载：改完 Java 执行 mvn compile，devtools 自动重启（Fast Restart），无需手动停服务。
+  # 生产打包运行不加载 devtools（依赖是 optional + runtime），以下配置对生产无影响。
+  devtools:
+    restart:
+      enabled: true
+      # 只监视后端源码与资源，避免前端 / 文档变动触发重启
+      additional-paths: src/main/java,src/main/resources
+      exclude: static/**,public/**,templates/**
+    livereload:
+      # 前端由 Vite HMR 负责，不需要 LiveReload 再插一脚
+      enabled: false
+    # 内嵌 MQTT broker 占用 1883，重启期间要让它先释放端口再重新绑定
+    restart.poll-interval: 1s
+    restart.quiet-period: 400ms
   datasource:
     # 连接信息支持环境变量覆盖：本地默认值可直接跑，部署时用 DB_* 注入，避免把凭据写进仓库
     url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/wcs?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
@@ -19,6 +33,16 @@ spring:
       # 地图文件导入：与弹窗提示「单文件不超过 50 MB」一致
       max-file-size: 50MB
       max-request-size: 55MB
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # 已有库（31 张表已存在但无 flyway_schema_history）以 V1 为基线，避免首次启动报错
+    baseline-on-migrate: true
+    baseline-version: 1
+    baseline-description: "既有库基线（06_DDL + policy-schema + 07_种子）"
+    # 结构以代码为准：改表写新的 V2__xxx.sql，不靠 Flyway 校验历史脚本
+    validate-on-migrate: false
+    out-of-order: false
 
 mybatis-plus:
   configuration:
@@ -31,3 +55,31 @@ mybatis-plus:
 logging:
   level:
     com.qingcang.wcs: DEBUG
+
+# ---------- 业务配置 ----------
+wcs:
+  security:
+    jwt:
+      # 生产环境务必用环境变量 JWT_SECRET 覆盖，且至少 32 字节
+      secret: ${JWT_SECRET:wcs-default-dev-secret-key-change-me-2026}
+      expire-minutes: ${JWT_EXPIRE_MINUTES:480}
+      issuer: wcs
+  realtime:
+    # WebSocket(STOMP) 端点，前端连 /ws 后订阅 /topic/**
+    ws-endpoint: /ws
+    # 内嵌 MQTT broker（随应用启动，供上位机对接；正式环境可关掉改用外部 broker）
+    mqtt:
+      enabled: ${WCS_MQTT_ENABLED:true}
+      port: ${WCS_MQTT_PORT:1883}
+      host: 0.0.0.0
+  dispatch:
+    # 自动派车引擎：默认关闭，需在页面或配置里手动开启
+    enabled: ${WCS_DISPATCH_ENABLED:false}
+    # 调度周期（毫秒），默认 15 秒与设计文档一致
+    interval-ms: ${WCS_DISPATCH_INTERVAL_MS:15000}
+    # 是否启动定时触发器（关掉则只能手动触发）
+    scheduler-enabled: ${WCS_DISPATCH_SCHEDULER:true}
+    # 单趟任务数硬上限（兜底）
+    max-tasks-per-trip: 12
+    # 每格默认容量系数（一期保守口径）
+    slots-per-trip-factor: 1

@@ -15,14 +15,11 @@ public class CarrierType {
     @TableId(value = "code", type = IdType.INPUT)
     private String code;
     private String name;
+    /** 承载单位：整箱 / 整托，是机型可搬「箱还是托」的唯一来源 */
+    private String cargoType;
     /** 外形尺寸 长×宽×高 */
     private String sizeMm;
-    private BigDecimal selfWeightKg;
     private BigDecimal ratedLoadKg;
-    /** 适配库位数 */
-    private Integer fitLocationSlots;
-    /** 适用箱规，斜杠分隔 */
-    private String boxSpecs;
     private String status;
     private String remark;
     private String operator;

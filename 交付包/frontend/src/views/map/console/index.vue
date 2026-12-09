@@ -824,6 +824,8 @@ async function submitDispatch() {
     ElMessage.success(`已下发 ${res.taskNo}：${r.code} → ${res.toPointName || res.toPoint}`)
     mdForm.pointCode = ''
     await refreshQuiet()
+    // 主动下发后让详情跟上最新状态（轮询本身不改详情，保持点开时的快照）
+    refreshSelectedRobot()
   } catch {
     /* 提示已弹出 */
   } finally {
@@ -877,8 +879,27 @@ async function onDisabledChange(v: string | number | boolean) {
 
 function pointStateClass(state?: string) {
   if (state === '占用') return 'warn'
-  if (state === '锁定') return 'err'
+  if (state === '锁定' || state === '离线') return 'err'
   return 'on'
+}
+
+/** 充电桩在线 / 离线：与充电桩基础数据 status 联动，下线后退出充电选桩 */
+const pileSwitching = ref(false)
+async function onPileOnlineChange(v: string | number | boolean) {
+  const p = selPoint.value
+  if (!p) return
+  const online = Boolean(v)
+  pileSwitching.value = true
+  try {
+    await mapConsoleApi.setPileOnline(p.code, online, versionId.value)
+    p.offline = !online
+    p.state = online ? '空闲' : '离线'
+    ElMessage.success(online ? `充电桩 ${p.code} 已上线，恢复参与充电选桩` : `充电桩 ${p.code} 已下线，退出充电选桩`)
+  } catch {
+    /* 提示已弹出 */
+  } finally {
+    pileSwitching.value = false
+  }
 }
 
 /** 机器人任务状态配色：完成=绿，执行/搬运=蓝，异常/挂起=红，其余=灰 */
@@ -1652,6 +1673,18 @@ onUnmounted(() => {
               <span v-if="selPoint.taskNo" class="mono">{{ selPoint.taskNo }}</span>
               <span v-else class="sub">无</span>
             </el-descriptions-item>
+            <el-descriptions-item v-if="selPoint.pointType === '充电桩'" label="充电桩在线">
+              <el-switch
+                :model-value="!selPoint.offline"
+                :loading="pileSwitching"
+                active-text="在线"
+                inactive-text="离线"
+                @change="onPileOnlineChange"
+              />
+              <span class="sub" style="margin-left: 8px">
+                {{ selPoint.offline ? '已退出充电选桩' : '参与充电选桩' }}
+              </span>
+            </el-descriptions-item>
             <el-descriptions-item label="调度状态">
               <span class="status">
                 <i class="dot" :class="selPoint.disabled ? 'err' : 'on'" />
@@ -1663,6 +1696,7 @@ onUnmounted(() => {
 
           <p class="dr-tip">
             点位被库位绑定时不可删除，请先在「作业点绑定」解绑；禁用只影响调度放行，不改变拓扑。
+            充电桩点位的「在线 / 离线」与充电桩管理的基础数据联动，下线后退出充电选桩；充电中的桩需先结束充电才能下线。
           </p>
         </template>
 

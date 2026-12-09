@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 地图版本管理 V0.1</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">地图版本管理</p>
+  <p class="cover-meta">文档编号：PRD-11　　版本：V0.1</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-04</p>
+  <p class="cover-meta">适用范围：地图管理 › 地图版本管理</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面概览</a></li>
+    <li><a href="#section-2">二、字段</a><ol><li><a href="#section-2-1">（一）列表字段</a></li><li><a href="#section-2-3">（二）导入表单</a></li></ol></li>
+    <li><a href="#section-3">三、逻辑</a></li>
+    <li><a href="#section-4">四、校验与提示</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面概览</h1>
+<p>地图版本管理维护扫描地图文件的版本序列，控制哪一版是当前生效版本。调度只认当前生效版本的点位与线边，历史版本仅用于查看与回溯，不参与派车与路径规划。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/map-version-list.png" alt="图 1　地图版本列表页" width="440"></p>
+<p class="fig-cap">图 1　地图版本列表页</p>
+<p>页面遵循三条硬规则：同一仓库同一时刻只允许一个有效版本；有效版本不允许删除，须先置为失效；删除失效版本会连带删除其下的点位、线边与区域，操作不可恢复。</p>
+<table>
+<caption>表 1　状态与可用动作</caption>
+<thead><tr><th style="width:18%">状态</th><th style="width:34%">含义</th><th>可用动作</th></tr></thead>
+<tbody>
+<tr><td>有效</td><td>当前参与调度的地图</td><td>置为失效、查看、编辑</td></tr>
+<tr><td>失效</td><td>历史版本，仅可预览</td><td>启用、删除、查看</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-2">二、字段</h1>
+<h2 id="section-2-1">（一）列表字段</h2>
+<table>
+<caption>表 2　地图版本字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>地图文件名称</td><td>原始文件名，导入时保留。</td></tr>
+<tr><td>版本号</td><td>格式 MAP-Vnn，导入时按现有最大版本加一自动生成。</td></tr>
+<tr><td>仓库</td><td>归属仓库，随顶栏上下文带出。</td></tr>
+<tr><td>扫描设备</td><td>执行扫描的机器人编码。</td></tr>
+<tr><td>楼层 / 区域</td><td>地图覆盖的楼层与区域范围。</td></tr>
+<tr><td>点位数 / 路径数</td><td>从地图文件解析得出，用于核对文件完整性。</td></tr>
+<tr><td>文件大小</td><td>导入文件的大小，超过 50 MB 不允许导入。</td></tr>
+<tr><td>扫描时间</td><td>现场扫描的时刻，非导入时刻。</td></tr>
+<tr><td>文件状态</td><td>有效 / 失效。</td></tr>
+<tr><td>操作</td><td>启用、失效、删除、查看（跳转中控地图）。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）导入表单</h2>
+<table>
+<caption>表 3　导入表单字段</caption>
+<thead><tr><th style="width:20%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>地图文件</td><td>拖拽上传</td><td>仅支持 .map 与 .json，单文件不超过 50 MB。</td></tr>
+<tr><td>版本号</td><td>输入框（只读）</td><td>按最大版本号加一自动生成。</td></tr>
+<tr><td>所属仓库</td><td>输入框（只读）</td><td>随顶栏上下文带出。</td></tr>
+<tr><td>扫描设备</td><td>下拉框</td><td>必选，候选为当前仓库的机器人。</td></tr>
+<tr><td>楼层 / 区域</td><td>下拉框</td><td>必选，决定该地图的作用范围。</td></tr>
+<tr><td>点位数 / 路径数</td><td>数字框（自动识别）</td><td>从 .json 解析填充，可人工修正。</td></tr>
+<tr><td>文件大小</td><td>输入框（只读）</td><td>上传后自动填写。</td></tr>
+</tbody>
+</table>
+<p>导入提交按钮文案为「导入并置失效」，即新导入的版本一律先置为失效，需人工点「启用」后才生效。这样避免上传即切图导致在途任务按新点位执行。</p>
+
+<h1 id="section-3">三、逻辑</h1>
+<p><strong>导入。</strong>上传后校验文件格式与大小，解析点位数与路径数；提交时按最大版本号加一生成版本号，写入版本记录与地图内容，状态置为失效，列表顶部插入新行。导入不改变当前生效版本。</p>
+<p><strong>启用。</strong>二次确认后把目标版本置为有效，同时把原有效版本置为失效，保证同一仓库只有一个有效版本。切换在下一个调度周期生效；已在途的任务按原路径继续执行，不回退重算。</p>
+<p><strong>失效。</strong>把有效版本置为失效后，该仓库将没有生效地图。此时调度无法做路径规划，新任务不下发，中控地图提示需要选择版本。因此失效操作应只在切换前短暂存在，不应用于「停用地图」目的。</p>
+<p><strong>删除。</strong>仅失效版本可删除，删除时连同其下点位、线边、区域一并清除，不可恢复。有效版本删除会被拒绝并提示先失效。</p>
+<p><strong>查看与编辑。</strong>列表的「查看」跳转中控地图并定位到该版本；「编辑」带版本参数进入中控地图，仅当该版本有效时可直接进入编辑态，失效版本降级为预览。</p>
+
+<h1 id="section-4">四、校验与提示</h1>
+<table>
+<caption>表 4　主要校验与提示</caption>
+<thead><tr><th style="width:28%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>文件格式不符</td><td>仅支持 .map / .json 格式的地图文件</td></tr>
+<tr><td>文件过大</td><td>单个地图文件不能超过 50 MB</td></tr>
+<tr><td>未选择文件</td><td>请拖入或选择要导入的地图文件</td></tr>
+<tr><td>未选扫描设备</td><td>请选择扫描设备</td></tr>
+<tr><td>未选楼层区域</td><td>请选择楼层 / 区域</td></tr>
+<tr><td>导入成功</td><td>地图文件已导入并置为失效，点「启用」后生效</td></tr>
+<tr><td>启用确认</td><td>确认将「wh_full_20261124.map（MAP-V12）」启用为有效版本？同一时刻仅允许 1 个有效版本。</td></tr>
+<tr><td>启用成功</td><td>已启用为当前有效地图</td></tr>
+<tr><td>删除有效版本</td><td>有效版本不可删除，请先点「失效」</td></tr>
+<tr><td>删除确认</td><td>确认删除失效版本「wh_full_20261120.map（MAP-V11）」？版本下的点位 / 线边 / 区域将一并删除。</td></tr>
+</tbody>
+</table>
+
+</section>
+</body>
+</html>

@@ -4,17 +4,15 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { shelfModelApi } from '@/api/model'
 import { shelfApi } from '@/api/shelf'
-import { SHELF_STYLES, type ShelfModel, type ShelfModelSaveReq } from '@/types/domain'
+import { type ShelfModel, type ShelfModelSaveReq } from '@/types/domain'
 import { useBatchDelete } from '@/composables/useBatchDelete'
 
 const loading = ref(false)
 const rows = ref<ShelfModel[]>([])
-const query = reactive({ keyword: '', status: '', modelStyle: '' })
+const query = reactive({ keyword: '', status: '' })
 
-/** 当前筛选后的行：结构形式在前端过滤，避免为单个下拉新增接口参数 */
-const viewRows = computed(() =>
-  query.modelStyle ? rows.value.filter((r) => r.modelStyle === query.modelStyle) : rows.value
-)
+/** 当前筛选后的行 */
+const viewRows = computed(() => rows.value)
 
 /** 在用货架：该类型下已建货架数（删除守卫口径一致） */
 const shelfCounts = ref<Record<string, number>>({})
@@ -52,7 +50,6 @@ const formRef = ref<FormInstance>()
 const blank = (): ShelfModelSaveReq => ({
   code: '',
   name: '',
-  modelStyle: SHELF_STYLES[0],
   layers: 4,
   columns: 12,
   firstLayerHeightMm: 350,
@@ -75,9 +72,18 @@ const layerHeights = computed(() => {
 
 const rules: FormRules = {
   code: [
-    { pattern: /^[A-Z]{2,3}-[A-Z]$/, message: '格式为 2~3 位大写字母 + 短横线 + 1 位字母，如 SH-A', trigger: 'blur' }
+    { required: true, message: '请输入类型编码', trigger: 'blur' },
+    {
+      pattern: /^[A-Za-z0-9-]+$/,
+      message: '类型编码只能包含字母 / 数字 / 短横线，不能有其它特殊字符',
+      trigger: 'blur'
+    },
+    { max: 16, message: '类型编码最多 16 位', trigger: 'blur' }
   ],
-  name: [{ required: true, message: '请输入类型名称', trigger: 'blur' }],
+  name: [
+    { required: true, message: '请输入类型名称', trigger: 'blur' },
+    { max: 64, message: '类型名称最多 64 位', trigger: 'blur' }
+  ],
   layers: [{ required: true, message: '请输入默认层数', trigger: 'blur' }],
   columns: [{ required: true, message: '请输入默认列数', trigger: 'blur' }],
   firstLayerHeightMm: [{ required: true, message: '请输入第一层距地高度', trigger: 'blur' }],
@@ -163,6 +169,8 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
       <h1>货架类型
         <PageTip :width="500">
           <b>关联链：</b>货架类型（t_shelf_model.code）← 货架（t_shelf.model_code）→ 库位（按 层 × 列 展开）。<br />
+          <b>全局共享：</b>货架类型是系统级基础数据，<b>不区分组织与仓库</b>；
+          任一仓库的货架都可引用本页任意类型，新增时也无需选择归属。<br />
           <b>层高口径：</b>「第一层距地高度」是首层离地高度（必然最低），往上每层按「每层实际高度」累加，
           即第 N 层作业高度 = 首层距地 + (N−1) × 每层高度；建货架时按该口径生成库位高度。<br />
           <b>层数 / 列数</b>在此维护，货架与库位直接引用，不在货架表单重复填写；
@@ -172,14 +180,11 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
 
     <div class="card">
       <div class="filter-bar" @keyup.enter="load">
-        <el-select v-model="query.modelStyle" placeholder="货架类型：全部" clearable style="width: 150px">
-          <el-option v-for="t in SHELF_STYLES" :key="t" :label="t" :value="t" />
-        </el-select>
         <el-select v-model="query.status" placeholder="状态：全部" clearable style="width: 110px" @change="load">
           <el-option label="启用" value="启用" />
           <el-option label="停用" value="停用" />
         </el-select>
-        <el-input v-model="query.keyword" placeholder="搜索编码 / 名称" clearable style="width: 180px" @clear="load" />
+        <el-input v-model="query.keyword" maxlength="64" placeholder="搜索编码 / 名称" clearable style="width: 180px" @clear="load" />
         <el-button @click="load">查询</el-button>
 
         <div class="action-bar">
@@ -200,7 +205,6 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-table-column type="selection" width="44" />
         <el-table-column prop="code" label="类型编码" width="110" />
         <el-table-column prop="name" label="类型名称" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="modelStyle" label="货架类型" width="110" />
         <el-table-column label="默认层 × 列" width="120" align="center">
           <template #default="{ row }">{{ row.layers }} × {{ row.columns }}</template>
         </el-table-column>
@@ -252,15 +256,16 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
     >
       <el-form ref="formRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="类型编码" prop="code">
-          <el-input v-model="form.code" :disabled="dialog.mode === 'edit'" placeholder="SH-A" />
+          <el-input
+            v-model="form.code"
+            :disabled="dialog.mode === 'edit'"
+            maxlength="16"
+            show-word-limit
+            placeholder="如 SH-A，仅字母/数字/短横线"
+          />
         </el-form-item>
         <el-form-item label="类型名称" prop="name">
-          <el-input v-model="form.name" placeholder="如 料箱式四层货架" />
-        </el-form-item>
-        <el-form-item label="结构形式">
-          <el-select v-model="form.modelStyle" style="width: 100%">
-            <el-option v-for="s in SHELF_STYLES" :key="s" :label="s" :value="s" />
-          </el-select>
+          <el-input v-model="form.name" maxlength="64" show-word-limit placeholder="如 料箱式四层货架" />
         </el-form-item>
         <div class="form-grid">
           <el-form-item label="默认层数" prop="layers">

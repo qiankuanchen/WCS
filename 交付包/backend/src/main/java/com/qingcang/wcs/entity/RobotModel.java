@@ -24,11 +24,12 @@ public class RobotModel {
     private String topIdleMm;
     /** 上装作业范围，如 R≤1850 */
     private String topWorkMm;
-    /** 本体载货位 */
-    private Integer cargoSlots;
     private BigDecimal ratedLoadKg;
     private BigDecimal speedMps;
-    private Integer batteryAh;
+    /** 加速度 m/s² */
+    private BigDecimal accelMps2;
+    /** 减速度 m/s²（取正值） */
+    private BigDecimal decelMps2;
     /** 自动对接接触式 / 自动对接无线 / 手动插枪 / 换电 */
     private String chargeMode;
     /** 侧充 / 尾充 / 不适用 */

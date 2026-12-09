@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import AppLayout from '@/layout/AppLayout.vue'
-import { getSession } from '@/api/http'
+import { getSession, getToken } from '@/api/http'
 
 /**
  * 路由骨架：菜单分组与原型一致（仓库 / 库位 / 设备 / 地图 / 系统）。
@@ -101,18 +101,18 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/task/robot/index.vue'),
         meta: { title: '机器人任务', group: '任务管理' }
       },
-      /* ---------- 调度策略 ---------- */
+      /* ---------- 策略配置库 ---------- */
       {
         path: 'policy/dispatch',
         name: 'DispatchPolicy',
         component: () => import('@/views/policy/dispatch/index.vue'),
-        meta: { title: '调度策略设置', group: '调度策略' }
+        meta: { title: '基础策略配置', group: '策略配置库' }
       },
       {
         path: 'policy/charge',
         name: 'ChargeRule',
         component: () => import('@/views/policy/charge/index.vue'),
-        meta: { title: '智能充电配置', group: '调度策略' }
+        meta: { title: '智能充电配置', group: '策略配置库' }
       },
       /* ---------- 日志管理 ---------- */
       {
@@ -132,6 +132,18 @@ const routes: RouteRecordRaw[] = [
         name: 'RobotStatusLog',
         component: () => import('@/views/log/robot-status/index.vue'),
         meta: { title: '机器人状态上报日志', group: '日志管理' }
+      },
+      {
+        path: 'log/api-log',
+        name: 'ApiLog',
+        component: () => import('@/views/log/api-log/index.vue'),
+        meta: { title: '接口交互记录', group: '日志管理' }
+      },
+      {
+        path: 'log/stock-snapshot',
+        name: 'StockSnapshot',
+        component: () => import('@/views/log/stock-snapshot/index.vue'),
+        meta: { title: '库存快照记录', group: '日志管理' }
       },
       /* ---------- 设备管理 ---------- */
       {
@@ -212,10 +224,11 @@ const router = createRouter({
   routes
 })
 
-/** 未登录一律回到登录页，并带上原路径便于登录后跳回 */
+/** 未登录或令牌过期一律回到登录页，并带上原路径便于登录后跳回 */
 router.beforeEach((to) => {
   if (to.meta.public) return true
-  if (getSession()) return true
+  // 会话与令牌都要在：令牌过期时 getToken() 会清会话，这里直接跳登录
+  if (getSession() && getToken()) return true
   return { path: '/login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
 })
 

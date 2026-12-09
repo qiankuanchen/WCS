@@ -8,7 +8,8 @@ import lombok.Data;
 @Data
 public class WarehouseSaveReq {
     /** 新增时必填，格式 WH-{2位}；编辑时忽略 */
-    @Pattern(regexp = "^WH-[0-9]{2}$", message = "仓库编码格式为 WH-两位数字，如 WH-01")
+    /** 仓库编码：只校验特殊字符，数字 / 大小写字母 / 短横线 / 下划线均可 */
+    @Pattern(regexp = "^[A-Za-z0-9_-]{1,32}$", message = "仓库编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位")
     private String code;
 
     @NotBlank(message = "仓库名称不能为空")
@@ -24,11 +25,6 @@ public class WarehouseSaveReq {
 
     @Size(max = 128, message = "地址不超过 128 字")
     private String address;
-
-    /** 仓库类型：仅作数据记录，非必填，无业务关联 */
-    @Pattern(regexp = "^(立体库 [+] 拣选区|多层货架库|缓存区 [+] 备件区|地堆)?$",
-             message = "仓库类型只能是 立体库 + 拣选区 / 多层货架库 / 缓存区 + 备件区 / 地堆，或留空")
-    private String warehouseType;
 
     @Pattern(regexp = "启用|停用", message = "状态只能是 启用 / 停用")
     private String status;

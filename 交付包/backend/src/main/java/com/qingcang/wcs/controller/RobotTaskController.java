@@ -4,6 +4,7 @@ import com.qingcang.wcs.common.ApiResult;
 import com.qingcang.wcs.common.OperatorHeader;
 import com.qingcang.wcs.common.PageResult;
 import com.qingcang.wcs.dto.RobotTaskActionReq;
+import com.qingcang.wcs.dto.RobotTaskBatchActionReq;
 import com.qingcang.wcs.dto.RobotTaskVO;
 import com.qingcang.wcs.service.TaskService;
 import jakarta.validation.Valid;
@@ -39,5 +40,15 @@ public class RobotTaskController {
                                @RequestHeader(value = "X-Operator", defaultValue = "system") String operator) {
         taskService.actRobotTask(id, req, OperatorHeader.decode(operator));
         return ApiResult.ok();
+    }
+
+    /**
+     * 批量动作：挂起 / 恢复 / 人工完成 / 人工取消。
+     * 逐条独立处理，单条失败只回显原因，不影响其它条。
+     */
+    @PostMapping("/batch-action")
+    public ApiResult<RobotTaskBatchActionReq.Result> batchAct(@RequestBody @Valid RobotTaskBatchActionReq req,
+                                                              @RequestHeader(value = "X-Operator", defaultValue = "system") String operator) {
+        return ApiResult.ok(taskService.batchActRobotTask(req, OperatorHeader.decode(operator)));
     }
 }

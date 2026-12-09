@@ -32,7 +32,6 @@ export interface Zone {
   name: string
   warehouseCode: string
   warehouseName?: string
-  zoneType: string
   status: SwitchStatus
   remark?: string
   operator?: string
@@ -44,7 +43,6 @@ export interface Zone {
 export interface ZoneQuery extends PageQuery {
   keyword?: string
   warehouseCode?: string
-  zoneType?: string
   status?: string
 }
 
@@ -52,18 +50,14 @@ export interface ZoneSaveReq {
   code?: string
   name: string
   warehouseCode: string
-  zoneType: string
   status?: SwitchStatus
   remark?: string
 }
-
-export const ZONE_TYPES = ['拣选区', '补货区', '存储区', '暂存区', '充电区', '缓存区', '待检区'] as const
 
 /* ---------------- 货架型号（策略配置底座） ---------------- */
 export interface ShelfModel {
   code: string
   name: string
-  modelStyle: string
   layers: number
   columns: number
   /** 第一层距地高度(mm)：第一层最低，往上按每层高度累加 */
@@ -81,7 +75,6 @@ export interface ShelfModel {
 export interface ShelfModelSaveReq {
   code?: string
   name: string
-  modelStyle?: string
   layers: number
   columns: number
   firstLayerHeightMm?: number
@@ -91,18 +84,14 @@ export interface ShelfModelSaveReq {
   status?: SwitchStatus
 }
 
-export const SHELF_STYLES = ['料箱式', '托盘式', '流利式', '地堆'] as const
-
 /* ---------------- 充电桩型号 ---------------- */
 export interface PileType {
   code: string
   name: string
   chargeMode: string
-  ratedPowerKw: number
-  outputVoltageV: number
-  outputCurrentA: number
+  /** 是否需要通讯：是=走协议对接（可上报在线/离线与电气参数），否=纯物理桩 */
+  needComm: boolean
   slots: number
-  fitModels?: string
   status: SwitchStatus
   /** 最后操作人 */
   operator?: string | null
@@ -114,11 +103,8 @@ export interface PileTypeSaveReq {
   code?: string
   name: string
   chargeMode?: string
-  ratedPowerKw?: number
-  outputVoltageV?: number
-  outputCurrentA?: number
+  needComm?: boolean
   slots?: number
-  fitModels?: string
   status?: SwitchStatus
 }
 
@@ -142,6 +128,8 @@ export interface Shelf {
   /** 库位编码层号 / 列号位数 */
   locLayerDigits?: number
   locColDigits?: number
+  /** 货架序号位数（LOC-{货架尾号}-层-列 中货架段补零位数） */
+  locShelfNoDigits?: number
   status: SwitchStatus
   remark?: string
   operator?: string
@@ -169,6 +157,8 @@ export interface ShelfSaveReq {
   zoneCode?: string
   locLayerDigits?: number
   locColDigits?: number
+  /** 货架序号位数 */
+  locShelfNoDigits?: number
   status?: SwitchStatus
   remark?: string
 }
@@ -181,6 +171,8 @@ export interface ShelfBatchSaveReq {
   noDigits?: number
   layerDigits?: number
   colDigits?: number
+  /** 货架序号位数：LOC-{货架尾号}-层-列 中货架段补零位数 */
+  shelfNoDigits?: number
   modelCode: string
   warehouseCode: string
   zoneCode?: string
@@ -215,8 +207,10 @@ export interface Location {
   shelfCode?: string
   layer?: number
   col?: number
-  face?: string
-  aisle?: string
+  /** 作业面：左 / 右（按巷道模板生成绑定时写入） */
+  workSide?: string
+  /** 所属巷道（绑定生成时写入） */
+  aisleCode?: string
   /** 所属仓库：随 zoneCode 由后端推导 */
   warehouseCode?: string
   zoneCode: string
@@ -256,22 +250,29 @@ export interface LocationSaveReq {
   remark?: string
 }
 
-/** 手动新增库位：前缀 + 排号 + 位号（位数可配）批量展开 */
+/** 手动新增地堆库位：前缀（可空）+ 起始编号 + 排数 + 每排位数 */
 export interface LocationGenReq {
   locType: string
   /** 所属仓库：单仓部署可留空，后端落到当前仓库 */
   warehouseCode?: string
-  /** 所属库区：可空（货架只挂仓库时为空） */
+  /** 所属库区：可空 */
   zoneCode?: string
-  /** 货架库位必填 */
-  shelfCode?: string
-  prefix: string
+  /** 库位编码前缀（非必填）：为空则编码只由「排号-位号」组成 */
+  prefix?: string
+  /** 起始编号 */
+  startRow?: number
+  /** 排数（生成多少个编号） */
   rows?: number
+  /** 每排数量 */
   positions?: number
+  /** 起始序号位数（默认 2） */
+  startRowDigits?: number
+  /** 排数位数（默认 2） */
   rowDigits?: number
+  /** 每排数量位数（默认 2） */
   colDigits?: number
-  face?: string
-  aisle?: string
+  /** 作业高度(mm)：地堆库位新增时统一设置，默认 0；生成后可对单个库位单独修改 */
+  heightMm?: number
 }
 
 export const LOC_TYPES = ['货架库位', '地堆库位'] as const
@@ -323,6 +324,82 @@ export interface BindLogQuery extends PageQuery {
   end?: string
 }
 
+/** 绑定列表行：一行 = 一个库位 + 一个作业点 + 一个作业面（左/右），左右各占一行 */
+export interface LocationBindRow {
+  id: number
+  locCode: string
+  locType: string
+  warehouseCode?: string
+  zoneCode?: string
+  shelfCode?: string
+  layer?: number
+  col?: number
+  /** 作业面：左 / 右 */
+  workSide?: string
+  /** 所属巷道 */
+  aisleCode?: string
+  pointCode?: string
+  pointName?: string
+  pointType?: string
+  pointBindAt?: string
+  pointBindBy?: string
+  updatedAt?: string
+}
+
+export interface LocationBindQuery extends PageQuery {
+  keyword?: string
+  warehouseCode?: string
+  side?: string
+  aisleCode?: string
+  pointCode?: string
+  locType?: string
+}
+
+/**
+ * 按模板生成绑定的一行。
+ * 多层货架：巷道编码（选填）+ 起始/终点点位，列由地图线边路径自动推出；
+ * 地堆库位：点位 + 左右库位编码（左右可只填一侧）。
+ */
+export interface AisleBindGenRow {
+  col?: number
+  pointCode?: string
+  /** 巷道编码：仅用于筛点位，非必填 */
+  aisleCode?: string
+  /** 起始点位ID */
+  startPointCode?: string
+  /** 终点点位ID */
+  endPointCode?: string
+  leftShelfCode?: string
+  leftLocCode?: string
+  rightShelfCode?: string
+  rightLocCode?: string
+}
+
+export interface AisleBindGenReq {
+  /** 货架库位 / 地堆库位；模板导入不传，由每行编码自动判定 */
+  locType?: string
+  warehouseCode?: string
+  rows: AisleBindGenRow[]
+}
+
+export interface AisleBindGenFail {
+  side?: string
+  col?: number
+  layer?: number
+  locCode?: string
+  pointCode?: string
+  reason: string
+}
+
+export interface AisleBindGenResult {
+  created: number
+  skipped: number
+  updated: number
+  totalLocCount: number
+  warnings: string[]
+  failures: AisleBindGenFail[]
+}
+
 /* ---------------- 充电桩 ---------------- */
 export interface Pile {
   code: string
@@ -355,9 +432,7 @@ export interface PileSaveReq {
   typeCode: string
   pointCode?: string
   status?: string
-  voltage?: number
-  currentA?: number
-  powerKw?: number
+  /** 电压 / 电流 / 功率由上位机上报，不在建档时提交 */
   remark?: string
 }
 
@@ -374,8 +449,8 @@ export interface Robot {
   warehouseCode?: string
   slots: number
   serialNo: string
-  /** 所属楼层区域，如 1F A 巷 */
-  floorArea?: string
+  /** 设备 IP（非必填） */
+  ipAddress?: string | null
   /** 派单优先级，数值越小越优先 */
   dispatchPriority?: number
   runState: string
@@ -407,10 +482,14 @@ export interface RobotSaveReq {
   /** 所属仓库：机器人挂在仓库下 */
   warehouseCode: string
   slots: number
-  serialNo: string
-  floorArea?: string
+  /** 序列号：非必填 */
+  serialNo?: string
+  /** 设备 IP：必填，与上位机通讯用 */
+  ipAddress?: string
   dispatchPriority?: number
   runState?: string
+  /** 当前点位 → t_map_point.code，可编辑（现场校正用） */
+  currentPoint?: string
   parkingPoint?: string
   remark?: string
   battery?: number
@@ -505,28 +584,23 @@ export interface Permission {
 export interface CarrierType {
   code: string
   name: string
+  /** 承载单位：整箱 / 整托，决定配了这条载具的机型能搬箱还是搬托 */
+  cargoType: string
   sizeMm?: string
-  selfWeightKg?: number
   ratedLoadKg?: number
-  /** 适配库位数 */
-  fitLocationSlots?: number
-  boxSpecs?: string
   status: SwitchStatus
   remark?: string
   operator?: string
   updatedAt?: string
-  /** 在用载具数（列表统计，后端不返回时由前端口径兜底） */
-  carrierCount?: number
 }
 
 export interface CarrierTypeSaveReq {
   code: string
   name: string
+  /** 承载单位：整箱 / 整托 */
+  cargoType?: string
   sizeMm?: string
-  selfWeightKg?: number
   ratedLoadKg?: number
-  fitLocationSlots?: number
-  boxSpecs?: string
   status: SwitchStatus
   remark?: string
 }
@@ -560,11 +634,32 @@ export interface CarrierSaveReq {
   sizeMm?: string
   ratedLoadKg?: number
   zoneCode: string
-  locationCode?: string
-  useStatus?: string
   enabled?: SwitchStatus
-  boxSpec?: string
   remark?: string
+}
+
+/** 载具批量生成：编号 = 前缀 + 起始序号按位数补零，依次累计 */
+export interface CarrierBatchGenReq {
+  /** 编号前缀，选填，如 CR- */
+  codePrefix?: string
+  startSeq: number
+  /** 数字位数：决定编号上限（4 位 → 最大 9999） */
+  digits: number
+  count: number
+  typeCode: string
+  zoneCode: string
+  /** 名称前缀，留空用类型名 */
+  namePrefix?: string
+  remark?: string
+}
+
+export interface CarrierBatchGenResult {
+  created: number
+  firstCode: string
+  lastCode: string
+  digits: number
+  startSeq: number
+  count: number
 }
 
 export interface CarrierQuery extends PageQuery {
@@ -602,6 +697,62 @@ export interface StockQuery extends PageQuery {
   zoneCode?: string
 }
 
+/** 库存人工调整：盘盈增加箱数 / 盘亏减少箱数 */
+export interface StockAdjustReq {
+  locationCode: string
+  adjustType: '盘盈' | '盘亏'
+  boxCount: number
+  remark?: string
+}
+
+/** 库存快照记录：每天定时生成，保留 xlsx 文件 */
+export interface StockSnapshot {
+  id: number
+  /** 快照日期 yyyy-MM-dd */
+  snapshotDate: string
+  /** 生成时间 */
+  generatedAt?: string
+  /** 记录条数 */
+  rowCount: number
+  /** 文件大小（字节） */
+  fileSize?: number
+  /** 文件名 */
+  fileName: string
+  /** 生成方式：定时 / 手动 */
+  triggerType: string
+  operator?: string
+}
+
+export interface StockSnapshotQuery extends PageQuery {
+  start?: string
+  end?: string
+}
+
+/** 快照定时配置：每天几点生成一次 */
+export interface StockSnapshotConfig {
+  enabled: boolean
+  /** 生成时间 HH:mm */
+  generateTime: string
+  /** 保留天数，0 表示不清理 */
+  keepDays: number
+}
+
+
+/* ---------------- 任务（P01 / P02） ---------------- */
+/** 上游可下发的任务类型：手动建单、导入模板、任务池筛选统一用这一份，避免各处不一致 */
+export const TASK_TYPE_OPTIONS = [
+  '整箱出库',
+  '整箱入库',
+  '整托出库',
+  '整托入库',
+  '单品拆码垛',
+  '混合拆码垛',
+  '整箱移库',
+  '整托移库',
+  '定向供包投线'
+] as const
+/** 承载单位：决定可派机型（K200 只整箱，K1000 可整托） */
+export const CARGO_TYPES = ['整箱', '整托'] as const
 
 /* ---------------- 机器人型号 / 目标对象（原型 P12 / P27） ---------------- */
 export const WHEEL_TYPES = ['两轮差速', '四轮差速', '麦克纳姆轮'] as const
@@ -618,10 +769,14 @@ export interface RobotModelVO {
   chassisRotateMm?: number
   topIdleMm?: string
   topWorkMm?: string
-  cargoSlots: number
   ratedLoadKg: number
   speedMps?: number
-  batteryAh?: number
+  /** 加速度 m/s² */
+  accelMps2?: number
+  /** 减速度 m/s² */
+  decelMps2?: number
+  /** 可承接承载单位（只读）：由目标对象配置 × 载具类型推导 */
+  cargoScope?: string
   chargeMode?: string
   chargePosition?: string
   fitPileModel?: string
@@ -643,10 +798,12 @@ export interface RobotModelSaveReq {
   chassisRotateMm?: number
   topIdleMm?: string
   topWorkMm?: string
-  cargoSlots: number
   ratedLoadKg: number
   speedMps?: number
-  batteryAh?: number
+  /** 加速度 m/s² */
+  accelMps2?: number
+  /** 减速度 m/s² */
+  decelMps2?: number
   chargeMode?: string
   chargePosition?: string
   fitPileModel?: string
@@ -661,6 +818,8 @@ export interface RobotTargetVO {
   modelName?: string
   carrierTypeCode: string
   carrierTypeName?: string
+  /** 承载单位：整箱 / 整托（取自载具类型） */
+  cargoType?: string
   cargoSlots?: number
   ratedLoadKg?: number
   status: string
@@ -817,6 +976,10 @@ export interface MapConsolePoint {
   zone?: string
   state?: string
   disabled?: boolean
+  /** 仅充电桩：人工下线 */
+  offline?: boolean
+  /** 仅充电桩：人工标记故障 */
+  fault?: boolean
   boundLocCode?: string
   boundLocCount?: number
   taskNo?: string
@@ -949,8 +1112,17 @@ export interface TaskVO {
   taskType: string
   locationCode: string
   locationName?: string
-  /** 作业库位所属仓库 */
+  /** 起点库位所属仓库 */
   warehouseCode?: string
+  /** 目标库位（放货点） */
+  targetLocationCode?: string
+  /** 承载单位：整箱 / 整托，决定可派机型 */
+  cargoType?: string
+  /** 整箱 / 整托单件重量 kg */
+  unitWeightKg?: number
+  /** 规格：箱规 / 托盘尺寸 */
+  spec?: string
+  /** 件数明细（一件 = 1 箱或 1 托） */
   boxCount?: number
   priority?: string
   /** 截止时间：上游下发 / 导入带值才有，无值不显示 */
@@ -988,13 +1160,36 @@ export interface TaskStats {
   rows: TaskStatsRow[]
 }
 
+/** 任务池顶部统计：只统计今日入池的订单，按任务状态分组 */
+export interface TaskPoolStatsRow {
+  status: string
+  count: number
+}
+
+export interface TaskPoolStats {
+  date: string
+  total: number
+  rows: TaskPoolStatsRow[]
+}
+
 export interface TaskSaveReq {
   taskNo?: string
   externalNo?: string
   source: string
   taskType: string
   locationCode: string
+  /** 目标库位（放货点）：移库 / 补货等需要落地时填写 */
+  targetLocationCode?: string
+  /** 承载单位：整箱 / 整托，留空按整箱 */
+  cargoType?: string
+  /** 载具编号：选填，策略要求时必须已登记 */
+  carrierCode?: string
+  /** 整箱 / 整托单件重量 kg */
+  unitWeightKg?: number
+  /** 规格：箱规 / 托盘尺寸 */
+  spec?: string
   boxCount?: number
+  /** 优先级：紧急 / 普通，默认普通 */
   priority?: string
   /** 截止时间，非必填 */
   deadlineTime?: string
@@ -1060,6 +1255,9 @@ export interface ImportBatch {
   createdAt?: string
   operator?: string
   status: string
+  /** 系统生成的结果说明 / 失败原因（人工不可改） */
+  failReason?: string
+  /** 建单人填写的人工备注 */
   remark?: string
 }
 
@@ -1085,9 +1283,9 @@ export interface JobLogRow {
   id: number
   logTime: string
   deviceCode?: string
-  /** WCS 订单号，如 WCS-0043 */
+  /** WCS 订单号，如 WCSPK2026120800001（WCS+类型+8位日期+5位流水） */
   taskNo?: string
-  /** 机器人任务号，如 RTK-0099 */
+  /** 机器人任务号（32 位 UID，如 3F2504E04F8911D39A0C0305E82C3301） */
   robotTaskNo?: string
   logType?: string
   level?: string
@@ -1108,20 +1306,48 @@ export interface JobLogQuery extends PageQuery {
   dateTo?: string
 }
 
-/* ================= 自身库配置（P05） ================= */
+/* ---------------- 接口交互记录 ---------------- */
 
+/** 与上游的每次接口交互留痕；失败的可人工重试 */
+export interface ApiLog {
+  id: number
+  apiTime: string
+  /** 下发（WCS→上游）/ 上报（上游→WCS） */
+  direction: string
+  /** 接口类型：任务回报 / 任务下发 / 状态上报 */
+  apiType: string
+  /** 业务单号：WCS 订单号或机器人任务号 */
+  bizNo?: string | null
+  endpoint?: string | null
+  requestBody?: string | null
+  responseBody?: string | null
+  /** 成功 / 失败 */
+  status: string
+  failReason?: string | null
+  retryCount?: number
+  lastRetryAt?: string | null
+  operator?: string | null
+}
+
+export interface ApiLogQuery extends PageQuery {
+  keyword?: string
+  apiType?: string
+  status?: string
+}
+
+/* ================= 自身库配置（P05）：按机器人型号定义的载货位模板 ================= */
+
+/** 载货位位置三维：层 × 层内行 × 层内列（每层可分格，如 2×2 / 1×2 / 2×3） */
 export interface SelfSlot {
   slotCode: string
+  /** 归属机器人编码：载货位按台区分 */
   robotCode: string
   robotName?: string
-  modelCode?: string
+  modelCode: string
   modelName?: string
   layer: number
-  col: number
-  carrierCode?: string | null
-  /** 当前载具的类型名称 */
-  carrierTypeName?: string | null
-  slotStatus: string
+  gridRow: number
+  gridCol: number
   lockRule: string
   remark?: string | null
   operator?: string | null
@@ -1131,24 +1357,49 @@ export interface SelfSlot {
 export interface SelfSlotQuery extends PageQuery {
   whCode?: string
   robotCode?: string
-  slotStatus?: string
+  modelCode?: string
   keyword?: string
 }
 
 export interface SelfSlotSaveReq {
   whCode?: string
-  robotCode: string
+  /** 单条维护：归属机器人 */
+  robotCode?: string
   modelCode?: string
-  layer: number
-  col: number
-  carrierCode?: string | null
-  slotStatus?: string
+  layer?: number
+  gridRow?: number
+  gridCol?: number
+  /** 批量铺满：人工勾选要生成自身库的机器人；含 ALL 表示全部 */
+  robotCodes?: string[]
+  /** 批量铺满：按型号过滤（选 ALL 时生效，也用于前端筛候选） */
+  filterModelCode?: string
+  /** 批量铺满：总层数 */
+  layers?: number
+  /** 批量铺满：每层行数 */
+  rowsPerLayer?: number
+  /** 批量铺满：每层列数 */
+  colsPerLayer?: number
   lockRule?: string
   remark?: string
 }
 
-/** 自身库位状态（与原型 P05 一致） */
-export const SELF_SLOT_STATUS = ['空闲', '占用', '锁定'] as const
+/** 批量铺满返回 */
+export interface SelfSlotGenResult {
+  robots: string[]
+  layers: number
+  rowsPerLayer: number
+  colsPerLayer: number
+  /** 每层容量 = 行 × 列 */
+  perLayer: number
+  /** 单台机器人的格数 */
+  perRobot: number
+  /** 合计计划生成数 = 单台 × 台数 */
+  planned: number
+  created: number
+  skipped: number
+  detail: { robotCode: string; robotName?: string; created: number; skipped: number }[]
+}
+
 /** 自身库位锁定规则（与原型 P05 一致） */
 export const SELF_SLOT_LOCK_RULES = ['不锁定', '取放箱时锁定', '常驻锁定'] as const
 

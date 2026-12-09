@@ -1,6 +1,8 @@
 import { http } from './http'
 import type { BatchDeleteResult } from '@/composables/useBatchDelete'
 import type {
+  CarrierBatchGenReq,
+  CarrierBatchGenResult,
   CarrierQuery,
   CarrierSaveReq,
   CarrierType,
@@ -23,6 +25,9 @@ export const carrierApi = {
   page: (params: CarrierQuery) => http.get<PageResult<CarrierVO>>('/carriers', { ...params }),
   options: (zoneCode?: string) => http.get<CarrierVO[]>('/carriers/options', { zoneCode }),
   create: (body: CarrierSaveReq) => http.post<CarrierVO>('/carriers', body),
+  /** 批量生成：前缀（选填）+ 起始序号 + 数字位数 + 数量，依次累计 */
+  batchGenerate: (body: CarrierBatchGenReq) =>
+    http.post<CarrierBatchGenResult>('/carriers/batch-generate', body),
   update: (code: string, body: CarrierSaveReq) => http.put<CarrierVO>(`/carriers/${code}`, body),
   changeEnabled: (code: string, enabled: string) => http.patch<CarrierVO>(`/carriers/${code}/enabled`, { enabled }),
   remove: (code: string) => http.del<void>(`/carriers/${code}`),

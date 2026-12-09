@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 载具管理 V0.1</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">载具管理</p>
+  <p class="cover-meta">文档编号：PRD-08　　版本：V0.1</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-08</p>
+  <p class="cover-meta">适用范围：载具管理 › 载具类型 / 载具维护</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、功能总览</a></li>
+    <li><a href="#section-2">二、载具类型</a><ol><li><a href="#section-2-3">（一）列表字段</a></li><li><a href="#section-2-5">（二）表单字段</a></li><li><a href="#section-2-7">（三）删除守卫</a></li></ol></li>
+    <li><a href="#section-3">三、载具维护</a><ol><li><a href="#section-3-3">（一）列表字段</a></li><li><a href="#section-3-5">（二）批量生成</a></li><li><a href="#section-3-9">（三）编辑与状态</a></li><li><a href="#section-3-11">（四）删除守卫</a></li></ol></li>
+    <li><a href="#section-4">四、校验与提示</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、功能总览</h1>
+<p>载具是货物搬运的物理承体。载具类型定义「承载单位、外形尺寸、额定载重」三项属性，载具实体则记录每个载具的归属库区与启用状态。类型只保留必要字段，避免与库位、货架参数重复维护。</p>
+<p>承载单位分整箱与整托两种，它决定了适配机型能搬箱还是搬托——该关系在「机器人目标对象配置」中生效。因此载具类型的承载单位一旦被机器人目标对象使用，不应随意修改。</p>
+<table>
+<caption>表 1　数据流</caption>
+<thead><tr><th style="width:18%">环节</th><th style="width:32%">取值</th><th>影响</th></tr></thead>
+<tbody>
+<tr><td>载具类型</td><td>承载单位（整箱 / 整托）、外形尺寸、额定载重</td><td>决定可适配的机型与载重上限</td></tr>
+<tr><td>载具实体</td><td>类型、所属库区、启用状态、编号与名称</td><td>决定可用载具池；停用后不参与任务</td></tr>
+<tr><td>机器人目标对象配置</td><td>机型 × 承载单位 / 载具类型、额定载重</td><td>分车时按目标对象过滤候选机型</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-2">二、载具类型</h1>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/carrier-type-list.png" alt="图 1　载具类型列表页" width="440"></p>
+<p class="fig-cap">图 1　载具类型列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/carrier-type-dlg.png" alt="图 2　新增载具类型弹窗" width="400"></p>
+<p class="fig-cap">图 2　新增载具类型弹窗</p>
+<h2 id="section-2-1">（一）列表字段</h2>
+<table>
+<caption>表 2　载具类型字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>类型编码 / 名称</td><td>编码为业务自定义短码，如 CT-TURN；名称为业务称谓，如周转箱。</td></tr>
+<tr><td>承载单位</td><td>整箱 / 整托，标签区分；决定该类型可被哪些机型适配。</td></tr>
+<tr><td>外形尺寸(mm)</td><td>长 × 宽 × 高，用于货位与货架净空校验。</td></tr>
+<tr><td>额定载重(kg)</td><td>单载具最大承载重量，参与载重校核。</td></tr>
+<tr><td>状态</td><td>启用 / 停用；停用后不允许新增该类型的载具。</td></tr>
+<tr><td>操作人 / 更新时间</td><td>审计字段。</td></tr>
+<tr><td>操作</td><td>编辑、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）表单字段</h2>
+<table>
+<caption>表 3　载具类型表单</caption>
+<thead><tr><th style="width:20%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>类型编码</td><td>输入框</td><td>必填，新增可录入，编辑只读。</td></tr>
+<tr><td>类型名称</td><td>输入框</td><td>必填。</td></tr>
+<tr><td>承载单位</td><td>单选组</td><td>整箱 / 整托，默认整箱；用于机型适配判定。</td></tr>
+<tr><td>外形尺寸</td><td>输入框</td><td>必填，格式如 600×400×280。</td></tr>
+<tr><td>额定载重</td><td>数字框</td><td>必填，单位 kg。</td></tr>
+<tr><td>状态</td><td>单选组</td><td>启用 / 停用。</td></tr>
+<tr><td>备注</td><td>输入框</td><td>选填。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-3">（三）删除守卫</h2>
+<p>类型被任何载具使用后不允许删除，服务端返回业务码 2052 并提示使用该类型的载具数量，需先删除或改绑载具。删除成功后不可恢复。</p>
+
+<h1 id="section-3">三、载具维护</h1>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/carrier-list.png" alt="图 3　载具维护列表页" width="440"></p>
+<p class="fig-cap">图 3　载具维护列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/carrier-dlg.png" alt="图 4　批量生成载具弹窗" width="400"></p>
+<p class="fig-cap">图 4　批量生成载具弹窗</p>
+<h2 id="section-3-1">（一）列表字段</h2>
+<table>
+<caption>表 4　载具字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>载具编号 / 名称</td><td>编号按「前缀 + 补零序号」生成，如 CR-0001；名称可按前缀 + 序号批量生成。</td></tr>
+<tr><td>载具类型</td><td>决定外形尺寸、额定载重与承载单位。</td></tr>
+<tr><td>外形尺寸 / 额定载重</td><td>来自类型，只读带出。</td></tr>
+<tr><td>所属库区</td><td>载具归属库区，用于区域盘点与按区筛选。</td></tr>
+<tr><td>启用状态</td><td>启用 / 停用，控制是否参与调度；停用载具不进入可用载具池。</td></tr>
+<tr><td>操作人 / 更新时间</td><td>审计字段。</td></tr>
+<tr><td>操作</td><td>编辑、启用（停用）、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-3-2">（二）批量生成</h2>
+<p>新增入口为「批量生成载具」，一次可生成最多 500 个，编号按前缀与数字位数连续编排，批次内不跳号。表单字段见表 5。</p>
+<table>
+<caption>表 5　批量生成表单</caption>
+<thead><tr><th style="width:20%">字段</th><th style="width:16%">控件</th><th style="width:14%">默认值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>载具前缀</td><td>输入框</td><td>CR-</td><td>选填，留空为纯序号；最长 12 位。</td></tr>
+<tr><td>数字位数</td><td>数字框</td><td>4</td><td>序号补零位数，1 至 8 位。</td></tr>
+<tr><td>起始序号</td><td>数字框</td><td>1</td><td>不得小于已有同前缀的最大序号，避免撞号。</td></tr>
+<tr><td>生成数量</td><td>数字框</td><td>10</td><td>1 至 500 个。</td></tr>
+<tr><td>载具类型</td><td>下拉框</td><td>第一个启用类型</td><td>必选，决定尺寸与承载单位。</td></tr>
+<tr><td>所属库区</td><td>下拉框</td><td>第一个库区</td><td>必选。</td></tr>
+<tr><td>名称前缀</td><td>输入框</td><td>空</td><td>选填；留空时用载具类型名称，实际名称为「前缀 + 补零序号」。</td></tr>
+<tr><td>备注</td><td>输入框</td><td>空</td><td>选填，整批共用。</td></tr>
+</tbody>
+</table>
+<p>提交后服务端按起始序号连续生成，返回首个与末个编号，提示「已生成 N 个载具：CR-0001 ~ CR-0010」。若起始序号与前缀组合已存在，生成前即提示当前可用的最大序号，避免生成了部分再失败。</p>
+<h2 id="section-3-3">（三）编辑与状态</h2>
+<p>编辑仅可改名称、所属库区、备注与启用状态，编号与类型只读——类型决定尺寸与载重，改类型等于换载具，应删除后重建。停用载具立即退出可用池，但已装载它的任务不受影响。</p>
+<h2 id="section-3-4">（四）删除守卫</h2>
+<p>载具在车、在途，或仍存在库存记录时不允许删除：在车或在途返回业务码 2062，有库存返回 2063。库存记录以载具为主体，需先清空库存再删除；支持批量删除，按条处理并汇总失败原因。</p>
+
+<h1 id="section-4">四、校验与提示</h1>
+<table>
+<caption>表 6　主要校验与提示</caption>
+<thead><tr><th style="width:28%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>类型编码未填</td><td>请输入类型编码</td></tr>
+<tr><td>类型名称未填</td><td>请输入类型名称</td></tr>
+<tr><td>外形尺寸格式错误</td><td>请输入外形尺寸，如 600×400×280</td></tr>
+<tr><td>状态未选</td><td>请选择状态</td></tr>
+<tr><td>类型被载具使用</td><td>确认删除载具类型「周转箱」？已被载具使用的类型会被拒绝（后端 2052），删除后不可恢复。</td></tr>
+<tr><td>起始序号未填</td><td>请填写起始序号</td></tr>
+<tr><td>数字位数未填</td><td>请填写数字位数</td></tr>
+<tr><td>生成数量未填</td><td>请填写生成数量</td></tr>
+<tr><td>未选类型</td><td>请选择载具类型</td></tr>
+<tr><td>未选库区</td><td>请选择所属库区</td></tr>
+<tr><td>序号冲突</td><td>按「4 位数字」编号最大到 25，当前将累计到 35，请调整起始序号</td></tr>
+<tr><td>生成成功</td><td>已生成 10 个载具：CR-0001 ~ CR-0010</td></tr>
+<tr><td>载具在车或在途删除</td><td>载具 CR-0007 在车 / 在途，不允许删除</td></tr>
+<tr><td>载具有库存删除</td><td>载具 CR-0007 仍有库存记录，不允许删除</td></tr>
+</tbody>
+</table>
+
+</section>
+</body>
+</html>

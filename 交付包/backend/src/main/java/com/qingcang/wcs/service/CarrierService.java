@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.qingcang.wcs.common.BizException;
 import com.qingcang.wcs.common.ErrCode;
 import com.qingcang.wcs.common.PageResult;
+import com.qingcang.wcs.dto.CarrierBatchGenReq;
 import com.qingcang.wcs.dto.CarrierSaveReq;
 import com.qingcang.wcs.dto.CarrierTypeSaveReq;
 import com.qingcang.wcs.dto.CarrierVO;
@@ -69,11 +70,9 @@ public class CarrierService {
         CarrierType t = new CarrierType();
         t.setCode(code);
         t.setName(req.getName().trim());
+        t.setCargoType(StringUtils.hasText(req.getCargoType()) ? req.getCargoType() : "整箱");
         t.setSizeMm(req.getSizeMm());
-        t.setSelfWeightKg(req.getSelfWeightKg());
         t.setRatedLoadKg(req.getRatedLoadKg());
-        t.setFitLocationSlots(req.getFitLocationSlots());
-        t.setBoxSpecs(req.getBoxSpecs());
         t.setStatus(StringUtils.hasText(req.getStatus()) ? req.getStatus() : "启用");
         t.setRemark(req.getRemark());
         t.setOperator(operator);
@@ -88,11 +87,9 @@ public class CarrierService {
         typeMapper.update(null, new LambdaUpdateWrapper<CarrierType>()
                 .eq(CarrierType::getCode, code)
                 .set(CarrierType::getName, req.getName().trim())
+                .set(StringUtils.hasText(req.getCargoType()), CarrierType::getCargoType, req.getCargoType())
                 .set(CarrierType::getSizeMm, req.getSizeMm())
-                .set(CarrierType::getSelfWeightKg, req.getSelfWeightKg())
                 .set(CarrierType::getRatedLoadKg, req.getRatedLoadKg())
-                .set(CarrierType::getFitLocationSlots, req.getFitLocationSlots())
-                .set(CarrierType::getBoxSpecs, req.getBoxSpecs())
                 .set(CarrierType::getRemark, req.getRemark())
                 .set(CarrierType::getOperator, operator)
                 .set(StringUtils.hasText(req.getStatus()), CarrierType::getStatus, req.getStatus()));
@@ -185,25 +182,105 @@ public class CarrierService {
         c.setSizeMm(StringUtils.hasText(req.getSizeMm()) ? req.getSizeMm() : type.getSizeMm());
         c.setRatedLoadKg(req.getRatedLoadKg() != null ? req.getRatedLoadKg() : type.getRatedLoadKg());
         c.setZoneCode(req.getZoneCode());
-        c.setLocationCode(StringUtils.hasText(req.getLocationCode()) ? req.getLocationCode().trim() : null);
-        c.setUseStatus(StringUtils.hasText(req.getUseStatus()) ? req.getUseStatus() : "空闲");
+        // 使用状态由库存 / 搬运任务驱动，建档统一为空闲；当前库位不在此维护
+        c.setUseStatus("空闲");
         c.setEnabled(StringUtils.hasText(req.getEnabled()) ? req.getEnabled() : "启用");
-        c.setBoxSpec(StringUtils.hasText(req.getBoxSpec()) ? req.getBoxSpec() : type.getBoxSpecs());
         c.setRemark(req.getRemark());
         c.setOperator(operator);
-        checkLocation(c.getLocationCode(), code);
         carrierMapper.insert(c);
         return toVO(c, type.getName(), zoneName(c.getZoneCode()));
     }
 
+    /**
+     * 批量生成载具：编号 = 前缀（选填）+ 起始序号按位数补零，依次累计。
+     * 例：前缀 CR-、起始 1、位数 4、数量 10 → CR-0001 ~ CR-0010。
+     * 位数决定上限：位数 4 时序号最大 9999，起始 + 数量 - 1 超限直接拒绝。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> batchGenerate(CarrierBatchGenReq req, String operator) {
+        CarrierType type = getType(req.getTypeCode());
+        Zone zone = zoneMapper.selectById(req.getZoneCode());
+        if (zone == null) {
+            throw BizException.of(ErrCode.PARAM_INVALID, "库区 " + req.getZoneCode() + " 不存在");
+        }
+
+        int digits = req.getDigits();
+        int start = req.getStartSeq();
+        int count = req.getCount();
+        // 位数上限：10^digits - 1
+        long maxSeq = (long) Math.pow(10, digits) - 1;
+        long endSeq = (long) start + count - 1;
+        if (endSeq > maxSeq) {
+            throw BizException.of(ErrCode.PARAM_INVALID,
+                    "按「" + digits + " 位数字」编号最大到 " + maxSeq + "，当前起始 " + start
+                            + " + 数量 " + count + " = 到 " + endSeq + "，已超出位数上限，请调大位数或减小数量");
+        }
+        if (start > maxSeq) {
+            throw BizException.of(ErrCode.PARAM_INVALID,
+                    "起始序号 " + start + " 超过「" + digits + " 位数字」的上限 " + maxSeq);
+        }
+
+        String prefix = req.getCodePrefix() == null ? "" : req.getCodePrefix().trim();
+        String namePrefix = StringUtils.hasText(req.getNamePrefix())
+                ? req.getNamePrefix().trim()
+                : type.getName();
+        String seqFmt = "%0" + digits + "d";
+
+        List<Carrier> toInsert = new java.util.ArrayList<>();
+        List<String> codes = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            int seq = start + i;
+            String seqText = String.format(seqFmt, seq);
+            String code = prefix + seqText;
+            codes.add(code);
+        }
+        // 一次性查重，避免逐条查库
+        java.util.Set<String> exist = carrierMapper
+                .selectObjs(new LambdaQueryWrapper<Carrier>()
+                        .select(Carrier::getCode)
+                        .in(Carrier::getCode, codes))
+                .stream().map(String::valueOf).collect(Collectors.toSet());
+        if (!exist.isEmpty()) {
+            List<String> dup = codes.stream().filter(exist::contains).limit(5).toList();
+            throw BizException.of(ErrCode.CARRIER_CODE_EXISTS,
+                    "以下编号已存在（共 " + exist.size() + " 个），请调整前缀或起始序号：" + String.join("、", dup)
+                            + (exist.size() > dup.size() ? " 等" : ""));
+        }
+
+        for (int i = 0; i < count; i++) {
+            int seq = start + i;
+            String seqText = String.format(seqFmt, seq);
+            Carrier c = new Carrier();
+            c.setCode(prefix + seqText);
+            c.setName(namePrefix + " " + seqText);
+            c.setTypeCode(type.getCode());
+            c.setSizeMm(type.getSizeMm());
+            c.setRatedLoadKg(type.getRatedLoadKg());
+            c.setZoneCode(zone.getCode());
+            c.setUseStatus("空闲");
+            c.setEnabled("启用");
+            c.setRemark(req.getRemark());
+            c.setOperator(operator);
+            toInsert.add(c);
+        }
+        for (Carrier c : toInsert) {
+            carrierMapper.insert(c);
+        }
+
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("created", toInsert.size());
+        result.put("firstCode", toInsert.get(0).getCode());
+        result.put("lastCode", toInsert.get(toInsert.size() - 1).getCode());
+        result.put("digits", digits);
+        result.put("startSeq", start);
+        result.put("count", count);
+        return result;
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public CarrierVO update(String code, CarrierSaveReq req, String operator) {
-        Carrier old = get(code);
+        get(code);
         CarrierType type = getType(req.getTypeCode());
-        String loc = StringUtils.hasText(req.getLocationCode()) ? req.getLocationCode().trim() : null;
-        if (loc != null && !loc.equals(old.getLocationCode())) {
-            checkLocation(loc, code);
-        }
         carrierMapper.update(null, new LambdaUpdateWrapper<Carrier>()
                 .eq(Carrier::getCode, code)
                 .set(Carrier::getName, req.getName().trim())
@@ -211,10 +288,7 @@ public class CarrierService {
                 .set(Carrier::getSizeMm, StringUtils.hasText(req.getSizeMm()) ? req.getSizeMm() : type.getSizeMm())
                 .set(Carrier::getRatedLoadKg, req.getRatedLoadKg() != null ? req.getRatedLoadKg() : type.getRatedLoadKg())
                 .set(Carrier::getZoneCode, req.getZoneCode())
-                .set(Carrier::getLocationCode, loc)
-                .set(Carrier::getBoxSpec, req.getBoxSpec())
                 .set(Carrier::getRemark, req.getRemark())
-                .set(StringUtils.hasText(req.getUseStatus()), Carrier::getUseStatus, req.getUseStatus())
                 .set(StringUtils.hasText(req.getEnabled()), Carrier::getEnabled, req.getEnabled())
                 .set(Carrier::getOperator, operator));
         Carrier now = get(code);
@@ -281,24 +355,6 @@ public class CarrierService {
             throw BizException.of(ErrCode.CARRIER_NOT_FOUND, "载具 " + code + " 不存在");
         }
         return c;
-    }
-
-    /** 当前库位校验：库位必须存在，且不能被其他载具占用 */
-    private void checkLocation(String locationCode, String carrierCode) {
-        if (!StringUtils.hasText(locationCode)) {
-            return;
-        }
-        Location loc = locationMapper.selectOne(new LambdaQueryWrapper<Location>()
-                .eq(Location::getCode, locationCode));
-        if (loc == null) {
-            throw BizException.of(ErrCode.LOC_NOT_FOUND, "库位 " + locationCode + " 不存在");
-        }
-        Long occupied = carrierMapper.selectCount(new LambdaQueryWrapper<Carrier>()
-                .eq(Carrier::getLocationCode, locationCode)
-                .ne(Carrier::getCode, carrierCode));
-        if (occupied != null && occupied > 0) {
-            throw BizException.of(ErrCode.PARAM_INVALID, "库位 " + locationCode + " 已被其他载具占用");
-        }
     }
 
     /** 生成 CR-0001 形式的编号 */

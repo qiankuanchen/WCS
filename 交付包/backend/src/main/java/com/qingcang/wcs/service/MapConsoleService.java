@@ -17,6 +17,7 @@ import com.qingcang.wcs.entity.MapVersion;
 import com.qingcang.wcs.entity.MapZone;
 import com.qingcang.wcs.entity.Robot;
 import com.qingcang.wcs.entity.RobotTask;
+import com.qingcang.wcs.entity.Pile;
 import com.qingcang.wcs.entity.Stock;
 import com.qingcang.wcs.entity.Task;
 import com.qingcang.wcs.mapper.JobLogMapper;
@@ -77,6 +78,8 @@ public class MapConsoleService {
     private final StockMapper stockMapper;
     private final TaskMapper taskMapper;
     private final JobLogMapper jobLogMapper;
+    private final com.qingcang.wcs.mapper.PileMapper pileMapper;
+    private final com.qingcang.wcs.dispatch.RobotSubtaskWriter robotSubtaskWriter;
     private final ObjectMapper json;
 
     // ---------------- 总览 ----------------
@@ -138,6 +141,8 @@ public class MapConsoleService {
             vo.setY(p.getY());
             vo.setZone(p.getZone());
             vo.setDisabled(Boolean.TRUE.equals(p.getDisabled()));
+            vo.setOffline(Boolean.TRUE.equals(p.getOffline()));
+            vo.setFault(Boolean.TRUE.equals(p.getFault()));
             if (vo.getDisabled()) {
                 disabledCount++;
             }
@@ -510,8 +515,8 @@ public class MapConsoleService {
         boolean after = "after".equals(req.getWay());
         String status = after ? "待分派" : "已分派";
         String taskType = switch (jobType) {
-            case "取箱" -> "拣货出库";
-            case "放箱" -> "补货入库";
+            case "取箱" -> "整箱出库";
+            case "放箱" -> "整箱入库";
             default -> "移动";
         };
         String taskNo = nextRobotTaskNo();
@@ -530,6 +535,9 @@ public class MapConsoleService {
                 : "手动调度 · " + jobType + (after ? " · 当前任务完成后下发" : ""));
         rt.setOperator(operator);
         robotTaskMapper.insert(rt);
+
+        // 拆分执行明细：手动调度同样落库子任务，界面不展示
+        robotSubtaskWriter.writeManual(rt, jobType, charge, operator, !after);
 
         JobLog log = new JobLog();
         log.setLogTime(LocalDateTime.now());
@@ -568,13 +576,83 @@ public class MapConsoleService {
                 })).orElse(null);
     }
 
+    /** 机器人任务号：使用 32 位 UID，全局唯一且不暴露批次信息 */
     private String nextRobotTaskNo() {
-        Long maxId = robotTaskMapper.selectObjs(new LambdaQueryWrapper<RobotTask>()
-                        .select(RobotTask::getId)
-                        .orderByDesc(RobotTask::getId)
-                        .last("limit 1"))
-                .stream().findFirst().map(o -> ((Number) o).longValue()).orElse(0L);
-        return String.format("RTK-%04d", maxId + 100);
+        return com.qingcang.wcs.common.Uid.next();
+    }
+
+    /**
+     * 充电桩点位在线 / 离线切换：与充电桩基础数据（t_pile.status）联动。
+     * <p>
+     * 口径：
+     * <ul>
+     *   <li>下线 → 点位 offline=true，状态置「离线」，立即退出充电选桩；</li>
+     *   <li>上线 → 点位 offline=false，状态回到「空闲」（故障仍需人工处理，不自动清除）；</li>
+     *   <li>充电中不允许下线，需先在任务侧结束充电；</li>
+     * </ul>
+     * 写一条作业日志，便于追溯是谁在什么时候改了桩的在线状态。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public MapConsoleVO.Point setPileOnline(String code, boolean online, Long versionId, String operator) {
+        MapPoint p = mapPointMapper.selectOne(new LambdaQueryWrapper<MapPoint>()
+                .eq(MapPoint::getCode, code)
+                .eq(versionId != null, MapPoint::getMapVersionId, versionId)
+                .last("limit 1"));
+        if (p == null) {
+            throw BizException.of(ErrCode.POINT_NOT_FOUND, "点位 " + code + " 不存在");
+        }
+        if (!"充电桩".equals(p.getPointType())) {
+            throw BizException.of(ErrCode.PARAM_INVALID,
+                    "点位 " + code + " 类型为「" + p.getPointType() + "」，只有充电桩点位可切换在线 / 离线");
+        }
+
+        Pile pile = pileMapper.selectOne(new LambdaQueryWrapper<Pile>()
+                .eq(Pile::getPointCode, code).last("limit 1"));
+        if (!online && pile != null && "充电中".equals(pile.getStatus())) {
+            throw BizException.of(ErrCode.PILE_CHARGING,
+                    "充电桩 " + pile.getCode() + " 正在充电（" + pile.getChargingRobot() + "），请先结束充电再下线");
+        }
+
+        mapPointMapper.update(null, new LambdaUpdateWrapper<MapPoint>()
+                .eq(MapPoint::getId, p.getId())
+                .set(MapPoint::getOffline, !online)
+                // 上线只回到空闲；下线统一置离线
+                .set(MapPoint::getState, online ? "空闲" : "离线"));
+        if (online) {
+            // 上线时清掉人工下线标记对应的桩状态；故障保持不动，避免掩盖真实故障
+            mapPointMapper.update(null, new LambdaUpdateWrapper<MapPoint>()
+                    .eq(MapPoint::getId, p.getId())
+                    .set(MapPoint::getFault, false));
+        }
+
+        String pileCode = pile == null ? null : pile.getCode();
+        if (pile != null && !"故障".equals(pile.getStatus())) {
+            pileMapper.update(null, new LambdaUpdateWrapper<Pile>()
+                    .eq(Pile::getCode, pile.getCode())
+                    .set(Pile::getStatus, online ? "空闲" : "离线")
+                    .set(Pile::getOperator, operator));
+        }
+
+        JobLog log = new JobLog();
+        log.setLogTime(LocalDateTime.now());
+        log.setDeviceCode(pileCode);
+        log.setLogType("操作");
+        log.setLevel(online ? "INFO" : "WARN");
+        log.setContent("充电桩点位 " + code + (pileCode == null ? "" : "（" + pileCode + "）")
+                + (online ? " 置为在线，恢复参与充电选桩" : " 置为离线，退出充电选桩"));
+        log.setSource("WCS");
+        log.setOperator(operator);
+        jobLogMapper.insert(log);
+
+        MapConsoleVO.Point vo = new MapConsoleVO.Point();
+        vo.setId(p.getId());
+        vo.setCode(p.getCode());
+        vo.setName(p.getName());
+        vo.setPointType(p.getPointType());
+        vo.setState(online ? "空闲" : "离线");
+        vo.setDisabled(p.getDisabled());
+        vo.setOffline(!online);
+        return vo;
     }
 
     /** 单点启用 / 停用（地图上「禁用点位标记」开关） */

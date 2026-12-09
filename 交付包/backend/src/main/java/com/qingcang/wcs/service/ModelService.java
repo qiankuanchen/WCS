@@ -55,7 +55,6 @@ public class ModelService {
         ShelfModel m = new ShelfModel();
         m.setCode(code);
         m.setName(req.getName().trim());
-        m.setModelStyle(req.getModelStyle());
         m.setLayers(req.getLayers());
         m.setColumns(req.getColumns());
         m.setFirstLayerHeightMm(req.getFirstLayerHeightMm() == null ? 0 : req.getFirstLayerHeightMm());
@@ -75,7 +74,6 @@ public class ModelService {
             throw BizException.of(ErrCode.MODEL_NOT_FOUND, "货架型号 " + code + " 不存在");
         }
         m.setName(req.getName().trim());
-        m.setModelStyle(req.getModelStyle());
         m.setLayers(req.getLayers());
         m.setColumns(req.getColumns());
         m.setFirstLayerHeightMm(req.getFirstLayerHeightMm() == null ? 0 : req.getFirstLayerHeightMm());
@@ -126,11 +124,8 @@ public class ModelService {
         t.setCode(code);
         t.setName(req.getName().trim());
         t.setChargeMode(req.getChargeMode());
-        t.setRatedPowerKw(req.getRatedPowerKw());
-        t.setOutputVoltageV(req.getOutputVoltageV());
-        t.setOutputCurrentA(req.getOutputCurrentA());
+        t.setNeedComm(Boolean.TRUE.equals(req.getNeedComm()));
         t.setSlots(req.getSlots());
-        t.setFitModels(req.getFitModels());
         t.setStatus(req.getStatus() == null ? "启用" : req.getStatus());
         t.setOperator(operator);
         pileTypeMapper.insert(t);
@@ -145,11 +140,8 @@ public class ModelService {
         }
         t.setName(req.getName().trim());
         t.setChargeMode(req.getChargeMode());
-        t.setRatedPowerKw(req.getRatedPowerKw());
-        t.setOutputVoltageV(req.getOutputVoltageV());
-        t.setOutputCurrentA(req.getOutputCurrentA());
+        t.setNeedComm(Boolean.TRUE.equals(req.getNeedComm()));
         t.setSlots(req.getSlots());
-        t.setFitModels(req.getFitModels());
         if (req.getStatus() != null) {
             t.setStatus(req.getStatus());
         }

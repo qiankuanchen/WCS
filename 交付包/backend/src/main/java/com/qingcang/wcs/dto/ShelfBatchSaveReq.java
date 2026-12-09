@@ -15,9 +15,8 @@ import lombok.Data;
 @Data
 public class ShelfBatchSaveReq {
 
-    /** 货架编码前缀，如 SH-A → 生成 SH-A01、SH-A02… */
-    @NotBlank(message = "货架前缀不能为空")
-    @Pattern(regexp = "^[A-Z]{2,3}-[A-Z0-9]{0,4}$", message = "前缀格式为 2~3 位大写字母 + 短横线 + 可选字母数字，如 SH-A")
+    /** 货架编码前缀（非必填）：只校验特殊字符，留空则编码只有序号 */
+    @Pattern(regexp = "^[A-Za-z0-9_-]{0,16}$", message = "前缀只能包含字母 / 数字 / 短横线 / 下划线，最多 16 位")
     private String prefix;
 
     /** 起始流水号 */
@@ -52,8 +51,14 @@ public class ShelfBatchSaveReq {
     /** 货架只挂仓库；单仓部署不传，后端落到当前仓库 */
     private String warehouseCode;
 
-    /** 所属库区：可空 */
+    /** 所属库区：必填，货架必须归属库区 */
+    @NotBlank(message = "请选择所属库区")
     private String zoneCode;
+
+    /** 货架序号位数（1~3）：建货架时货架编码补零位数 */
+    @Min(value = 1, message = "货架序号位数至少 1")
+    @Max(value = 3, message = "货架序号位数最多 3")
+    private Integer shelfNoDigits;
 
     /** 名称是否默认等于编码（创建后可单独改名） */
     private Boolean nameFollowCode;

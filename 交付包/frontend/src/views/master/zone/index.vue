@@ -4,7 +4,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { zoneApi } from '@/api/zone'
 import { useWarehouses } from '@/composables/useOptions'
-import { ZONE_TYPES, type Zone, type ZoneSaveReq } from '@/types/domain'
+import { type Zone, type ZoneSaveReq } from '@/types/domain'
 import { useBatchDelete } from '@/composables/useBatchDelete'
 
 /* ---------------- 列表 ---------------- */
@@ -15,7 +15,6 @@ const { warehouses, currentWarehouse, currentWarehouseText } = useWarehouses()
 
 const query = reactive({
   keyword: '',
-  zoneType: '',
   status: '',
   page: 1,
   size: 10
@@ -42,7 +41,6 @@ function search() {
 
 function reset() {
   query.keyword = ''
-  query.zoneType = ''
   query.status = ''
   query.page = 1
   load()
@@ -55,18 +53,24 @@ const form = reactive<ZoneSaveReq>({
   code: '',
   name: '',
   warehouseCode: '',
-  zoneType: ZONE_TYPES[0],
   status: '启用',
   remark: ''
 })
 
-const rules: FormRules = {
-  code: [
-    { pattern: /^ZONE-[A-Z0-9-]{2,11}$/, message: '格式为 ZONE-大写字母数字，如 ZONE-A01；留空自动生成', trigger: 'blur' }
-  ],
-  name: [{ required: true, message: '请输入库区名称', trigger: 'blur' }],
-  zoneType: [{ required: true, message: '请选择库区类型', trigger: 'change' }]
-}
+/** 编码规则：新增必填，编辑时编码禁用不再校验 */
+const rules = computed<FormRules>(() => ({
+  code:
+    dialog.mode === 'create'
+      ? [
+          { required: true, message: '请输入库区编码', trigger: 'blur' },
+          { pattern: /^[A-Za-z0-9_-]{1,32}$/, message: '编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位', trigger: 'blur' }
+        ]
+      : [],
+  name: [
+    { required: true, message: '请输入库区名称', trigger: 'blur' },
+    { max: 64, message: '库区名称最多 64 位', trigger: 'blur' }
+  ]
+}))
 
 function openCreate() {
   dialog.mode = 'create'
@@ -75,7 +79,6 @@ function openCreate() {
     code: '',
     name: '',
     warehouseCode: currentWarehouse.value?.code || '',
-    zoneType: ZONE_TYPES[0],
     status: '启用',
     remark: ''
   })
@@ -90,7 +93,6 @@ function openEdit(row: Zone) {
     code: row.code,
     name: row.name,
     warehouseCode: row.warehouseCode,
-    zoneType: row.zoneType,
     status: row.status,
     remark: row.remark || ''
   })
@@ -184,22 +186,18 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
       <h1>库区管理
           <PageTip :width="480">
             <b>关联链：</b>仓库（t_warehouse.code）→ 库区（t_zone.warehouse_code）→ 货架（t_shelf.warehouse_code）→ 库位。
-            库区是仓库的下级分区，决定货架归属与巷道名推导；货架已改为只挂仓库，库区可空。<br />
-            <b>库区类型</b>进入策略配置（拣选区 / 补货区 / 充电区等决定调度候选），停用后不参与派单。
-            删除守卫：库区下存在货架或库位时拒绝删除（后端 2012 / 2013）。
+            库区是仓库的下级分区，决定货架归属与巷道名推导。<br />
+            停用后不参与派单。删除守卫：库区下存在货架或库位时拒绝删除（后端 2012 / 2013）。
           </PageTip></h1>
     </div>
 
     <div class="card">
       <div class="filter-bar" @keyup.enter="search">
-        <el-select v-model="query.zoneType" placeholder="库区类型：全部" clearable style="width: 130px">
-          <el-option v-for="t in ZONE_TYPES" :key="t" :label="t" :value="t" />
-        </el-select>
         <el-select v-model="query.status" placeholder="状态：全部" clearable style="width: 110px">
           <el-option label="启用" value="启用" />
           <el-option label="停用" value="停用" />
         </el-select>
-        <el-input v-model="query.keyword" placeholder="搜索库区编码 / 名称" clearable style="width: 200px" />
+        <el-input v-model="query.keyword" maxlength="64" placeholder="搜索库区编码 / 名称" clearable style="width: 200px" />
         <el-button @click="search">查询</el-button>
         <el-button @click="reset">重置</el-button>
 
@@ -222,7 +220,6 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-table-column prop="code" label="库区编码" width="120" />
         <el-table-column prop="name" label="库区名称" min-width="160" show-overflow-tooltip />
         <el-table-column prop="warehouseCode" label="所属仓库" width="120" />
-        <el-table-column prop="zoneType" label="库区类型" width="100" />
         <el-table-column prop="shelfCount" label="货架数" width="80" align="right" />
         <el-table-column prop="locationCount" label="库位数" width="80" align="right" />
         <el-table-column label="状态" width="86">
@@ -273,19 +270,19 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
       destroy-on-close
     >
       <el-form ref="formRef" :model="form" :rules="rules" label-width="96px">
-        <el-form-item label="库区编码" prop="code">
-          <el-input v-model="form.code" :disabled="dialog.mode === 'edit'" placeholder="留空按仓库自动生成" />
+        <el-form-item label="库区编码" prop="code" :required="dialog.mode === 'create'">
+          <el-input
+            v-model="form.code"
+            :disabled="dialog.mode === 'edit'"
+            maxlength="32"
+            placeholder="如 ZONE-A01，仅字母/数字/短横线/下划线"
+          />
         </el-form-item>
         <el-form-item label="库区名称" prop="name">
-          <el-input v-model="form.name" placeholder="如 A 区 · 拣选作业区" />
+          <el-input v-model="form.name" maxlength="64" placeholder="如 A 区 · 拣选作业区" />
         </el-form-item>
         <el-form-item label="所属仓库">
           <el-input :model-value="currentWarehouseText" disabled />
-        </el-form-item>
-        <el-form-item label="库区类型" prop="zoneType">
-          <el-select v-model="form.zoneType" style="width: 100%">
-            <el-option v-for="t in ZONE_TYPES" :key="t" :label="t" :value="t" />
-          </el-select>
         </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">
@@ -294,7 +291,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           </el-radio-group>
         </el-form-item>
         <el-form-item label="备注">
-          <el-input v-model="form.remark" type="textarea" :rows="2" placeholder="选填" />
+          <el-input v-model="form.remark" maxlength="255" show-word-limit type="textarea" :rows="2" placeholder="选填" />
         </el-form-item>
       </el-form>
       <template #footer>

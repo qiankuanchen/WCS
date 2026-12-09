@@ -140,3 +140,74 @@ backend/                                 43 个 Java 类 + pom + yml
 
 - 工程文件：`XX-V1.0-WorkBuddy.md/.json/.yaml/.sql`
 - 原型页面：`P{编号}_{页面名}.html`（不带版本号，避免链接失效）
+
+---
+
+## 八、架构增强（V1.1 新增）
+
+在原有「Spring Boot 3 + Vue 3 + MyBatis-Plus」之上补齐了四项生产级能力。
+
+### 8.1 鉴权：Spring Security + JWT
+
+| 项 | 说明 |
+|---|---|
+| 登录 | `POST /api/v1/auth/login` 返回 `{ token, expiresIn, user }` |
+| 令牌 | HS256，载荷含账号 / 姓名 / 角色，默认 8 小时，密钥用环境变量 `JWT_SECRET`（≥32 字节）覆盖 |
+| 请求 | 前端自动带 `Authorization: Bearer <token>`，401 自动清会话跳登录页 |
+| 放行 | `/api/v1/auth/login`、`/ws/**`、`/error` |
+| 关键安全点 | **操作人一律取自 JWT**，伪造 `X-Operator` 头不再能冒充他人（`OperatorHeader` 优先读 SecurityContext） |
+
+配置：`wcs.security.jwt.*`（`application.yml`）。
+
+### 8.2 数据库迁移：Flyway
+
+| 项 | 说明 |
+|---|---|
+| 脚本位置 | `backend/src/main/resources/db/migration/` |
+| V1 | 基线：06_DDL + policy-schema + 07_种子，共 **31 张表**，全部幂等 |
+| V2 | 调度引擎：`t_dispatch_run` + 派车策略默认值 |
+| 既有库 | `baseline-on-migrate=true` + `baseline-version=1`，首次启动标记为已执行，不动数据 |
+| 全新库 | 空库直接跑，从 V1 起逐版本建表并灌种子 |
+| 约定 | 改表一律新增 `V{n}__xxx.sql`，不改历史脚本；`validate-on-migrate=false` |
+
+### 8.3 实时推送：WebSocket + MQTT 双通道
+
+```
+业务变更 → RealtimePublisher
+              ├─ WebSocketChannel → /topic/{robot|task|robot-task|alert}  → 浏览器（STOMP）
+              └─ MqttChannel      → wcs/{robot|task|robot-task|alert}    → 上位机（MQTT）
+```
+
+| 项 | 说明 |
+|---|---|
+| WebSocket | STOMP over WS，端点 `/ws`，前端订阅后增量更新，不再靠轮询 |
+| MQTT | **内嵌 HiveMQ CE**，随应用启停，监听 `1883`，无需外部安装；正式环境可 `wcs.realtime.mqtt.enabled=false` 关掉改连外部 broker |
+| 容错 | 单通道异常不影响另一通道，也不影响业务；推送失败只记日志 |
+
+配置：`wcs.realtime.*`。前端模块：`src/api/realtime.ts`（`connectRealtime` / `subscribeRealtime`）。
+
+### 8.4 定时调度 + 自动派车引擎
+
+| 项 | 说明 |
+|---|---|
+| 触发 | `@Scheduled` 默认 15 秒一轮（`wcs.dispatch.interval-ms`），也支持手动触发 |
+| 开关 | **默认关闭**；配置 `wcs.dispatch.enabled` 或策略项 `dispatch_engine_enabled`，任一为 true 即生效 |
+| 口径 | 单趟任务数 = min(该型号载货位格数 × 每格容量系数, 硬上限 12, 候选任务数)——一期保守估算，不做三维装箱 |
+| 排序 | 优先级（紧急>普通）→ 截止时间近 → 接入时间早 |
+| 选车 | `run_state=空闲` 且 `online=1`，按 `dispatch_priority` 升序，且不能有未结束机器人任务 |
+| 防重 | 派车后该车转「调度中」；任务转「执行中」并累加 `robot_task_count`；每轮最多给每车派一趟 |
+| 留痕 | 每轮写 `t_dispatch_run`（取到任务数 / 选中车数 / 生成趟数 / 派发数 / 跳过原因 / 明细） |
+| 接口 | `GET /dispatch-engine/status`、`POST /dispatch-engine/run`、`PATCH /dispatch-engine/toggle`、`PATCH /dispatch-engine/params`、`GET /dispatch-engine/runs` |
+
+> 派车只由 WCS 生成机器人任务并落库；实际运动控制仍归上位机。二期接上位机 `capacity/check` 后，把截断依据换成返回的 `fitCount` 即可。
+
+### 8.5 数据库脚本执行注意
+
+用 `mariadb.exe` 执行含中文的 SQL 时**必须加** `--default-character-set=utf8mb4`，否则中文会被写成 `?`：
+
+```powershell
+mariadb -h127.0.0.1 -uroot -proot --default-character-set=utf8mb4 -e "source xxx.sql"
+```
+
+PowerShell 通过管道（`$sql | mariadb ...`）传中文必然乱码，改用上面的 `source` 方式。
+

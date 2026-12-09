@@ -6,7 +6,6 @@ export interface Warehouse {
   org?: string
   city?: string
   address?: string
-  warehouseType: string
   remark?: string
   status: '启用' | '停用'
   operator?: string
@@ -22,7 +21,6 @@ export interface Warehouse {
 export interface WarehouseQuery {
   keyword?: string
   status?: string
-  warehouseType?: string
   page: number
   size: number
 }
@@ -34,8 +32,6 @@ export interface WarehouseSaveReq {
   org?: string
   city?: string
   address?: string
-  /** 仓库类型：仅作数据记录，可留空 */
-  warehouseType?: string
   status?: '启用' | '停用'
   remark?: string
 }
@@ -46,11 +42,3 @@ export interface PageResult<T> {
   size: number
   records: T[]
 }
-
-/** 仓库类型：仅作数据记录，不参与任何业务判断 */
-export const WAREHOUSE_TYPES = [
-  '立体库 + 拣选区',
-  '多层货架库',
-  '缓存区 + 备件区',
-  '地堆'
-] as const

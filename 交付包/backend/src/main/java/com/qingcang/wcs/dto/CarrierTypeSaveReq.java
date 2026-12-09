@@ -1,6 +1,7 @@
 package com.qingcang.wcs.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
 
@@ -12,14 +13,14 @@ public class CarrierTypeSaveReq {
     private String code;
     @NotBlank(message = "类型名称不能为空")
     private String name;
+
+    /** 承载单位：整箱 / 整托，决定配了这条载具的机型能搬箱还是搬托 */
+    @Pattern(regexp = "整箱|整托", message = "承载单位只能是 整箱 / 整托")
+    private String cargoType;
+
     private String sizeMm;
-    @PositiveOrZero(message = "自重不能为负")
-    private BigDecimal selfWeightKg;
     @PositiveOrZero(message = "额定载重不能为负")
     private BigDecimal ratedLoadKg;
-    @PositiveOrZero(message = "适配库位数不能为负")
-    private Integer fitLocationSlots;
-    private String boxSpecs;
     private String status;
     private String remark;
 }

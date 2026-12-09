@@ -7,6 +7,7 @@ import com.qingcang.wcs.common.PageResult;
 import com.qingcang.wcs.dto.BatchDeleteReq;
 import com.qingcang.wcs.dto.ImportBatchSaveReq;
 import com.qingcang.wcs.dto.TaskImportResultVO;
+import com.qingcang.wcs.dto.TaskPoolStatsVO;
 import com.qingcang.wcs.dto.TaskSaveReq;
 import com.qingcang.wcs.dto.TaskStatsVO;
 import com.qingcang.wcs.dto.TaskVO;
@@ -55,6 +56,12 @@ public class TaskController {
         return ApiResult.ok(taskService.todayStats());
     }
 
+    /** 任务池顶部统计：只统计今日入池的订单，按任务状态分组，不跟随筛选条件 */
+    @GetMapping("/stats/pool")
+    public ApiResult<TaskPoolStatsVO> poolStats() {
+        return ApiResult.ok(taskService.poolStatsToday());
+    }
+
     @PostMapping
     public ApiResult<TaskVO> create(@RequestBody @Valid TaskSaveReq req,
                                     @RequestHeader(value = "X-Operator", defaultValue = "system") String operator) {
@@ -82,15 +89,9 @@ public class TaskController {
     @PostMapping("/import")
     public ApiResult<TaskImportResultVO> importExcel(@RequestPart("file") MultipartFile file,
                                                      @RequestParam(defaultValue = "false") boolean dryRun,
+                                                     @RequestParam(required = false) String remark,
                                                      @RequestHeader(value = "X-Operator", defaultValue = "system") String operator) {
-        return ApiResult.ok(taskService.importTasks(file, OperatorHeader.decode(operator), dryRun));
-    }
-
-    /** 重新回报上游系统（失败可重试，成功也允许重发，留痕） */
-    @PostMapping("/{taskNo}/report")
-    public ApiResult<TaskVO> report(@PathVariable String taskNo,
-                                    @RequestHeader(value = "X-Operator", defaultValue = "system") String operator) {
-        return ApiResult.ok(taskService.reportTask(taskNo, OperatorHeader.decode(operator)));
+        return ApiResult.ok(taskService.importTasks(file, OperatorHeader.decode(operator), dryRun, remark));
     }
 
     @PostMapping("/{taskNo}/cancel")

@@ -242,7 +242,7 @@ CREATE TABLE t_robot (
   warehouse_code  VARCHAR(16)  NOT NULL COMMENT '所属仓库 → t_warehouse.code',
   slots           INT          NOT NULL,
   serial_no       VARCHAR(64)  NOT NULL,
-  floor_area      VARCHAR(32)           COMMENT '所属楼层区域（如 1F A 巷）',
+  ip_address      VARCHAR(45)           COMMENT '设备 IP（非必填，IPv4/IPv6）',
   dispatch_priority INT        NOT NULL DEFAULT 50 COMMENT '派单优先级（数值越小越优先）',
   run_state       VARCHAR(8)   NOT NULL DEFAULT '空闲',
   job_state       VARCHAR(16),
@@ -394,8 +394,8 @@ CREATE TABLE t_robot_model (
   chassis_rotate_mm INT                 COMMENT '底盘旋转范围（直径 mm）',
   top_idle_mm      VARCHAR(24)           COMMENT '上装空闲范围，如 R≤680',
   top_work_mm      VARCHAR(24)           COMMENT '上装作业范围，如 R≤1850',
-  cargo_slots      INT          NOT NULL COMMENT '本体载货位',
   rated_load_kg    DECIMAL(8,2) NOT NULL COMMENT '额定载重',
+  cargo_scope      VARCHAR(16)  NOT NULL DEFAULT '整箱,整托' COMMENT '可承接承载单位：整箱/整托/整箱,整托（K200 只整箱，K1000 只整托）',
   speed_mps        DECIMAL(5,2)          COMMENT '运行速度 m/s',
   battery_ah       INT                   COMMENT '电池容量 Ah',
   charge_mode      VARCHAR(24)           COMMENT '自动对接接触式/自动对接无线/手动插枪/换电',
@@ -466,8 +466,10 @@ CREATE TABLE t_task (
   source           VARCHAR(24)  NOT NULL DEFAULT '上游系统 · WMS' COMMENT '上游系统 · WMS / 人工建单 / Excel 导入',
   task_type        VARCHAR(16)  NOT NULL COMMENT '拣货出库 / 补货入库 / 移库 / 盘点',
   location_code    VARCHAR(32)           COMMENT '作业点位 → t_location.code',
-  box_count        INT          NOT NULL DEFAULT 1,
-  priority         VARCHAR(4)   NOT NULL DEFAULT '中' COMMENT '高 / 中 / 低',
+  target_location_code VARCHAR(32)       COMMENT '目标库位（放货点）',
+  cargo_type       VARCHAR(8)   NOT NULL DEFAULT '整箱' COMMENT '承载单位：整箱 / 整托，决定可派机型',
+  box_count        INT          NOT NULL DEFAULT 1 COMMENT '件数明细：一件 = 1 箱或 1 托',
+  priority         VARCHAR(8)   NOT NULL DEFAULT '普通' COMMENT '紧急 / 普通，默认普通',
   deadline_time    DATETIME              COMMENT '截止时间 deadline：上游下发 / 导入带值才有，可空',
   access_time      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '接入时间',
   report_status    VARCHAR(16)  NOT NULL DEFAULT '未回报' COMMENT '已回报 / 未回报 / 回报失败',
@@ -518,6 +520,36 @@ CREATE TABLE t_robot_task (
   KEY idx_rt_task (task_no),
   KEY idx_rt_robot (robot_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='机器人任务：机器人侧执行记录';
+
+CREATE TABLE t_robot_subtask (
+  id             BIGINT      NOT NULL AUTO_INCREMENT,
+  subtask_no     VARCHAR(32) NOT NULL COMMENT '子任务号 RST-00009-02（主任务id + 序号）',
+  robot_task_id  BIGINT      NOT NULL COMMENT '→ t_robot_task.id（主键关联，重派换号不失联）',
+  wcs_no         VARCHAR(24)          COMMENT '→ t_task.task_no，冗余便于按订单追溯',
+  robot_code     VARCHAR(24) NOT NULL COMMENT '→ t_robot.code',
+  seq            INT         NOT NULL DEFAULT 1 COMMENT '主任务内执行顺序，从 1 开始',
+  subtask_type   VARCHAR(16) NOT NULL COMMENT '移动 / 取货 / 放货 / 盘点 / 充电 / 等待',
+  from_point     VARCHAR(64)          COMMENT '本段起点',
+  to_point       VARCHAR(64)          COMMENT '本段终点 / 作业点位',
+  payload        VARCHAR(255)         COMMENT '动作参数：库位、货架、箱数、目标电量等',
+  status         VARCHAR(16) NOT NULL DEFAULT '待执行' COMMENT '待执行 / 执行中 / 已完成 / 已跳过 / 已取消 / 异常',
+  start_at       DATETIME             COMMENT '实际开始时间',
+  end_at         DATETIME             COMMENT '实际结束时间',
+  cost_ms        INT                  COMMENT '耗时（毫秒）',
+  path_nodes     VARCHAR(255)         COMMENT '路径节点数 / 摘要（移动类）',
+  fail_reason    VARCHAR(255)         COMMENT '失败 / 跳过原因',
+  remark         VARCHAR(255),
+  operator       VARCHAR(32),
+  created_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_subtask_no (subtask_no),
+  UNIQUE KEY uk_subtask_seq (robot_task_id, seq),
+  KEY idx_sub_wcs (wcs_no),
+  KEY idx_sub_robot (robot_code),
+  KEY idx_sub_type (subtask_type),
+  KEY idx_sub_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='机器人子任务：主任务下的分步执行明细，界面不展示';
 
 CREATE TABLE t_job_log (
   id          BIGINT      NOT NULL AUTO_INCREMENT,
@@ -572,23 +604,24 @@ CREATE TABLE t_robot_status_log (
   KEY idx_rsl_level (level)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='机器人状态上报日志（P29）';
 
+-- 机器人自身库位（按型号定义载货位模板，同一型号的所有机器人共用这套布局）
+-- 位置三维：层 layer × 层内行 grid_row × 层内列 grid_col，支持「每层 2×2 / 1×2 / 2×3」这类分格
 CREATE TABLE t_self_slot (
-  slot_code   VARCHAR(32)  NOT NULL COMMENT 'SLF-RBT001-1-1',
+  slot_code   VARCHAR(40)  NOT NULL COMMENT 'SLF-RM001-1-1-1（型号去连字符-层-行-列）',
   wh_code     VARCHAR(16)  NOT NULL DEFAULT 'WH-01' COMMENT '所属仓库 → t_warehouse.code',
-  robot_code  VARCHAR(24)  NOT NULL COMMENT '→ t_robot.code',
-  model_code  VARCHAR(24)           COMMENT '→ t_robot_model.code',
-  layer       INT          NOT NULL COMMENT '层',
-  col         INT          NOT NULL COMMENT '列',
-  carrier_code VARCHAR(24)          COMMENT '当前载具 → t_carrier.code',
-  slot_status VARCHAR(8)   NOT NULL DEFAULT '空闲' COMMENT '空闲 / 占用 / 锁定',
+  model_code  VARCHAR(24)  NOT NULL COMMENT '→ t_robot_model.code（按型号，不按机器人）',
+  layer       INT          NOT NULL COMMENT '层号（第几层）',
+  grid_row    INT          NOT NULL DEFAULT 1 COMMENT '层内行号（每层分格的行）',
+  grid_col    INT          NOT NULL DEFAULT 1 COMMENT '层内列号（每层分格的列）',
   lock_rule   VARCHAR(24)  NOT NULL DEFAULT '取放箱时锁定' COMMENT '不锁定 / 取放箱时锁定 / 常驻锁定',
   remark      VARCHAR(255),
   operator    VARCHAR(32),
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (slot_code),
-  UNIQUE KEY uk_self_slot (robot_code, layer, col)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='机器人自身库位配置';
+  UNIQUE KEY uk_self_slot (model_code, layer, grid_row, grid_col),
+  KEY idx_self_slot_model (model_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='机器人自身库位配置（型号级载货位模板）';
 
 -- ---------------- 演进记录 ----------------
 -- 2026-11-30 库位台账不再维护「巡检状态」（建表语句已不含该列）

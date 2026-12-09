@@ -22,15 +22,21 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }
   },
   server: {
+    // 日常开发用 dev server（带 HMR 热更新），端口与原来一致，访问地址不变；
     // 0.0.0.0 = 监听全部网卡，同局域网的其它机器可通过本机 IP 访问
     host: '0.0.0.0',
-    port: 5173,
-    proxy: apiProxy
+    port: 4173,
+    strictPort: true,
+    proxy: apiProxy,
+    // 集中管理要监听的文件，避免 node_modules 变动触发无意义重载
+    watch: {
+      ignored: ['**/node_modules/**', '**/dist/**', '**/dist_snap/**']
+    }
   },
   preview: {
-    // 供局域网分享使用：跑 dist 生产产物，同样监听全部网卡并反代 /api
+    // 仅用于「生产产物」验收：跑 dist，端口让开 4173 避免与 dev server 冲突
     host: '0.0.0.0',
-    port: 4173,
+    port: 4180,
     proxy: apiProxy
   }
 })

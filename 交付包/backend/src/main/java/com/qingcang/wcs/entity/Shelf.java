@@ -31,6 +31,8 @@ public class Shelf {
     private Integer locLayerDigits;
     /** 库位编码列号位数（1~3） */
     private Integer locColDigits;
+    /** 库位编码中的货架序号位数（1~3），控制 LOC-{货架尾号}-层-列 的货架段补零 */
+    private Integer locShelfNoDigits;
     private String status;
     private String remark;
     private String operator;
@@ -43,6 +45,11 @@ public class Shelf {
 
     public int colDigits() {
         return locColDigits == null ? 2 : locColDigits;
+    }
+
+    /** 货架序号位数：LOC-{货架尾号}-层-列 里货架段的补零位数 */
+    public int shelfNoDigits() {
+        return locShelfNoDigits == null ? 2 : locShelfNoDigits;
     }
 
     /** 该层应有的作业高度：第一层为距地高度，往上按每层高度累加 */

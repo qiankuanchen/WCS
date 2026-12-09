@@ -18,7 +18,7 @@ public class JobLog {
     private String deviceCode;
     /** WCS 订单号，如 WCS-0043 → t_task.task_no */
     private String taskNo;
-    /** 机器人任务号，如 RTK-0099 → t_robot_task.task_no */
+    /** 机器人任务号（UID）→ t_robot_task.task_no */
     private String robotTaskNo;
     /** 任务 / 操作 / 设备 / 异常 */
     private String logType;

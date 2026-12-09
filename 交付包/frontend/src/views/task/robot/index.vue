@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { robotTaskApi } from '@/api/task'
 import { robotApi } from '@/api/robot'
+import { TASK_TYPE_OPTIONS } from '@/types/domain'
 import type { Robot, RobotTaskVO } from '@/types/domain'
 
 const route = useRoute()
@@ -25,7 +26,7 @@ const query = reactive({
 })
 
 const STATUS = ['待分派', '已分派', '执行中', '已挂起', '已完成', '人工完成', '已取消', '异常']
-const TASK_TYPES = ['移动', '拣货出库', '补货入库', '空箱回收']
+const TASK_TYPES = ['移动', ...TASK_TYPE_OPTIONS]
 
 const robots = ref<Robot[]>([])
 
@@ -131,14 +132,75 @@ function onCommand(cmd: string, row: RobotTaskVO) {
   if (cmd === 'resume') return act(row, '执行中')
   if (cmd === 'dispatch') return openDispatch(row)
   if (cmd === 'manual') return confirmAct(row, '人工完成', '人工完成会按已完成收尾，请确认现场已处理妥当。')
-  if (cmd === 'cancel') return confirmAct(row, '已取消', '取消后该机器人任务不再参与调度，且不可恢复。')
-  if (cmd === 'error') return confirmAct(row, '异常', '标记异常会记 ERROR 日志并挂起该任务，等待人工排查。')
+  if (cmd === 'cancel') return confirmAct(row, '已取消', '人工取消后该机器人任务不再参与调度，且不可恢复。')
 }
 
 /** 顶部统计：当前筛选结果的状态分布 */
 const stats = computed(() =>
   ['执行中', '已挂起', '异常'].map((s) => ({ label: s, value: rows.value.filter((r) => r.status === s).length, s }))
 )
+
+/* ---------------- 批量操作 ---------------- */
+const selection = ref<RobotTaskVO[]>([])
+const onSelectionChange = (list: RobotTaskVO[]) => {
+  selection.value = list
+}
+const batchBusy = ref(false)
+
+/** 已结束的任务不能批量操作，勾选里有多少是可操作的 */
+const operableSelection = computed(() => selection.value.filter((r) => !isTerminal(r.status)))
+
+/** 每个动作只接受特定来源状态：挂起→执行中，恢复→已挂起，人工收尾→任意未结束 */
+const SUSPEND_FROM = ['执行中']
+const RESUME_FROM = ['已挂起']
+const CLOSE_FROM = ['执行中', '已挂起', '待分派', '已分派', '异常']
+const countFrom = (from: string[]) => selection.value.filter((r) => from.includes(r.status)).length
+const suspendCount = computed(() => countFrom(SUSPEND_FROM))
+const resumeCount = computed(() => countFrom(RESUME_FROM))
+
+/** 批量动作：挂起 / 恢复 / 人工完成 / 人工取消 */
+async function batchAct(status: string, label: string, tip: string, from: string[]) {
+  if (!selection.value.length) {
+    ElMessage.warning('请先勾选要操作的机器人任务')
+    return
+  }
+  const targets = selection.value.filter((r) => from.includes(r.status))
+  if (!targets.length) {
+    ElMessage.warning(`勾选的任务中没有处于「${from.join(' / ')}」的，不能执行${label}`)
+    return
+  }
+  const skipped = selection.value.length - targets.length
+  try {
+    await ElMessageBox.confirm(
+      `${tip}\n\n本次将处理 ${targets.length} 条${skipped > 0 ? `（另有 ${skipped} 条状态不符会被跳过）` : ''}`,
+      `批量${label}`,
+      { type: 'warning', confirmButtonText: `确认${label}`, cancelButtonText: '取消' }
+    )
+  } catch {
+    return
+  }
+  batchBusy.value = true
+  try {
+    const res = await robotTaskApi.batchAct({
+      ids: targets.map((r) => r.id),
+      status
+    })
+    if (res.failCount > 0) {
+      const first = res.failures[0]
+      ElMessage.warning(
+        `成功 ${res.successCount} 条，失败 ${res.failCount} 条；首个失败：${first?.taskNo || first?.id} ${first?.reason}`
+      )
+    } else {
+      ElMessage.success(`批量${label}成功 ${res.successCount} 条`)
+    }
+    selection.value = []
+    await load()
+  } catch {
+    /* 提示已弹出 */
+  } finally {
+    batchBusy.value = false
+  }
+}
 
 onMounted(async () => {
   await Promise.all([load(), loadRobots()])
@@ -150,8 +212,13 @@ onMounted(async () => {
     <div class="page-head">
       <h1>机器人任务
         <PageTip>
-          机器人任务是调度派给单台设备的执行单元，一个机器人任务可承载多个 WCS 订单；
-        人工挂起 / 恢复 / 重派 / 人工完成都会回写任务池并记一条作业日志。
+          机器人任务是调度派给单台设备的执行单元，一个机器人任务可承载多个 WCS 订单。<br />
+          <b>行操作：</b>执行中可「挂起」，已挂起可「恢复」，待分派 / 已分派可「派发」。<br />
+          <b>批量操作：</b>勾选多行后可批量挂起 / 恢复 / 人工完成 / 人工取消。
+          各按钮只处理状态匹配的行：挂起仅对「执行中」，恢复仅对「已挂起」，人工完成 / 取消对任意未结束任务；
+          按钮数字是该状态的可处理条数，不匹配的行会自动跳过。<br />
+          <b>更多：</b>仅提供两个人工收尾动作——「人工完成」按已完成收尾；「人工取消」结束该任务且不可恢复。
+          两者都会回写任务池并记一条作业日志。
         </PageTip></h1>
     </div>
 
@@ -195,13 +262,48 @@ onMounted(async () => {
         </el-select>
         <el-button @click="search">查询</el-button>
         <el-button @click="reset">重置</el-button>
+
+        <div class="action-bar">
+          <el-button
+            :disabled="!suspendCount"
+            :loading="batchBusy"
+            @click="batchAct('已挂起', '挂起', '挂起后机器人停止执行，可再恢复。', SUSPEND_FROM)"
+          >
+            批量挂起{{ suspendCount ? `（${suspendCount}）` : '' }}
+          </el-button>
+          <el-button
+            :disabled="!resumeCount"
+            :loading="batchBusy"
+            @click="batchAct('执行中', '恢复', '恢复后任务回到执行中，继续由机器人执行。', RESUME_FROM)"
+          >
+            批量恢复{{ resumeCount ? `（${resumeCount}）` : '' }}
+          </el-button>
+          <el-button
+            type="primary"
+            plain
+            :disabled="!operableSelection.length"
+            :loading="batchBusy"
+            @click="batchAct('人工完成', '人工完成', '人工完成会按已完成收尾，请确认现场已处理妥当。', CLOSE_FROM)"
+          >
+            批量人工完成
+          </el-button>
+          <el-button
+            type="danger"
+            plain
+            :disabled="!operableSelection.length"
+            :loading="batchBusy"
+            @click="batchAct('已取消', '人工取消', '人工取消后任务不再参与调度，且不可恢复。', CLOSE_FROM)"
+          >
+            批量人工取消
+          </el-button>
+        </div>
       </div>
 
-      <el-table v-loading="loading" :data="rows" border>
-        <el-table-column label="机器人任务号" width="140">
+      <el-table v-loading="loading" :data="rows" border @selection-change="onSelectionChange">
+        <el-table-column type="selection" width="44" :selectable="(row: RobotTaskVO) => !isTerminal(row.status)" />
+        <el-table-column label="机器人任务号" width="280">
           <template #default="{ row }">
-            <span class="mono">{{ row.taskNo }}</span>
-            <span class="sub"> · {{ row.seq ?? 1 }}</span>
+            <span class="mono" :title="row.taskNo">{{ row.taskNo }}</span>
           </template>
         </el-table-column>
         <el-table-column label="WCS 订单号" width="120">
@@ -209,18 +311,20 @@ onMounted(async () => {
             <span class="mono">{{ row.wcsNo || '—' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="执行机器人" width="130">
+        <el-table-column label="执行机器人" width="110">
           <template #default="{ row }">
             <span v-if="row.robotCode" class="mono">{{ row.robotCode }}</span>
             <span v-else class="sub">待分派</span>
-            <div v-if="row.robotName" class="sub">{{ row.robotName }}</div>
           </template>
         </el-table-column>
         <el-table-column prop="taskType" label="任务类型" width="100" />
-        <el-table-column label="起点 → 终点" min-width="180">
+        <el-table-column label="起点" min-width="130" show-overflow-tooltip>
           <template #default="{ row }">
             <span class="mono">{{ row.fromPoint || '—' }}</span>
-            <span class="sub"> → </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="终点" min-width="130" show-overflow-tooltip>
+          <template #default="{ row }">
             <span class="mono">{{ row.toPoint || '—' }}</span>
           </template>
         </el-table-column>
@@ -235,7 +339,7 @@ onMounted(async () => {
         <el-table-column label="完成时间" width="140">
           <template #default="{ row }">{{ fmt(row.finishAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="130" fixed="right">
           <template #default="{ row }">
             <template v-if="!isTerminal(row.status)">
               <el-button v-if="row.status === '执行中'" link type="warning" :loading="busy === row.id" @click="onCommand('hang', row)">
@@ -251,10 +355,8 @@ onMounted(async () => {
                 <el-button link type="primary">更多</el-button>
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item command="dispatch">重派机器人</el-dropdown-item>
                     <el-dropdown-item command="manual">人工完成</el-dropdown-item>
-                    <el-dropdown-item command="error">标记异常</el-dropdown-item>
-                    <el-dropdown-item command="cancel" divided>取消任务</el-dropdown-item>
+                    <el-dropdown-item command="cancel">人工取消</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
@@ -278,7 +380,7 @@ onMounted(async () => {
       </div>
     </div>
 
-    <el-dialog v-model="dispatch.visible" title="派发 / 重派机器人" width="440px">
+    <el-dialog v-model="dispatch.visible" title="派发机器人" width="440px">
       <div v-if="dispatch.row" class="sub" style="margin-bottom: 12px">
         机器人任务 <span class="mono">{{ dispatch.row.taskNo }}</span>
         <template v-if="dispatch.row.wcsNo"> · WCS {{ dispatch.row.wcsNo }}</template>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 运营仪表盘 V0.1</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">运营仪表盘</p>
+  <p class="cover-meta">文档编号：PRD-12　　版本：V0.1</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-04</p>
+  <p class="cover-meta">适用范围：仪表盘 › 运营仪表盘</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位</a></li>
+    <li><a href="#section-2">二、指标口径</a></li>
+    <li><a href="#section-3">三、明细卡</a></li>
+    <li><a href="#section-4">四、交互与刷新</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位</h1>
+<p>运营仪表盘是登录后的默认落地页，用于回答三个问题：车队当前是否健康、任务完成得怎么样、故障集中在哪。页面由四个指标卡与五张明细卡组成，全部只读，不提供数据修改入口。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/dashboard-list.png" alt="图 1　运营仪表盘" width="440"></p>
+<p class="fig-cap">图 1　运营仪表盘</p>
+<p>所有统计口径以机器人任务为最小统计单元，订单任务仅用于「任务统计」卡的类型与来源分布。统计区间可选今日、近 7 日、近 30 日与自定义区间，区间变化后全部卡片同步重算。</p>
+
+<h1 id="section-2">二、指标口径</h1>
+<p>指标口径是本页的核心，四个 KPI 的分母各不相同，混用会直接导致管理判断偏差。</p>
+<table>
+<caption>表 1　KPI 口径</caption>
+<thead><tr><th style="width:18%">指标</th><th style="width:38%">计算式</th><th>副行信息</th></tr></thead>
+<tbody>
+<tr><td>在册机器人</td><td>机器人台账台数（快照，不受区间影响）</td><td>在线 N 台 · 离线 N 台 · 低电 N 台（电量低于 20%）</td></tr>
+<tr><td>使用率（时长）</td><td>（作业中 + 调度中 + 充电）累计时长 ÷（忙 + 闲）累计时长</td><td>忙 N 小时 · 闲 N 小时 · 区间累计；离线与异常不计入分母</td></tr>
+<tr><td>任务完成率</td><td>（已完成 + 人工完成）÷ 区间机器人任务数</td><td>完成 + 人工 N / 机器人任务 N 条</td></tr>
+<tr><td>任务故障率</td><td>异常任务数 ÷ 机器人任务数</td><td>异常 N 条 / 机器人任务 N 条</td></tr>
+</tbody>
+</table>
+<p>三条口径约定需明确：使用率把充电计入「忙」，因为充电占用桩位与场地；离线与异常不计入分母，避免拉低车队利用率；完成率把人工完成计入分子，因为人工收尾同样产生了产出。</p>
+
+<h1 id="section-3">三、明细卡</h1>
+<table>
+<caption>表 2　五张明细卡</caption>
+<thead><tr><th style="width:18%">卡片</th><th style="width:26%">图表形式</th><th>内容与判读</th></tr></thead>
+<tbody>
+<tr><td>状态 · 电量 · 注册</td><td>柱状图 + 分段条</td><td>柱为当前时刻运行态分布（实时快照）；下方为电量分段与机型注册数量，用于判断运力结构与电池健康度。</td></tr>
+<tr><td>使用率 · 闲忙（时长累计）</td><td>堆叠条 + 明细</td><td>统计区间内每台机器人各运行态的持续时长累计；忙为作业中、调度中、充电，闲为空闲，离线与异常单列，用于识别长期闲置或长期占用的设备。</td></tr>
+<tr><td>任务统计</td><td>环形图 + 两组条形</td><td>统计区间内的 WCS 订单；环图为任务类型占比（拣货出库、补货入库、空箱回收），下方为回报状态与任务来源分布，用于核对上游对账与来源结构。</td></tr>
+<tr><td>机器人任务</td><td>状态条形</td><td>已完成、人工完成、已取消按区间累计；执行中、待分派、挂起取区间内出现过的状态，用于判断在制量与积压。</td></tr>
+<tr><td>故障率 · 趋势</td><td>折线 + 数值</td><td>曲线为区间内每日异常任务数，配合顶部故障率判断故障是偶发还是持续劣化。</td></tr>
+</tbody>
+</table>
+<p>每张卡右上角提供「详情」入口，点击打开 840 px 弹窗，展示该指标的明细表；弹窗只读，底部提供关闭。卡片与详情使用同一份数据源，不会出现汇总与明细不一致。</p>
+
+<h1 id="section-4">四、交互与刷新</h1>
+<p><strong>区间切换。</strong>页头提供今日、近 7 日、近 30 日与自定义四个选项。今日按自然日 00:00 起算；近 7 日含当天共 7 天；近 30 日含当天共 30 天；自定义按所选起止日期，左闭右开。切换区间不刷新页面，仅重新拉取数据。</p>
+<p><strong>自动刷新。</strong>页面每 5 s 静默拉取一次，只更新数值与图表，不重置当前区间、不关闭已打开的详情弹窗。因此看板可长时间挂在现场大屏上，无需人工刷新。</p>
+<p><strong>空数据处理。</strong>区间内无机器人任务时，完成率与故障率显示为破折号而非 0%，避免被误读为「全部失败」；图表区显示空状态提示。</p>
+<p><strong>数据边界。</strong>页面数据受当前仓库上下文与用户可见范围约束，切换顶栏仓库后所有卡片按新仓库重算；无可见仓库权限时展示空状态，不显示其他仓库数据。</p>
+
+</section>
+</body>
+</html>

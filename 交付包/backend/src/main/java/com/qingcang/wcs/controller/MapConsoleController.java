@@ -41,6 +41,16 @@ public class MapConsoleController {
         return ApiResult.ok(mapConsoleService.togglePoint(code, disabled, versionId));
     }
 
+    /** 充电桩点位在线 / 离线：与充电桩基础数据的 status 联动 */
+    @PostMapping("/piles/{code}/online")
+    public ApiResult<MapConsoleVO.Point> setPileOnline(@PathVariable String code,
+                                                       @RequestParam boolean online,
+                                                       @RequestParam(required = false) Long versionId,
+                                                       @RequestHeader(value = "X-Operator", defaultValue = "system") String operator) {
+        return ApiResult.ok(mapConsoleService.setPileOnline(code, online, versionId,
+                OperatorHeader.decode(operator)));
+    }
+
     /** 机器人抽屉「手动调度」：点位下发 / 充电下发 */
     @PostMapping("/robots/{code}/dispatch")
     public ApiResult<Map<String, Object>> dispatchRobot(@PathVariable String code,

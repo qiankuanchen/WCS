@@ -66,6 +66,8 @@ function reset() {
 }
 
 const fmt = (t?: string) => (t ? t.replace('T', ' ').slice(0, 19) : '—')
+/** 机器人任务号是 32 位 UID，列表里截断显示，完整值放 title 悬浮 */
+const shortNo = (s: string) => (s.length > 12 ? `${s.slice(0, 10)}…` : s)
 
 function levelType(l?: string) {
   if (l === 'ERROR') return 'danger'
@@ -95,7 +97,8 @@ onMounted(load)
       <h1>作业日志查询
         <PageTip :width="520">
           <b>两个号别混：</b>「订单号（WCS）」是任务池的 WCS 订单，如 <code>WCS-0043</code>；
-          「机器人任务号」是派给本体执行的 RTK 号，如 <code>RTK-0099</code>。两者可同时存在，按需检索。<br />
+          「机器人任务号」是派给本体执行的 UID（32 位十六进制，如 <code>3F2504E04F8911D39A0C0305E82C3301</code>）。
+          两者可同时存在，按需检索。<br />
           <b>检索：</b>关键字同时匹配内容 / 订单号 / 机器人任务号 / 机器人编码；下拉均可直接输入模糊筛选，筛选栏内按回车即查询。<br />
           <b>只读：</b>日志为流水，不可修改与删除。
         </PageTip></h1>
@@ -158,8 +161,11 @@ onMounted(load)
         <el-table-column label="订单号（WCS）" width="130">
           <template #default="{ row }"><span class="mono">{{ row.taskNo || '—' }}</span></template>
         </el-table-column>
-        <el-table-column label="机器人任务号" width="120">
-          <template #default="{ row }"><span class="mono">{{ row.robotTaskNo || '—' }}</span></template>
+        <el-table-column label="机器人任务号" width="150">
+          <template #default="{ row }">
+            <span v-if="row.robotTaskNo" class="mono" :title="row.robotTaskNo">{{ shortNo(row.robotTaskNo) }}</span>
+            <span v-else>—</span>
+          </template>
         </el-table-column>
         <el-table-column prop="logType" label="日志类型" width="110" />
         <el-table-column label="级别" width="90">

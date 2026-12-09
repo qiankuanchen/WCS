@@ -43,11 +43,16 @@ public class TaskExcelService {
     }
 
     private static final List<Column> COLUMNS = List.of(
-            new Column("taskNo", "WCS 订单号", 14, false, "留空由系统按 WCS-0001 顺序生成；填写则必须是 WCS-数字且未使用"),
-            new Column("taskType", "任务类型", 12, true, "拣货出库 / 补货入库 / 空箱回收 / 移库 / 盘点"),
-            new Column("locationCode", "作业库位", 20, true, "必须是库位管理中已存在的库位编码，如 LOC-A01-01-01"),
-            new Column("boxCount", "箱数", 8, false, "1 ~ 999 的整数，留空按 1"),
-            new Column("priority", "优先级", 8, false, "高 / 中 / 低，留空按「中」"),
+            new Column("taskNo", "WCS 订单号", 22, false, "留空由系统按「WCS+类型+8位日期+5位流水」生成，如 WCSPK2026120800001；填写则需符合该格式且未使用"),
+            new Column("taskType", "任务类型", 14, true,
+                    "整箱出库 / 整箱入库 / 整托出库 / 整托入库 / 单品拆码垛 / 混合拆码垛 / 整箱移库 / 整托移库 / 定向供包投线"),
+            new Column("locationCode", "作业库位", 20, true, "取货点。必须是库位管理中已存在的库位编码，如 LOC-A01-01-01"),
+            new Column("targetLocationCode", "目标库位", 20, true, "放货点。必须是已存在的库位编码，且不能与作业库位相同"),
+            new Column("cargoType", "承载单位", 10, false, "整箱 / 整托，留空按整箱。整托任务只能派给支持整托的机型"),
+            new Column("unitWeightKg", "单件重量(kg)", 13, false, "选填，整箱或整托的单件重量；用于派车时按机型载重校核"),
+            new Column("spec", "规格", 20, false, "选填，箱规或托盘尺寸，如 600×400×300 / 1200×1000×1200"),
+            new Column("boxCount", "件数", 8, false, "1 ~ 999 的整数，留空按 1；单位随承载单位（箱或托）"),
+            new Column("priority", "优先级", 8, false, "紧急 / 普通，留空按「普通」"),
             new Column("deadlineTime", "截止时间", 20, false, "选填，格式 yyyy-MM-dd HH:mm:ss，留空表示上游未指定"),
             new Column("externalNo", "外部单号", 22, false, "选填，上游单据号，便于对账"),
             new Column("remark", "备注", 26, false, "选填")
@@ -65,7 +70,24 @@ public class TaskExcelService {
             Map.entry("作业点位", "locationCode"),
             Map.entry("库位编码", "locationCode"),
             Map.entry("库位", "locationCode"),
+            Map.entry("目标库位", "targetLocationCode"),
+            Map.entry("放货库位", "targetLocationCode"),
+            Map.entry("目的库位", "targetLocationCode"),
+            Map.entry("承载单位", "cargoType"),
+            Map.entry("整箱整托", "cargoType"),
+            Map.entry("箱托", "cargoType"),
+            Map.entry("单件重量(kg)", "unitWeightKg"),
+            Map.entry("单件重量", "unitWeightKg"),
+            Map.entry("整箱整托重量", "unitWeightKg"),
+            Map.entry("重量", "unitWeightKg"),
+            Map.entry("重量kg", "unitWeightKg"),
+            Map.entry("规格", "spec"),
+            Map.entry("载具编号", "carrierCode"),
+            Map.entry("载具", "carrierCode"),
+            Map.entry("箱规", "spec"),
+            Map.entry("尺寸", "spec"),
             Map.entry("箱数", "boxCount"),
+            Map.entry("件数", "boxCount"),
             Map.entry("优先级", "priority"),
             Map.entry("截止时间", "deadlineTime"),
             Map.entry("截止时间deadline", "deadlineTime"),
@@ -94,16 +116,20 @@ public class TaskExcelService {
                 sheet.setColumnWidth(i, c.width() * 256);
             }
 
-            // 示例行：给人看格式，导入时按行处理，删不删都行（看清说明）
+            // 示例行：按 COLUMNS 顺序逐列填，下标必须与列定义严格对应
             Row sample = sheet.createRow(1);
-            sample.createCell(0).setCellValue("");
-            sample.createCell(1).setCellValue("拣货出库");
-            sample.createCell(2).setCellValue("LOC-A01-01-01");
-            sample.createCell(3).setCellValue(1);
-            sample.createCell(4).setCellValue("中");
-            sample.createCell(5).setCellValue("2026-12-05 18:00:00");
-            sample.createCell(6).setCellValue("WO-20261205-0001");
-            sample.createCell(7).setCellValue("示例行，导入前请删除");
+            sample.createCell(0).setCellValue("");                       // WCS 订单号（留空自动生成）
+            sample.createCell(1).setCellValue("整箱出库");                // 任务类型
+            sample.createCell(2).setCellValue("LOC-A01-01-01");          // 作业库位（取货点）
+            sample.createCell(3).setCellValue("LOC-A01-01-02");          // 目标库位（放货点）
+            sample.createCell(4).setCellValue("整箱");                    // 承载单位
+            sample.createCell(5).setCellValue(12.5);                     // 单件重量(kg)
+            sample.createCell(6).setCellValue("600×400×300");            // 规格
+            sample.createCell(7).setCellValue(1);                        // 件数
+            sample.createCell(8).setCellValue("普通");                    // 优先级
+            sample.createCell(9).setCellValue("2026-12-05 18:00:00");     // 截止时间
+            sample.createCell(10).setCellValue("WO-20261205-0001");       // 外部单号
+            sample.createCell(11).setCellValue("示例行，导入前请删除");     // 备注
 
             Sheet notes = wb.createSheet("填写说明");
             Row n0 = notes.createRow(0);
@@ -280,6 +306,11 @@ public class TaskExcelService {
             case "taskNo" -> item.setTaskNo(v);
             case "taskType" -> item.setTaskType(v);
             case "locationCode" -> item.setLocationCode(v);
+            case "targetLocationCode" -> item.setTargetLocationCode(v);
+            case "cargoType" -> item.setCargoType(v);
+            case "unitWeightKg" -> item.setUnitWeightKg(v);
+            case "spec" -> item.setSpec(v);
+            case "carrierCode" -> item.setCarrierCode(v);
             case "boxCount" -> item.setBoxCount(v);
             case "priority" -> item.setPriority(v);
             case "deadlineTime" -> item.setDeadlineTime(v);

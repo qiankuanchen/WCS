@@ -1,21 +1,27 @@
 package com.qingcang.wcs.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.qingcang.wcs.common.BizException;
 import com.qingcang.wcs.common.ErrCode;
 import com.qingcang.wcs.common.PageResult;
+import com.qingcang.wcs.dto.StockAdjustReq;
 import com.qingcang.wcs.dto.StockVO;
 import com.qingcang.wcs.entity.CarrierType;
+import com.qingcang.wcs.entity.JobLog;
 import com.qingcang.wcs.entity.Stock;
 import com.qingcang.wcs.entity.Zone;
 import com.qingcang.wcs.mapper.CarrierTypeMapper;
+import com.qingcang.wcs.mapper.JobLogMapper;
 import com.qingcang.wcs.mapper.StockMapper;
 import com.qingcang.wcs.mapper.ZoneMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
@@ -32,6 +38,107 @@ public class StockService {
     private final StockMapper stockMapper;
     private final CarrierTypeMapper carrierTypeMapper;
     private final ZoneMapper zoneMapper;
+    private final JobLogMapper jobLogMapper;
+
+    /**
+     * 库存人工调整：盘盈增加箱数，盘亏减少箱数。
+     * <ul>
+     *   <li>盘亏数量不能大于当前箱数</li>
+     *   <li>调整后箱数为 0 时，库存转为「空闲」并清空载具与物料（该库位实际已空）</li>
+     *   <li>每次调整写一条作业日志，记录调整前后箱数</li>
+     * </ul>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public StockVO adjust(StockAdjustReq req, String operator) {
+        String locCode = req.getLocationCode().trim();
+        Stock s = stockMapper.selectOne(new LambdaQueryWrapper<Stock>().eq(Stock::getLocationCode, locCode));
+        if (s == null) {
+            throw BizException.of(ErrCode.STOCK_NOT_FOUND, "库位 " + locCode + " 没有库存记录，请先在库位中建立库存");
+        }
+        boolean gain = "盘盈".equals(req.getAdjustType());
+        int before = s.getBoxCount() == null ? 0 : s.getBoxCount();
+        int delta = req.getBoxCount();
+        int after = gain ? before + delta : before - delta;
+        if (after < 0) {
+            throw BizException.of(ErrCode.PARAM_INVALID,
+                    "盘亏 " + delta + " 箱超过当前库存 " + before + " 箱，请重新填写");
+        }
+        if (delta == 0) {
+            throw BizException.of(ErrCode.PARAM_INVALID, "调整箱数必须大于 0");
+        }
+
+        Stock patch = new Stock();
+        patch.setId(s.getId());
+        patch.setBoxCount(after);
+        patch.setLastChange(LocalDateTime.now());
+        if (after == 0) {
+            // 库存清零：库位回到空闲，载具与物料随之清空，避免留下无箱数的占用行
+            patch.setStockStatus("空闲");
+            patch.setCarrierCode(null);
+            patch.setCarrierType(null);
+            patch.setMaterialCode(null);
+            patch.setInTime(null);
+        }
+        // updateById 会忽略 null，清零场景需显式置空
+        if (after == 0) {
+            stockMapper.update(null, new LambdaUpdateWrapper<Stock>()
+                    .eq(Stock::getId, s.getId())
+                    .set(Stock::getBoxCount, 0)
+                    .set(Stock::getStockStatus, "空闲")
+                    .set(Stock::getCarrierCode, null)
+                    .set(Stock::getCarrierType, null)
+                    .set(Stock::getMaterialCode, null)
+                    .set(Stock::getInTime, null)
+                    .set(Stock::getLastChange, LocalDateTime.now()));
+        } else {
+            stockMapper.updateById(patch);
+        }
+
+        appendAdjustLog(locCode, gain, before, after, delta, req.getRemark(), operator);
+
+        Map<String, String> typeNames = typeNameMap(
+                java.util.Collections.singletonList(s.getCarrierType()));
+        Map<String, String> zoneNames = typeNameMapZone(s.getZoneCode());
+        Stock fresh = stockMapper.selectById(s.getId());
+        StockVO vo = new StockVO();
+        vo.setId(fresh.getId());
+        vo.setLocationCode(fresh.getLocationCode());
+        vo.setWarehouseCode(fresh.getWarehouseCode());
+        vo.setZoneCode(fresh.getZoneCode());
+        vo.setZoneName(zoneNames.get(fresh.getZoneCode()));
+        vo.setCarrierCode(fresh.getCarrierCode());
+        vo.setCarrierType(fresh.getCarrierType());
+        vo.setCarrierTypeName(typeNames.get(fresh.getCarrierType()));
+        vo.setMaterialCode(fresh.getMaterialCode());
+        vo.setBoxCount(fresh.getBoxCount());
+        vo.setInTime(fresh.getInTime());
+        vo.setStockStatus(fresh.getStockStatus());
+        vo.setSource(fresh.getSource());
+        vo.setLastChange(fresh.getLastChange());
+        return vo;
+    }
+
+    private Map<String, String> typeNameMapZone(String zoneCode) {
+        return zoneNameMap(zoneCode == null ? List.of() : List.of(zoneCode));
+    }
+
+    /** 调整留痕：写入作业日志，便于库存对账时追溯是谁、什么时候、改了多少 */
+    private void appendAdjustLog(String locCode, boolean gain, int before, int after,
+                                 int delta, String remark, String operator) {
+        JobLog lg = new JobLog();
+        lg.setLogTime(LocalDateTime.now());
+        lg.setLogType("操作");
+        lg.setLevel("INFO");
+        lg.setContent(String.format("库存人工调整（%s）库位 %s：%d 箱 → %d 箱（%s %d 箱）%s",
+                gain ? "盘盈" : "盘亏", locCode, before, after,
+                gain ? "+" : "-", delta,
+                StringUtils.hasText(remark) ? "；备注：" + remark.trim() : ""));
+        lg.setSource("WCS");
+        lg.setDetail("locationCode=" + locCode + ";type=" + (gain ? "盘盈" : "盘亏")
+                + ";before=" + before + ";after=" + after + ";delta=" + delta);
+        lg.setOperator(operator);
+        jobLogMapper.insert(lg);
+    }
 
     public PageResult<StockVO> page(String keyword, String stockStatus, String carrierType,
                                     String zoneCode, long page, long size) {

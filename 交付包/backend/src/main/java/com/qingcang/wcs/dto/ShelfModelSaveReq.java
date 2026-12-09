@@ -10,15 +10,14 @@ import lombok.Data;
 
 @Data
 public class ShelfModelSaveReq {
-    @Pattern(regexp = "^[A-Z]{2,3}-[A-Z]$", message = "型号编码格式为 2~3 位大写字母 + 短横线 + 1 位字母，如 SH-A")
+    /** 类型编码：必填，只校验特殊字符（字母 / 数字 / 短横线），长度上限 16 */
+    @NotBlank(message = "类型编码不能为空")
+    @Pattern(regexp = "^[A-Za-z0-9_-]{1,32}$", message = "类型编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位")
     private String code;
 
     @NotBlank(message = "型号名称不能为空")
     @Size(max = 64, message = "型号名称不超过 64 字")
     private String name;
-
-    @Pattern(regexp = "^(料箱式|托盘式|流利式|地堆)$", message = "结构形式只能是 料箱式/托盘式/流利式/地堆")
-    private String modelStyle;
 
     @NotNull(message = "默认层数不能为空")
     @Min(value = 1, message = "默认层数至少 1")

@@ -14,7 +14,6 @@ public class ShelfModel {
     @TableId(value = "code", type = IdType.INPUT)
     private String code;
     private String name;
-    private String modelStyle;
     private Integer layers;
     @TableField("columns_")
     private Integer columns;

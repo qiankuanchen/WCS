@@ -74,12 +74,6 @@ public class ShelfController {
         return ApiResult.ok(shelfService.changeStatus(code, body.get("status"), OperatorHeader.decode(operator)));
     }
 
-    /** 为已有货架补生成库位（按 层 × 列，已存在跳过），返回新增条数 */
-    @PostMapping("/{code}/generate-locations")
-    public ApiResult<Integer> generateLocations(@PathVariable String code) {
-        return ApiResult.ok(shelfService.generateLocations(code));
-    }
-
     @DeleteMapping("/{code}")
     public ApiResult<Void> delete(@PathVariable String code) {
         shelfService.delete(code);

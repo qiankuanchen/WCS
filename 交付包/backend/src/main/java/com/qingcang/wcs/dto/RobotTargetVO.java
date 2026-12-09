@@ -5,7 +5,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** 目标对象配置视图：本体载货位 / 额定载重取自型号，避免前端二次请求 */
+/** 目标对象配置视图：额定载重取自型号，避免前端二次请求 */
 @Data
 public class RobotTargetVO {
     private Long id;
@@ -13,7 +13,8 @@ public class RobotTargetVO {
     private String modelName;
     private String carrierTypeCode;
     private String carrierTypeName;
-    private Integer cargoSlots;
+    /** 承载单位：整箱 / 整托（取自载具类型），决定该型号能搬箱还是搬托 */
+    private String cargoType;
     private BigDecimal ratedLoadKg;
     private String status;
     private String remark;

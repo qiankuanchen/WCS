@@ -5,22 +5,24 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/**
+ * 库区新增 / 编辑。
+ * 编码只在新增时必填（编辑时编码不可改，请求里可不带）；
+ * 用不用分组由 Controller 决定：新增调用会额外校验 code，编辑走 @Valid 只校验基础字段。
+ */
 @Data
 public class ZoneSaveReq {
-    /** 新增可空（留空由服务端按仓库生成 ZONE-xxx），编辑忽略 */
-    @Pattern(regexp = "^ZONE-[A-Z0-9-]{2,11}$", message = "库区编码格式为 ZONE-大写字母数字，如 ZONE-A01")
+
+    /** 库区编码：只校验特殊字符（字母 / 数字 / 短横线 / 下划线） */
+    @Pattern(regexp = "^[A-Za-z0-9_-]{1,32}$", message = "库区编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位")
     private String code;
 
     @NotBlank(message = "库区名称不能为空")
     @Size(max = 64, message = "库区名称不超过 64 字")
     private String name;
 
+    @NotBlank(message = "请选择所属仓库")
     private String warehouseCode;
-
-    @NotBlank(message = "库区类型不能为空")
-    @Pattern(regexp = "^(拣选区|补货区|存储区|暂存区|充电区|缓存区|待检区)$",
-             message = "库区类型只能是 拣选区/补货区/存储区/暂存区/充电区/缓存区/待检区")
-    private String zoneType;
 
     @Pattern(regexp = "启用|停用", message = "状态只能是 启用 / 停用")
     private String status;

@@ -97,6 +97,7 @@ public final class ErrCode {
     public static final int SELF_SLOT_OCCUPIED = 2116;
 
     public static final int NO_PERMISSION = 4030;
+    public static final int API_NOT_FOUND = 4044;
     public static final int CONCURRENT_MODIFIED = 4090;
     public static final int SYSTEM_ERROR = 5000;
 }

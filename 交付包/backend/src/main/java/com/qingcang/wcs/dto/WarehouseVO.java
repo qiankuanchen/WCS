@@ -12,7 +12,6 @@ public class WarehouseVO {
     private String org;
     private String city;
     private String address;
-    private String warehouseType;
     private String remark;
     private String status;
     private String operator;

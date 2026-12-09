@@ -2,16 +2,13 @@
 import PageTip from '@/components/PageTip.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { carrierApi, carrierTypeApi } from '@/api/carrier'
+import { carrierTypeApi } from '@/api/carrier'
 import type { CarrierType, CarrierTypeSaveReq } from '@/types/domain'
 import { useBatchDelete } from '@/composables/useBatchDelete'
 
 const loading = ref(false)
 const rows = ref<CarrierType[]>([])
 const query = reactive({ keyword: '', status: '' })
-
-/** 在用载具数：类型 → 载具引用计数，用于删除守卫预判 */
-const carrierCountMap = ref<Record<string, number>>({})
 
 const filtered = computed(() =>
   rows.value.filter((r) => {
@@ -25,13 +22,7 @@ const filtered = computed(() =>
 async function load() {
   loading.value = true
   try {
-    const [types, carriers] = await Promise.all([carrierTypeApi.list(), carrierApi.page({ page: 1, size: 500 })])
-    rows.value = types
-    const map: Record<string, number> = {}
-    for (const c of carriers.records) {
-      map[c.typeCode] = (map[c.typeCode] || 0) + 1
-    }
-    carrierCountMap.value = map
+    rows.value = await carrierTypeApi.list()
   } finally {
     loading.value = false
   }
@@ -44,11 +35,9 @@ const formRef = ref()
 const form = reactive<CarrierTypeSaveReq>({
   code: '',
   name: '',
+  cargoType: '整箱',
   sizeMm: '',
-  selfWeightKg: undefined,
   ratedLoadKg: undefined,
-  fitLocationSlots: undefined,
-  boxSpecs: '',
   status: '启用',
   remark: ''
 })
@@ -65,11 +54,9 @@ function openCreate() {
   Object.assign(form, {
     code: '',
     name: '',
+    cargoType: '整箱',
     sizeMm: '',
-    selfWeightKg: undefined,
     ratedLoadKg: undefined,
-    fitLocationSlots: undefined,
-    boxSpecs: '',
     status: '启用',
     remark: ''
   })
@@ -81,11 +68,9 @@ function openEdit(row: CarrierType) {
   Object.assign(form, {
     code: row.code,
     name: row.name,
+    cargoType: row.cargoType || '整箱',
     sizeMm: row.sizeMm || '',
-    selfWeightKg: row.selfWeightKg,
     ratedLoadKg: row.ratedLoadKg,
-    fitLocationSlots: row.fitLocationSlots,
-    boxSpecs: row.boxSpecs || '',
     status: row.status,
     remark: row.remark || ''
   })
@@ -106,11 +91,8 @@ async function submit() {
 }
 
 async function remove(row: CarrierType) {
-  const used = carrierCountMap.value[row.code] || 0
   await ElMessageBox.confirm(
-    used > 0
-      ? `「${row.name}」已被 ${used} 个载具引用，删除会被拒绝（后端 2052）。请先调整这些载具的类型。`
-      : `确认删除载具类型「${row.name}」？删除后不可恢复。`,
+    `确认删除载具类型「${row.name}」？已被载具引用的类型会被拒绝（后端 2052），删除后不可恢复。`,
     '删除确认',
     { type: 'warning' }
   )
@@ -135,8 +117,9 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
       <div>
         <h2>载具类型<PageTip :width="480">
           <b>关联链：</b>载具类型（t_carrier_type.code）→ 载具（t_carrier.type_code）→ 库位 / 库存。<br />
-          <b>口径：</b>外形尺寸、自重、额定载重与适配库位数决定载具能否进入某类库位；
-          类型被载具台账引用后不可删除（后端 2052），停用只影响新增载具的可选范围。
+          <b>口径：</b>类型只保留编码、名称、承载单位（整箱 / 整托）、外形尺寸、额定载重。
+          其中<b>承载单位</b>决定配了这条载具的机器人型号能搬箱还是搬托（在「机器人目标对象配置」里生效）；
+          <b>额定载重</b>用于与型号载重做超载校验。类型被载具台账引用后不可删除（后端 2052），停用只影响新增载具的可选范围。
         </PageTip></h2>
       </div>
     </div>
@@ -168,16 +151,15 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-table-column type="selection" width="44" />
         <el-table-column prop="code" label="类型编码" width="120" />
         <el-table-column prop="name" label="类型名称" min-width="120" />
-        <el-table-column prop="sizeMm" label="外形尺寸(mm)" width="150" />
-        <el-table-column prop="selfWeightKg" label="自重(kg)" width="100" align="right" />
-        <el-table-column prop="ratedLoadKg" label="额定载重(kg)" width="120" align="right" />
-        <el-table-column prop="fitLocationSlots" label="适配库位数" width="110" align="right" />
-        <el-table-column label="在用载具数" width="110" align="right">
+        <el-table-column label="承载单位" width="100">
           <template #default="{ row }">
-            <span class="mono">{{ carrierCountMap[row.code] || 0 }}</span>
+            <el-tag size="small" :type="row.cargoType === '整托' ? 'warning' : 'info'" effect="plain">
+              {{ row.cargoType || '整箱' }}
+            </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="boxSpecs" label="适用箱规" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="sizeMm" label="外形尺寸(mm)" width="160" />
+        <el-table-column prop="ratedLoadKg" label="额定载重(kg)" width="130" align="right" />
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
             <span class="status"><i class="dot" :class="row.status === '启用' ? 'on' : 'off'" />{{ row.status }}</span>
@@ -209,20 +191,18 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-form-item label="类型名称" prop="name">
           <el-input v-model="form.name" placeholder="如 周转箱" />
         </el-form-item>
+        <el-form-item label="承载单位" prop="cargoType">
+          <el-radio-group v-model="form.cargoType">
+            <el-radio value="整箱">整箱</el-radio>
+            <el-radio value="整托">整托</el-radio>
+          </el-radio-group>
+          <span class="sub" style="margin-left: 8px">决定配了这条载具的机型能搬箱还是搬托</span>
+        </el-form-item>
         <el-form-item label="外形尺寸" prop="sizeMm">
           <el-input v-model="form.sizeMm" placeholder="600×400×280" />
         </el-form-item>
-        <el-form-item label="自重(kg)">
-          <el-input-number v-model="form.selfWeightKg" :min="0" :step="0.5" controls-position="right" />
-        </el-form-item>
         <el-form-item label="额定载重(kg)">
           <el-input-number v-model="form.ratedLoadKg" :min="0" :step="1" controls-position="right" />
-        </el-form-item>
-        <el-form-item label="适配库位数">
-          <el-input-number v-model="form.fitLocationSlots" :min="0" :step="1" controls-position="right" />
-        </el-form-item>
-        <el-form-item label="适用箱规" class="span-2">
-          <el-input v-model="form.boxSpecs" placeholder="多个用 / 分隔，如 600×400×280 / 500×400×300" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">

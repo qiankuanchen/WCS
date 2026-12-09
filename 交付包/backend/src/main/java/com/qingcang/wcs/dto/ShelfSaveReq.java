@@ -14,8 +14,8 @@ import lombok.Data;
  */
 @Data
 public class ShelfSaveReq {
-    /** 新增可空（留空自动生成），编辑忽略 */
-    @Pattern(regexp = "^[A-Z]{2,3}-[A-Z0-9]{1,6}$", message = "货架编码格式为 2~3 位大写字母 + 短横线 + 字母数字，如 SH-A01")
+    /** 货架编码：非必填，只校验特殊字符 */
+    @Pattern(regexp = "^[A-Za-z0-9_-]{0,32}$", message = "货架编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位")
     private String code;
 
     /** 留空时默认取货架编码，创建后可单独改名 */
@@ -28,7 +28,8 @@ public class ShelfSaveReq {
     /** 货架只挂仓库；库区是基础数据，不再在货架表单里选择 */
     private String warehouseCode;
 
-    /** 所属库区：可空，需要按库区归集时再填 */
+    /** 所属库区：必填，货架必须归属库区 */
+    @NotBlank(message = "请选择所属库区")
     private String zoneCode;
 
     /** 库位编码层号位数（1~3），不填按 2 */
@@ -36,6 +37,10 @@ public class ShelfSaveReq {
     @Max(value = 3, message = "层号位数最多 3")
     private Integer locLayerDigits;
 
+    /** 货架序号位数（1~3），不填按 2：LOC-{货架尾号}-层-列 中货架段补零位数 */
+    @Min(value = 1, message = "货架序号位数至少 1")
+    @Max(value = 3, message = "货架序号位数最多 3")
+    private Integer locShelfNoDigits;
     /** 库位编码列号位数（1~3），不填按 2 */
     @Min(value = 1, message = "列号位数至少 1")
     @Max(value = 3, message = "列号位数最多 3")

@@ -47,6 +47,8 @@ function reset() {
 }
 
 const fmt = (t?: string | null) => (t ? t.replace('T', ' ').slice(0, 19) : '—')
+/** 机器人任务号是 32 位 UID，列表里截断显示，完整值放 title 悬浮 */
+const shortNo = (s: string) => (s.length > 12 ? `${s.slice(0, 10)}…` : s)
 
 function levelType(l?: string) {
   if (l === 'ERROR') return 'danger'
@@ -153,9 +155,9 @@ onMounted(load)
           <template #default="{ row }"><span class="mono">{{ row.statusCode || '—' }}</span></template>
         </el-table-column>
         <el-table-column prop="content" label="内容" min-width="320" show-overflow-tooltip />
-        <el-table-column label="机器人任务号" width="120">
+        <el-table-column label="机器人任务号" width="150">
           <template #default="{ row }">
-            <span v-if="row.taskNo" class="mono">{{ row.taskNo }}</span>
+            <span v-if="row.taskNo" class="mono" :title="row.taskNo">{{ shortNo(row.taskNo) }}</span>
             <span v-else class="sub">—</span>
           </template>
         </el-table-column>

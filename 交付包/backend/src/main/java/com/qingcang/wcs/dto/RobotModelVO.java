@@ -15,10 +15,14 @@ public class RobotModelVO {
     private Integer chassisRotateMm;
     private String topIdleMm;
     private String topWorkMm;
-    private Integer cargoSlots;
     private BigDecimal ratedLoadKg;
     private BigDecimal speedMps;
-    private Integer batteryAh;
+    /** 加速度 m/s² */
+    private BigDecimal accelMps2;
+    /** 减速度 m/s² */
+    private BigDecimal decelMps2;
+    /** 可承接承载单位（整箱 / 整托）：由目标对象配置 × 载具类型推导，只读展示 */
+    private String cargoScope;
     private String chargeMode;
     private String chargePosition;
     private String fitPileModel;

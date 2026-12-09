@@ -75,12 +75,12 @@ const blank = (): PileSaveReq => ({
   typeCode: '',
   pointCode: '',
   status: '空闲',
-  voltage: 0,
-  currentA: 0,
-  powerKw: 0,
   remark: ''
 })
 const form = reactive<PileSaveReq>(blank())
+
+/** 编辑态回显上位机上报的电气参数（只读，不参与提交） */
+const editingSpec = ref<Pile | null>(null)
 
 const rules: FormRules = {
   name: [{ required: true, message: '请输入充电桩名称', trigger: 'blur' }],
@@ -98,21 +98,13 @@ async function loadChargePoints() {
   }
 }
 
-/** 型号 → 规格带出（策略配置项联动） */
-function applyType(typeCode: string) {
-  const t = types.value.find((x) => x.code === typeCode)
-  if (!t) return
-  form.voltage = t.outputVoltageV
-  form.currentA = t.outputCurrentA
-  form.powerKw = t.ratedPowerKw
-}
-
+/** 型号 → 规格曾由型号带出；现在电气参数改为上位机上报，不再从型号派生 */
 function openCreate() {
   dialog.mode = 'create'
   dialog.code = ''
+  editingSpec.value = null
   Object.assign(form, blank())
   form.typeCode = types.value[0]?.code || ''
-  if (form.typeCode) applyType(form.typeCode)
   dialog.visible = true
   formRef.value?.clearValidate()
 }
@@ -120,15 +112,13 @@ function openCreate() {
 function openEdit(row: Pile) {
   dialog.mode = 'edit'
   dialog.code = row.code
+  editingSpec.value = row
   Object.assign(form, {
     code: row.code,
     name: row.name,
     typeCode: row.typeCode,
     pointCode: row.pointCode || '',
     status: row.status,
-    voltage: row.voltage,
-    currentA: row.currentA,
-    powerKw: row.powerKw,
     remark: row.remark || ''
   })
   dialog.visible = true
@@ -224,7 +214,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           <b>关联链：</b>充电桩型号（t_pile.type_code）→ 充电桩（t_pile.code）→ 停靠点位（t_pile.point_code）；
           充电中会回写充电机器人（t_pile.charging_robot）与电量。一个点位仅允许一台桩（后端 4012）。
 
-          充电桩通过<b>型号</b>继承功率 / 电压 / 电流规格，通过<b>停靠点位</b>与地图绑定（点位类型须为「充电桩」）。
+          充电桩通过<b>停靠点位</b>与地图绑定（点位类型须为「充电桩」）；电气参数（电压 / 电流 / 功率）由上位机实时上报，页面只读展示。
         人工只允许在「空闲 / 停用 / 故障」之间流转；「充电中」由任务系统写入，且在充电中不可改态与删除。
         </PageTip></h1>
     </div>
@@ -349,7 +339,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           <el-input v-model="form.name" placeholder="如 B 区 07 号桩" />
         </el-form-item>
         <el-form-item label="充电桩型号" prop="typeCode">
-          <el-select v-model="form.typeCode" style="width: 100%" placeholder="选择型号自动带出规格" @change="applyType">
+          <el-select v-model="form.typeCode" style="width: 100%" placeholder="选择型号">
             <el-option v-for="t in types" :key="t.code" :label="`${t.code} ${t.name}`" :value="t.code" />
           </el-select>
         </el-form-item>
@@ -363,24 +353,21 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
             />
           </el-select>
         </el-form-item>
-        <div class="form-grid">
-          <el-form-item label="电压(V)">
-            <el-input-number v-model="form.voltage" :min="0" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="电流(A)">
-            <el-input-number v-model="form.currentA" :min="0" style="width: 100%" />
-          </el-form-item>
-        </div>
-        <div class="form-grid">
-          <el-form-item label="功率(kW)">
-            <el-input-number v-model="form.powerKw" :min="0" :step="0.5" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="状态">
-            <el-select v-model="form.status" style="width: 100%">
-              <el-option v-for="s in ['空闲', '故障', '停用']" :key="s" :label="s" :value="s" />
-            </el-select>
-          </el-form-item>
-        </div>
+        <el-form-item label="电压/电流/功率">
+          <span class="sub">
+            {{ dialog.mode === 'edit' && editingSpec
+              ? `${editingSpec.voltage ?? '-'} V / ${editingSpec.currentA ?? '-'} A / ${editingSpec.powerKw ?? '-'} kW`
+              : '由上位机上报后自动填充' }}
+          </span>
+          <div class="sub" style="font-size: 12px; line-height: 1.6">
+            电气参数是上位机实时上报的实测值，本系统只接收展示，人工录入会被覆盖
+          </div>
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="form.status" style="width: 100%">
+            <el-option v-for="s in ['空闲', '故障', '停用']" :key="s" :label="s" :value="s" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="form.remark" type="textarea" :rows="2" placeholder="选填" />
         </el-form-item>

@@ -36,7 +36,7 @@ public class WarehouseService {
     private final ShelfMapper shelfMapper;
     private final LocationMapper locationMapper;
 
-    public PageResult<WarehouseVO> page(String keyword, String status, String warehouseType,
+    public PageResult<WarehouseVO> page(String keyword, String status,
                                        long page, long size) {
         // 分页参数收敛：页码不小于 1，页大小限制在 1~200（对齐接口契约），避免恶意大页拖垮数据库
         long current = Math.max(page, 1);
@@ -51,9 +51,6 @@ public class WarehouseService {
         }
         if (StringUtils.hasText(status)) {
             w.eq(Warehouse::getStatus, status);
-        }
-        if (StringUtils.hasText(warehouseType)) {
-            w.eq(Warehouse::getWarehouseType, warehouseType);
         }
         // 列表统一按创建时间倒序，新维护的仓库排在最前
         w.orderByDesc(Warehouse::getCreatedAt).orderByDesc(Warehouse::getCode);
@@ -118,7 +115,7 @@ public class WarehouseService {
         w.setCity(req.getCity());
         w.setAddress(req.getAddress());
         // 仓库类型仅作数据记录，允许留空
-        w.setWarehouseType(StringUtils.hasText(req.getWarehouseType()) ? req.getWarehouseType() : null);
+        w.setWarehouseType(null);
         w.setRemark(req.getRemark());
         // 新增默认启用：与原型「状态默认启用」一致
         w.setStatus(StringUtils.hasText(req.getStatus()) ? req.getStatus() : "启用");
@@ -139,8 +136,6 @@ public class WarehouseService {
                 .set(Warehouse::getName, req.getName())
                 .set(Warehouse::getCity, req.getCity())
                 .set(Warehouse::getAddress, req.getAddress())
-                .set(Warehouse::getWarehouseType,
-                        StringUtils.hasText(req.getWarehouseType()) ? req.getWarehouseType() : null)
                 .set(Warehouse::getRemark, req.getRemark())
                 .set(Warehouse::getOperator, operator)
                 .set(Warehouse::getUpdatedAt, LocalDateTime.now());
@@ -225,7 +220,6 @@ public class WarehouseService {
         vo.setOrg(w.getOrg());
         vo.setCity(w.getCity());
         vo.setAddress(w.getAddress());
-        vo.setWarehouseType(w.getWarehouseType());
         vo.setRemark(w.getRemark());
         vo.setStatus(w.getStatus());
         vo.setOperator(w.getOperator());

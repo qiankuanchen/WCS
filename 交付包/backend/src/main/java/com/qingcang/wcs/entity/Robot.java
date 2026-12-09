@@ -18,8 +18,8 @@ public class Robot {
     private String warehouseCode;
     private Integer slots;
     private String serialNo;
-    /** 所属楼层区域，如 1F A 巷 */
-    private String floorArea;
+    /** 设备 IP（非必填，IPv4/IPv6） */
+    private String ipAddress;
     /** 派单优先级，数值越小越优先 */
     private Integer dispatchPriority;
     /** 空闲 / 调度中 / 作业中 / 充电 / 离线 / 异常 */

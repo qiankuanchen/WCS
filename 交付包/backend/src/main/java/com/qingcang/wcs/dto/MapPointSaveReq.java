@@ -13,7 +13,7 @@ public class MapPointSaveReq {
 
     /** 6 位字母数字码，绑定点位时以该编码为准 */
     @NotBlank(message = "点位编码不能为空")
-    @Pattern(regexp = "^[A-Z0-9]{4,8}$", message = "点位编码为 4~8 位大写字母或数字，如 A12B34")
+    @Pattern(regexp = "^[A-Za-z0-9_-]{1,32}$", message = "点位编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位")
     private String code;
 
     @Size(max = 64, message = "点位名称不超过 64 字")

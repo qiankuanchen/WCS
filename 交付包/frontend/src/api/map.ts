@@ -62,6 +62,10 @@ export const mapConsoleApi = {
   togglePoint: (code: string, disabled: boolean, versionId?: number) =>
     http.post<MapConsolePoint>(`/map-console/points/${code}/toggle`, undefined, { params: { disabled, versionId } }),
 
+  /** 充电桩点位在线 / 离线：与充电桩基础数据 status 联动 */
+  setPileOnline: (code: string, online: boolean, versionId?: number) =>
+    http.post<MapConsolePoint>(`/map-console/piles/${code}/online`, undefined, { params: { online, versionId } }),
+
   /** 机器人抽屉「手动调度」：点位下发 / 充电下发 */
   dispatchRobot: (code: string, body: MapConsoleDispatchReq, versionId?: number) =>
     http.post<MapConsoleDispatchResult>(`/map-console/robots/${code}/dispatch`, body, { params: { versionId } }),

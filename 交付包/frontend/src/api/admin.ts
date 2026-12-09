@@ -2,10 +2,17 @@ import { http } from './http'
 import type { BatchDeleteResult } from '@/composables/useBatchDelete'
 import type { RoleSaveReq, RoleVO, UserSaveReq, UserVO } from '@/types/domain'
 
-/** 登录：账号 + 口令换取登录人信息（演示环境不签发令牌） */
+/** 登录返回：JWT 令牌 + 登录人信息 */
+export interface LoginResult {
+  token: string
+  expiresIn: number
+  user: UserVO
+}
+
+/** 登录：账号 + 口令换取 JWT 访问令牌 */
 export const authApi = {
   login: (account: string, password: string) =>
-    http.post<UserVO>('/auth/login', { account, password })
+    http.post<LoginResult>('/auth/login', { account, password })
 }
 
 /** 用户维护（P18）：账号不可改，角色被封禁时不可指派由后端守卫 */

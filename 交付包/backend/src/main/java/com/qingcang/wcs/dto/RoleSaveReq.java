@@ -9,7 +9,7 @@ import lombok.Data;
 @Data
 public class RoleSaveReq {
 
-    @Pattern(regexp = "^[A-Z][A-Z0-9-]{1,23}$", message = "角色编码为 2~24 位大写字母、数字或短横线，如 ROLE-ADMIN")
+    @Pattern(regexp = "^[A-Za-z0-9_-]{1,32}$", message = "角色编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位")
     private String code;
 
     @NotBlank(message = "角色名称不能为空")

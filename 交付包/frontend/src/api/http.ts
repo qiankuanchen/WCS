@@ -9,7 +9,7 @@ export interface ApiResult<T> {
   data: T
 }
 
-/** 会话：登录成功后落盘的当前登录人（演示环境用一个本地键代替令牌） */
+/** 会话：登录成功后落盘的当前登录人 + JWT 令牌 */
 export interface SessionUser {
   account: string
   name: string
@@ -22,6 +22,25 @@ export interface SessionUser {
 }
 
 const SESSION_KEY = 'wcs_session'
+const TOKEN_KEY = 'wcs_token'
+const TOKEN_EXP_KEY = 'wcs_token_exp'
+
+/** 读取访问令牌：过期时间已到则视为无令牌 */
+export function getToken(): string {
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (!token) return ''
+  const exp = Number(localStorage.getItem(TOKEN_EXP_KEY) || 0)
+  if (exp && Date.now() > exp) {
+    clearSession()
+    return ''
+  }
+  return token
+}
+
+export function setToken(token: string, expiresInSec: number) {
+  localStorage.setItem(TOKEN_KEY, token)
+  localStorage.setItem(TOKEN_EXP_KEY, String(Date.now() + expiresInSec * 1000))
+}
 
 export function getSession(): SessionUser | null {
   try {
@@ -36,13 +55,15 @@ export function getSession(): SessionUser | null {
 
 export function setSession(u: SessionUser) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(u))
-  // 兼容旧逻辑：X-Operator 仍从 wcs_operator 取，这里一并同步
+  // 兼容旧逻辑：仍同步 wcs_operator，供极少数未走 http 封装的场景读取
   localStorage.setItem('wcs_operator', u.account)
 }
 
 export function clearSession() {
   localStorage.removeItem(SESSION_KEY)
   localStorage.removeItem('wcs_operator')
+  localStorage.removeItem(TOKEN_KEY)
+  localStorage.removeItem(TOKEN_EXP_KEY)
 }
 
 /** 操作人：取登录账号；未登录时为空字符串，由路由守卫拦到登录页 */
@@ -57,6 +78,11 @@ const instance = axios.create({
 
 instance.interceptors.request.use((config) => {
   config.headers = config.headers || {}
+  const token = getToken()
+  if (token) {
+    config.headers['Authorization'] = `Bearer ${token}`
+  }
+  // 兼容保留：后端已改为优先信任 JWT，此头仅用于未鉴权的内部场景
   const op = currentOperator()
   if (op) {
     config.headers['X-Operator'] = encodeURIComponent(op)
@@ -64,10 +90,29 @@ instance.interceptors.request.use((config) => {
   return config
 })
 
+/** 登录失效时的统一处理：清会话并跳登录页（避免多个请求重复弹窗） */
+let redirecting = false
+function handleUnauthorized() {
+  clearSession()
+  if (redirecting) return
+  redirecting = true
+  ElMessage.error('登录已过期，请重新登录')
+  const redirect = encodeURIComponent(location.pathname + location.search)
+  location.href = `/login?redirect=${redirect}`
+}
+
 instance.interceptors.response.use(
   (resp) => resp,
   (error) => {
     const status = error?.response?.status
+    if (status === 401) {
+      handleUnauthorized()
+      return Promise.reject(error)
+    }
+    if (status === 403) {
+      ElMessage.error('没有权限执行该操作')
+      return Promise.reject(error)
+    }
     ElMessage.error(status === 404 ? '接口不存在（检查后端是否启动）' : '网络异常，请稍后重试')
     return Promise.reject(error)
   }

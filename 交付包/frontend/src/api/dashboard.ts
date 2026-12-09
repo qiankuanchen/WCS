@@ -24,7 +24,6 @@ export interface RobotUsage {
   robotName?: string
   modelCode?: string
   modelName?: string
-  floorArea?: string
   busySec: number
   idleSec: number
   offlineSec: number

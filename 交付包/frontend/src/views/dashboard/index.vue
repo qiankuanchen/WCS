@@ -761,7 +761,7 @@ watch([range, customFrom, customTo], () => {
         <table class="dtable">
           <thead>
             <tr>
-              <th>机器人</th><th>机型</th><th>区域</th><th class="r">作业中</th><th class="r">调度中</th>
+              <th>机器人</th><th>机型</th><th class="r">作业中</th><th class="r">调度中</th>
               <th class="r">充电</th><th class="r">空闲</th><th class="r">使用率</th>
             </tr>
           </thead>
@@ -769,7 +769,6 @@ watch([range, customFrom, customTo], () => {
             <tr v-for="r in usageRobots" :key="r.robotCode">
               <td><span class="mono">{{ r.robotCode }}</span> {{ r.robotName }}</td>
               <td>{{ r.modelName || '—' }}</td>
-              <td>{{ r.floorArea || '—' }}</td>
               <td class="r">{{ hourText(r.stateSec['作业中'] || 0) }}</td>
               <td class="r">{{ hourText(r.stateSec['调度中'] || 0) }}</td>
               <td class="r">{{ hourText(r.stateSec['充电'] || 0) }}</td>

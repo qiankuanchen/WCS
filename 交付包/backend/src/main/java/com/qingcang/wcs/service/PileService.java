@@ -148,9 +148,7 @@ public class PileService {
         pile.setTypeCode(req.getTypeCode());
         pile.setPointCode(req.getPointCode());
         pile.setStatus(req.getStatus() == null ? "空闲" : req.getStatus());
-        pile.setVoltage(req.getVoltage());
-        pile.setCurrentA(req.getCurrentA());
-        pile.setPowerKw(req.getPowerKw());
+        // 电压 / 电流 / 功率由上位机上报写入，建档时留空，人工不录入
         pile.setRemark(req.getRemark());
         pile.setOperator(operator);
         pileMapper.insert(pile);
@@ -173,9 +171,7 @@ public class PileService {
                 .set(Pile::getName, req.getName().trim())
                 .set(Pile::getTypeCode, req.getTypeCode())
                 .set(Pile::getPointCode, req.getPointCode())
-                .set(Pile::getVoltage, req.getVoltage())
-                .set(Pile::getCurrentA, req.getCurrentA())
-                .set(Pile::getPowerKw, req.getPowerKw())
+                // 电压 / 电流 / 功率由上位机上报，人工编辑不覆盖
                 .set(Pile::getRemark, req.getRemark())
                 .set(Pile::getOperator, operator)
                 .set(req.getStatus() != null, Pile::getStatus, req.getStatus()));

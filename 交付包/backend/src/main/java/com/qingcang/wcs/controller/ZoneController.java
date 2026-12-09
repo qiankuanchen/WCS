@@ -26,11 +26,10 @@ public class ZoneController {
     @GetMapping
     public ApiResult<PageResult<ZoneVO>> page(@RequestParam(required = false) String keyword,
                                               @RequestParam(required = false) String warehouseCode,
-                                              @RequestParam(required = false) String zoneType,
                                               @RequestParam(required = false) String status,
                                               @RequestParam(defaultValue = "1") long page,
                                               @RequestParam(defaultValue = "20") long size) {
-        return ApiResult.ok(zoneService.page(keyword, warehouseCode, zoneType, status, page, size));
+        return ApiResult.ok(zoneService.page(keyword, warehouseCode, status, page, size));
     }
 
     /** 下拉选项：仓库 → 库区 联动 */

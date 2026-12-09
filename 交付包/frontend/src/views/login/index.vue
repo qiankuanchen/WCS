@@ -3,7 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { authApi } from '@/api/admin'
-import { getSession, setSession } from '@/api/http'
+import { getSession, setSession, setToken } from '@/api/http'
 import AuroraBackdrop from '@/components/brand/AuroraBackdrop.vue'
 import brandLogo from '@/assets/brand-logo.png'
 
@@ -102,7 +102,10 @@ async function submit() {
   }
   loading.value = true
   try {
-    const u = await authApi.login(form.account.trim(), form.password)
+    const r = await authApi.login(form.account.trim(), form.password)
+    // 先落令牌再生效会话：后续请求都靠这个 token 通过鉴权
+    setToken(r.token, r.expiresIn)
+    const u = r.user
     setSession({
       account: u.account,
       name: u.name,
@@ -177,7 +180,7 @@ async function submit() {
       <div class="brand-txt">
         <h1 class="sys-cn">WCS 调度系统</h1>
         <p class="sys-en">Warehouse Control System</p>
-        <p class="sys-desc">仓储机器人多机调度与作业管控平台</p>
+        <p class="sys-desc">多机调度与作业管控平台</p>
       </div>
     </header>
 

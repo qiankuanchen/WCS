@@ -60,10 +60,10 @@ const blank = (): RobotModelSaveReq => ({
   chassisRotateMm: undefined,
   topIdleMm: '',
   topWorkMm: '',
-  cargoSlots: 2,
   ratedLoadKg: 500,
   speedMps: 1,
-  batteryAh: 48,
+  accelMps2: 0.5,
+  decelMps2: 0.5,
   chargeMode: ROBOT_CHARGE_MODES[0],
   chargePosition: CHARGE_POSITIONS[0],
   fitPileModel: '',
@@ -80,7 +80,6 @@ const rules: FormRules = {
   ],
   name: [{ required: true, message: '请输入型号名称', trigger: 'blur' }],
   wheelType: [{ required: true, message: '请选择轮系', trigger: 'change' }],
-  cargoSlots: [{ required: true, message: '请输入本体载货位', trigger: 'blur' }],
   ratedLoadKg: [{ required: true, message: '请输入额定载重', trigger: 'blur' }]
 }
 
@@ -103,10 +102,10 @@ function openEdit(row: RobotModelVO) {
     chassisRotateMm: row.chassisRotateMm,
     topIdleMm: row.topIdleMm,
     topWorkMm: row.topWorkMm,
-    cargoSlots: row.cargoSlots,
     ratedLoadKg: row.ratedLoadKg,
     speedMps: row.speedMps,
-    batteryAh: row.batteryAh,
+    accelMps2: row.accelMps2,
+    decelMps2: row.decelMps2,
     chargeMode: row.chargeMode,
     chargePosition: row.chargePosition,
     fitPileModel: row.fitPileModel,
@@ -187,8 +186,9 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           目标对象配置 {{ summary.targets }} 条。<br />
           <b>关联链：</b>机器人型号（t_robot_model.code）← 机器人（t_robot.model_code）、
           目标对象配置（t_robot_target.model_code）；型号 → 匹配充电桩型号（fit_pile_model → t_pile_type.code）。<br />
-          <b>口径：</b>型号是机器人台账的规格模板，新建机器人时按型号带出本体载货位 / 额定载重 / 电池容量，
-          并作为「目标对象配置」与调度选车的约束来源。<br />
+          <b>口径：</b>型号是机器人台账的规格模板，新建机器人时按型号带出额定载重 / 充电方式等参数，
+          并作为「目标对象配置」与调度选车的约束来源。本体载货位（层 × 层内行 × 层内列）不在型号上维护，
+          统一在「自身库配置」里按机器人配置。<br />
           <b>删除守卫：</b>型号被机器人台账或目标对象引用时拒绝删除（后端 2082）。
         </PageTip></h1>
     </div>
@@ -235,10 +235,13 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-table-column label="上装作业范围" width="115" show-overflow-tooltip>
           <template #default="{ row }">{{ row.topWorkMm || '—' }}</template>
         </el-table-column>
-        <el-table-column prop="cargoSlots" label="本体载货位" width="100" align="right" />
         <el-table-column prop="ratedLoadKg" label="额定载重(kg)" width="120" align="right" />
         <el-table-column prop="speedMps" label="速度(m/s)" width="100" align="right" />
-        <el-table-column prop="batteryAh" label="电池(Ah)" width="100" align="right" />
+        <el-table-column label="加/减速度(m/s²)" width="140" align="right">
+          <template #default="{ row }">
+            {{ row.accelMps2 ?? '—' }} / {{ row.decelMps2 ?? '—' }}
+          </template>
+        </el-table-column>
         <el-table-column prop="chargeMode" label="充电方式" width="120" />
         <el-table-column prop="chargePosition" label="充电位置" width="110" />
         <el-table-column label="匹配充电桩型号" min-width="160" show-overflow-tooltip>
@@ -305,29 +308,21 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           <el-form-item label="底盘旋转(mm)">
             <el-input-number v-model="form.chassisRotateMm" :min="0" :step="10" style="width: 100%" />
           </el-form-item>
-          <el-form-item label="本体载货位" prop="cargoSlots">
-            <el-input-number v-model="form.cargoSlots" :min="1" :max="20" style="width: 100%" />
-          </el-form-item>
-        </div>
-        <div class="form-grid">
           <el-form-item label="上装空闲范围">
             <el-input v-model="form.topIdleMm" placeholder="如 R≤680" />
           </el-form-item>
-          <el-form-item label="上装作业范围">
-            <el-input v-model="form.topWorkMm" placeholder="如 R≤1850" />
-          </el-form-item>
         </div>
         <div class="form-grid">
-          <el-form-item label="额定载重(kg)" prop="ratedLoadKg">
-            <el-input-number v-model="form.ratedLoadKg" :min="0" :step="50" style="width: 100%" />
+          <el-form-item label="上装作业范围">
+            <el-input v-model="form.topWorkMm" placeholder="如 R≤1850" />
           </el-form-item>
           <el-form-item label="运行速度(m/s)">
             <el-input-number v-model="form.speedMps" :min="0" :step="0.1" :precision="2" style="width: 100%" />
           </el-form-item>
         </div>
         <div class="form-grid">
-          <el-form-item label="电池容量(Ah)">
-            <el-input-number v-model="form.batteryAh" :min="0" :step="4" style="width: 100%" />
+          <el-form-item label="额定载重(kg)" prop="ratedLoadKg">
+            <el-input-number v-model="form.ratedLoadKg" :min="0" :step="50" style="width: 100%" />
           </el-form-item>
           <el-form-item label="补能方式">
             <el-select v-model="form.chargeMode" style="width: 100%">
@@ -336,11 +331,26 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           </el-form-item>
         </div>
         <div class="form-grid">
+          <el-form-item label="加速度(m/s²)">
+            <el-input-number v-model="form.accelMps2" :min="0" :step="0.1" :precision="2" style="width: 100%" />
+          </el-form-item>
+          <el-form-item label="减速度(m/s²)">
+            <el-input-number v-model="form.decelMps2" :min="0" :step="0.1" :precision="2" style="width: 100%" />
+          </el-form-item>
+        </div>
+        <div class="form-grid">
           <el-form-item label="充电位置">
             <el-select v-model="form.chargePosition" style="width: 100%">
               <el-option v-for="p in CHARGE_POSITIONS" :key="p" :label="p" :value="p" />
             </el-select>
           </el-form-item>
+          <el-form-item label="自动接单">
+            <el-radio-group v-model="form.autoDispatch">
+              <el-radio v-for="o in AUTO_DISPATCH" :key="o" :value="o">{{ o }}</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </div>
+        <div class="form-grid">
           <el-form-item label="匹配桩型号">
             <el-select v-model="form.fitPileModel" clearable placeholder="不指定" style="width: 100%">
               <el-option
@@ -350,13 +360,6 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
                 :value="p.code"
               />
             </el-select>
-          </el-form-item>
-        </div>
-        <div class="form-grid">
-          <el-form-item label="自动接单">
-            <el-radio-group v-model="form.autoDispatch">
-              <el-radio v-for="a in AUTO_DISPATCH" :key="a" :value="a">{{ a }}</el-radio>
-            </el-radio-group>
           </el-form-item>
           <el-form-item label="状态">
             <el-radio-group v-model="form.status">

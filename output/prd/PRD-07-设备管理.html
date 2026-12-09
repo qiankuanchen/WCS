@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 设备管理 V0.1</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">设备管理</p>
+  <p class="cover-meta">文档编号：PRD-07　　版本：V0.1</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-08</p>
+  <p class="cover-meta">适用范围：设备管理 › 机器人管理 / 机器人型号 / 自身库配置 / 机器人目标对象配置 / 充电桩类型 / 充电桩管理</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、功能总览</a></li>
+    <li><a href="#section-2">二、机器人管理</a><ol><li><a href="#section-2-4">（一）列表字段</a></li><li><a href="#section-2-6">（二）表单字段</a></li><li><a href="#section-2-8">（三）逻辑</a></li></ol></li>
+    <li><a href="#section-3">三、机器人型号</a><ol><li><a href="#section-3-3">（一）列表字段</a></li><li><a href="#section-3-5">（二）参数约束</a></li></ol></li>
+    <li><a href="#section-4">四、自身库配置</a><ol><li><a href="#section-4-4">（一）批量铺满</a></li><li><a href="#section-4-7">（二）锁定规则与容量</a></li></ol></li>
+    <li><a href="#section-5">五、机器人目标对象配置</a></li>
+    <li><a href="#section-6">六、充电桩类型与充电桩</a><ol><li><a href="#section-6-1">（一）充电桩类型</a></li><li><a href="#section-6-5">（二）充电桩管理</a></li></ol></li>
+    <li><a href="#section-7">七、校验与提示</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、功能总览</h1>
+<p>设备域分机器人、充电桩两条主线。机器人侧由型号定义能力边界，机器人台账记录实体，自身库按台定义本体载货位，目标对象配置决定该机型能搬哪类载具；充电桩侧由型号定义充电方式与通讯属性，桩台账记录实体与停靠点位。五类数据共同决定调度能否为任务选出可执行机器人。</p>
+<table>
+<caption>表 1　设备域数据链</caption>
+<thead><tr><th style="width:16%">页面</th><th style="width:30%">定义内容</th><th>对调度的影响</th></tr></thead>
+<tbody>
+<tr><td>机器人型号</td><td>轮系、尺寸、载重、速度、加减速度、充电方式、作业半径</td><td>决定可作业库位高度、单批承载件数与通行姿态</td></tr>
+<tr><td>机器人管理</td><td>实体编码、序列号、IP、状态、电量、当前点位</td><td>决定候选池；状态与电量直接参与剔除判定</td></tr>
+<tr><td>自身库配置</td><td>按台维护的载货位（层 × 行 × 列）与锁定规则</td><td>决定单趟任务上限，按该车实际载货位数计算</td></tr>
+<tr><td>目标对象配置</td><td>机型 × 载具类型 / 承载单位的适配关系</td><td>分车时按承载单位与载具类型过滤候选机型</td></tr>
+<tr><td>充电桩类型</td><td>充电方式、是否需要通讯、充电位数</td><td>决定桩能否上报在线状态与电气参数</td></tr>
+<tr><td>充电桩管理</td><td>桩编码、型号、停靠点位、状态、当前充电机器人</td><td>决定可用桩集合与选桩可达性</td></tr>
+</tbody>
+</table>
+<p>两条硬规则贯穿全组页面：没有启用目标对象配置的机型派不到任何任务；没有配置自身库的机器人按调度策略基线兜底计算容量。</p>
+
+<h1 id="section-2">二、机器人管理</h1>
+<p>机器人台账是调度候选池的来源，只有状态可用、电量达标且已配置目标对象的机器人才会被派车。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/device-robot-list.png" alt="图 1　机器人管理列表页" width="440"></p>
+<p class="fig-cap">图 1　机器人管理列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/device-robot-dlg.png" alt="图 2　新增机器人弹窗" width="400"></p>
+<p class="fig-cap">图 2　新增机器人弹窗</p>
+<h2 id="section-2-1">（一）列表字段</h2>
+<table>
+<caption>表 2　机器人字段</caption>
+<thead><tr><th style="width:18%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人编码</td><td>主键，格式 RBT-nn，新增时留空自动生成。</td></tr>
+<tr><td>机器人名称 / 所属仓库</td><td>名称用于现场识别；仓库随顶栏上下文带出。</td></tr>
+<tr><td>机器人型号</td><td>决定能力边界，建机后不可改。</td></tr>
+<tr><td>载货位数</td><td>按该台机器人自身库配置汇总，只读。</td></tr>
+<tr><td>序列号</td><td>设备唯一序列号，选填。</td></tr>
+<tr><td>IP</td><td>必填，用于与上位机通讯。</td></tr>
+<tr><td>状态</td><td>空闲、调度中、作业中、充电、离线、异常六态；异常与离线不参与派单。</td></tr>
+<tr><td>当前任务 / 电量</td><td>在手机器人任务号；电量百分比，低于 20% 转红。</td></tr>
+<tr><td>当前点位 / 停放点位</td><td>当前点位由地图位姿反查，也可在表单内现场校正；停放点位为人工指定归巢点。</td></tr>
+<tr><td>更新时间</td><td>最近一次状态或资料变更时间。</td></tr>
+<tr><td>操作</td><td>编辑、启用（停用）、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）表单字段</h2>
+<table>
+<caption>表 3　机器人表单</caption>
+<thead><tr><th style="width:20%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人编码</td><td>输入框（只读）</td><td>留空自动生成，编辑态不可改。</td></tr>
+<tr><td>机器人名称</td><td>输入框</td><td>必填。</td></tr>
+<tr><td>机器人型号</td><td>下拉框（编辑时只读）</td><td>必选，决定载货位数与可承载对象。</td></tr>
+<tr><td>所属仓库</td><td>输入框（只读）</td><td>随顶栏上下文带出。</td></tr>
+<tr><td>序列号</td><td>输入框</td><td>选填，设备唯一。</td></tr>
+<tr><td>IP</td><td>输入框</td><td>必填，如 192.168.1.10；未填不允许保存。</td></tr>
+<tr><td>派单优先级</td><td>数字框</td><td>同条件并列时的排序依据，数值越小越优先。</td></tr>
+<tr><td>停放点位</td><td>下拉框</td><td>候选为路径点与等待点；留空按空闲调度规则自动选择。</td></tr>
+<tr><td>当前点位</td><td>下拉框</td><td>现场校正用：选择机器人实际所在点位，候选为当前地图可停靠点位。</td></tr>
+<tr><td>状态</td><td>下拉框</td><td>六态枚举；作业中不允许直接改状态。</td></tr>
+<tr><td>电量</td><td>数字框</td><td>0 至 100，运行期由上报刷新。</td></tr>
+<tr><td>备注</td><td>输入框</td><td>选填。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-3">（三）逻辑</h2>
+<p><strong>IP 与通讯。</strong>IP 是与上位机通讯的必要条件，新增时必须填写；现场换网段后需同步修改，否则机器人会被判定为不可达。</p>
+<p><strong>当前点位校正。</strong>正常运行时当前点位由上报位姿反查；定位丢失或人工搬动设备后，可在编辑弹窗内直接选点校正，校正结果立即写入，下一次上报会覆盖该值。</p>
+<p><strong>删除守卫。</strong>机器人处于作业中时不允许删除，需先结束任务；删除后其历史任务记录保留，机器人编码不可复用。</p>
+<p><strong>状态变更。</strong>停用用于维修下线，停用后立即退出候选池；作业中、调度中的机器人不允许直接停用。</p>
+
+<h1 id="section-3">三、机器人型号</h1>
+<p>型号是能力模板，参数直接约束调度可用性。型号一旦被机器人使用，关键参数不宜修改，否则同一型号下不同机器人的能力口径会不一致。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/device-robot-model-list.png" alt="图 3　机器人型号列表页" width="440"></p>
+<p class="fig-cap">图 3　机器人型号列表页</p>
+<h2 id="section-3-1">（一）列表字段</h2>
+<table>
+<caption>表 4　型号字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>型号编码 / 名称</td><td>编码大写字母开头，2 至 24 位；名称为业务称谓。</td></tr>
+<tr><td>轮系</td><td>两轮差速、四轮差速、麦克纳姆轮，决定转向能力与路径曲率约束。</td></tr>
+<tr><td>外形尺寸(mm)</td><td>长 × 宽 × 高，用于车体包络计算与通道宽度校验。</td></tr>
+<tr><td>底盘旋转范围</td><td>回转直径，单位 mm，取值区间 1450 至 1650。</td></tr>
+<tr><td>上装空闲范围 / 上装作业范围</td><td>臂展半径，如 R≤680 与 R≤1850，决定可作业的库位高度与距离。</td></tr>
+<tr><td>额定载重 / 速度</td><td>载重上限与最高速度。</td></tr>
+<tr><td>加/减速度(m/s²)</td><td>起步加速度与制动减速度上限，影响节拍与停靠精度。</td></tr>
+<tr><td>充电方式 / 充电位置</td><td>接触式或自动对接；充电位置为侧充、尾充或不适用。</td></tr>
+<tr><td>匹配充电桩型号</td><td>限定可用桩型号，未指定则由充电策略决定。</td></tr>
+<tr><td>自动接单</td><td>是否允许系统自动派单；关闭后只能手动调度。</td></tr>
+<tr><td>在用台数 / 目标对象数</td><td>关联统计，用于判断能否安全修改参数。</td></tr>
+<tr><td>操作</td><td>编辑、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-3-2">（二）参数约束</h2>
+<ul>
+<li>外形尺寸按「长*宽*高」录入，单位为 mm，三段均为正整数。</li>
+<li>底盘旋转范围为回转直径，不是角度，取值 1450 至 1650。</li>
+<li>充电位置选「不适用」时，匹配桩型号必须为空，反之亦然，两者互斥。</li>
+<li>上装作业范围必须大于上装空闲范围，否则无法完成取放。</li>
+<li>带载速度不得高于空载速度，减速度不得小于加速度。</li>
+</ul>
+<p>删除型号前需确认无在用机器人、无目标对象配置；仍有关联对象时服务端拒绝，需先解除关联。</p>
+
+<h1 id="section-4">四、自身库配置</h1>
+<p>自身库是机器人的本体载货位，按「台」维护。同型号多台机器人是各自独立的物理机构，格位必须按台区分，型号只决定布局模板（层 × 每层行 × 每层列）。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/device-self-slot-list.png" alt="图 4　自身库配置列表页" width="440"></p>
+<p class="fig-cap">图 4　自身库配置列表页</p>
+<table>
+<caption>表 5　自身库字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>载货位编码</td><td>规则为「机器人编码-层-行-列」，如 RBT-01-2-1-3 表示第 2 层第 1 行第 3 列。</td></tr>
+<tr><td>机器人 / 型号</td><td>归属机器人与其型号；同一机器人内「层 + 行 + 列」唯一。</td></tr>
+<tr><td>层 / 层内位置</td><td>层号与层内行列，决定取放顺序与机械臂可达性。</td></tr>
+<tr><td>锁定规则</td><td>不锁定、取放箱时锁定、常驻锁定。</td></tr>
+<tr><td>备注 / 操作人 / 更新时间</td><td>审计信息。</td></tr>
+<tr><td>操作</td><td>编辑、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-4-1">（一）批量铺满</h2>
+<p>先勾选要生成自身库的机器人，可多选，支持按型号筛选后一键全选（ALL）；再填层数、每层行数、每层列数，一次为每台车各生成一套。已存在的相同位置自动跳过，因此可重复执行补齐。例如每层 2 行 2 列、共 5 层，则每台车生成 20 个载货位。</p>
+<p>清空按机器人整体执行，需二次确认；清空前应确保该机器人无在手任务，否则派车容量会临时归零。</p>
+<h2 id="section-4-2">（二）锁定规则与容量</h2>
+<p>锁定规则影响调度对载货位的占用判定：不锁定表示随时可被任务占用；取放箱时锁定表示取放动作期间禁止其他任务占用；常驻锁定表示该位不参与自动分配。派车时单趟任务上限按该车实际载货位数计算，未配置自身库的车按调度策略基线兜底。</p>
+
+<h1 id="section-5">五、机器人目标对象配置</h1>
+<p>目标对象配置建立「机型 × 载具类型」的适配关系，是分车的必要前置：没有启用配置的型号派不到任何任务。承载单位（整箱 / 整托）由所配载具类型决定，从而限定该型号能搬箱还是搬托。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/device-robot-target-list.png" alt="图 5　目标对象配置列表页" width="440"></p>
+<p class="fig-cap">图 5　目标对象配置列表页</p>
+<table>
+<caption>表 6　目标对象配置字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人型号</td><td>适配的机型。</td></tr>
+<tr><td>目标对象</td><td>可选具体载具类型，或选 ALL 表示全部载具；选具体类型时只有该类型的任务可派给此型号。</td></tr>
+<tr><td>承载单位</td><td>由所配载具类型带出，整箱或整托，决定可承接的任务类型。</td></tr>
+<tr><td>额定载重(kg)</td><td>该组合下的载重上限，用于超重拦截。</td></tr>
+<tr><td>状态</td><td>启用 / 停用；停用后该组合不参与分车。</td></tr>
+<tr><td>备注</td><td>适配限制说明，如需加装限位挡块。</td></tr>
+<tr><td>操作</td><td>编辑、启用（停用）、删除。</td></tr>
+</tbody>
+</table>
+<p>同一机型与同一目标对象只允许一条配置，重复新增时服务端拒绝。配 ALL 的组合覆盖整箱与整托两类任务，适合通用机型；专用机型建议逐类型配置，便于按载具精细控制。</p>
+
+<h1 id="section-6">六、充电桩类型与充电桩</h1>
+<h2 id="section-6-1">（一）充电桩类型</h2>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/device-pile-type-list.png" alt="图 6　充电桩类型列表页" width="440"></p>
+<p class="fig-cap">图 6　充电桩类型列表页</p>
+<table>
+<caption>表 7　充电桩类型字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>型号编码 / 名称</td><td>编码形如 PT-S1，新增可录入，编辑只读。</td></tr>
+<tr><td>充电方式</td><td>接触式、自动对接等方式，决定机器人到位后的动作。</td></tr>
+<tr><td>需要通讯</td><td>是 / 否。走协议对接的桩选「是」，可上报在线、离线与电气参数；纯物理桩选「否」，系统只能人工登记在线状态。</td></tr>
+<tr><td>充电位数</td><td>单桩可同时充电的机器人数。</td></tr>
+<tr><td>在用桩数</td><td>使用该型号的桩数量。</td></tr>
+<tr><td>状态 / 操作</td><td>启用、停用；编辑、删除。</td></tr>
+</tbody>
+</table>
+<p>型号只保留充电方式、通讯需求与充电位数，电气参数不在型号上维护，避免与现场实际不符。删除型号前校验关联：已有充电桩使用该型号时拒绝删除。</p>
+<h2 id="section-6-2">（二）充电桩管理</h2>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/device-pile-list.png" alt="图 7　充电桩管理列表页" width="440"></p>
+<p class="fig-cap">图 7　充电桩管理列表页</p>
+<table>
+<caption>表 8　充电桩字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>桩编码 / 名称</td><td>编码形如 PILE-B07，新增时可留空自动生成。</td></tr>
+<tr><td>型号</td><td>决定充电方式与是否需要通讯。</td></tr>
+<tr><td>停靠点位</td><td>只能是地图中类型为「充电桩」的点位，决定可达性与占位。</td></tr>
+<tr><td>状态</td><td>空闲、充电中、故障、离线、停用五态。</td></tr>
+<tr><td>当前充电机器人 / 机器人电量</td><td>运行期字段，由充电任务与上报回填。</td></tr>
+<tr><td>规格 (V / A / kW)</td><td>有通讯的桩由上报回填，无通讯的桩显示手工登记值。</td></tr>
+<tr><td>操作人 / 更新时间</td><td>审计信息。</td></tr>
+<tr><td>操作</td><td>编辑、置为空闲（充电中除外）、删除。</td></tr>
+</tbody>
+</table>
+<p><strong>状态口径。</strong>空闲表示可用；充电中表示有机器人在充，此时不允许删除，需先在任务侧结束充电；故障表示设备不可用，由现场人工标记，WCS 不做自检；离线对无通讯桩不适用，有通讯桩超过心跳时长未上报即判离线；停用表示退出调度。选桩时排除故障、离线、停用与充电中的桩。</p>
+<p><strong>停靠点位约束。</strong>一个充电桩必须绑定一个充电桩类点位，点位被占用时该桩不可用；点位禁用时桩同样不可达。桩与点位的对应关系允许修改，修改后立即影响选桩结果。</p>
+
+<h1 id="section-7">七、校验与提示</h1>
+<table>
+<caption>表 9　主要校验与提示</caption>
+<thead><tr><th style="width:30%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>机器人名称未填</td><td>请输入机器人名称</td></tr>
+<tr><td>未选型号</td><td>请选择机器人型号</td></tr>
+<tr><td>IP 未填</td><td>请输入设备 IP（与上位机通讯必需）</td></tr>
+<tr><td>机器人作业中删除</td><td>机器人作业中，请先结束任务</td></tr>
+<tr><td>机器人状态变更</td><td>确认将机器人「RBT-01」置为「停用」？</td></tr>
+<tr><td>型号编码格式错误</td><td>大写字母开头，2~24 位大写字母 / 数字 / 短横线</td></tr>
+<tr><td>型号载重未填</td><td>请输入额定载重</td></tr>
+<tr><td>型号仍在使用</td><td>确认删除机器人型号「青龙四号」？已有 N 台机器人在用</td></tr>
+<tr><td>自身库未选机器人</td><td>请至少选择一台机器人，或选 ALL</td></tr>
+<tr><td>自身库清空确认</td><td>确认清空机器人 RBT-01 的全部载货位？清空后可重新按「层 × 每层分格」批量生成。</td></tr>
+<tr><td>目标对象重复</td><td>该机型与目标对象的适配配置已存在</td></tr>
+<tr><td>桩型号仍在使用</td><td>确认删除充电桩型号「PT-S1」？已有充电桩使用该型号时会被拒绝（后端 2032）。</td></tr>
+<tr><td>充电中删除桩</td><td>充电中不可删除，请先在任务侧结束充电</td></tr>
+<tr><td>桩状态变更</td><td>确认将充电桩「B 区 07 号桩」置为「停用」？</td></tr>
+</tbody>
+</table>
+
+</section>
+</body>
+</html>

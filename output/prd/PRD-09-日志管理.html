@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 日志管理 V0.1</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">日志管理</p>
+  <p class="cover-meta">文档编号：PRD-09　　版本：V0.1</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-04</p>
+  <p class="cover-meta">适用范围：日志管理 › 绑定日志 / 作业日志查询 / 机器人状态上报日志</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、功能总览</a></li>
+    <li><a href="#section-2">二、绑定日志</a></li>
+    <li><a href="#section-3">三、作业日志查询</a></li>
+    <li><a href="#section-4">四、机器人状态上报日志</a></li>
+    <li><a href="#section-5">五、库存快照记录</a><ol><li><a href="#section-5-3">（一）定时配置</a></li><li><a href="#section-5-6">（二）快照列表</a></li><li><a href="#section-5-8">（三）逻辑</a></li></ol></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、功能总览</h1>
+<p>日志分三类，用途互不替代：绑定日志记录库位与作业点关系的变更，用于追溯「谁在什么时候把库位改到了别的点位」；作业日志记录调度与执行过程中的业务事件，用于定位任务为什么没派出去；状态上报日志记录机器人本体上报的原始状态流，用于判断故障发生在车端还是调度侧。</p>
+<table>
+<caption>表 1　三类日志的分工</caption>
+<thead><tr><th style="width:18%">页面</th><th style="width:24%">数据来源</th><th>典型用途</th></tr></thead>
+<tbody>
+<tr><td>绑定日志</td><td>库位绑定 / 解绑操作</td><td>排查库位为何不再参与取放、核对上线初始化时的绑定批次</td></tr>
+<tr><td>作业日志查询</td><td>调度引擎、任务引擎、设备网关</td><td>定位任务未派车、路径不可达、电量剔除等业务原因</td></tr>
+<tr><td>机器人状态上报日志</td><td>下位机、Robot OS、WCS</td><td>判断心跳中断、位姿跳变、电量异常、急停与故障码的发生环节</td></tr>
+</tbody>
+</table>
+<p>三类日志均为只读，不提供编辑与删除入口。查询条件按与关系组合，时间区间为左闭右开。</p>
+
+<h1 id="section-2">二、绑定日志</h1>
+<p>绑定日志由库位绑定与解绑动作自动写入，不手工创建。每次变更记录一条，包含变更前后的点位，因此同一库位的多次换绑可按时间串成完整轨迹。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/bind-log-list.png" alt="图 1　绑定日志列表页" width="440"></p>
+<p class="fig-cap">图 1　绑定日志列表页</p>
+<table>
+<caption>表 2　绑定日志字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>操作时间</td><td>变更发生的时刻，倒序排列。</td></tr>
+<tr><td>库位编码</td><td>发生变更的库位。</td></tr>
+<tr><td>原点位 / 新点位</td><td>变更前后的作业点；首次绑定原点位为空，解绑新点位为空。</td></tr>
+<tr><td>来源</td><td>触发变更的功能入口，如库位管理、作业点绑定、表格导入。</td></tr>
+<tr><td>操作人</td><td>执行变更的登录用户。</td></tr>
+<tr><td>traceId</td><td>链路标识，用于与作业日志关联同一次操作。</td></tr>
+</tbody>
+</table>
+<p>筛选支持库位编码、来源、操作人三项，均为精确或前缀匹配；按库位编码查询可还原该库位的全部换绑历史。表格导入产生的批量绑定会逐条写入日志，来源统一标记为导入，便于与人工单条绑定区分。</p>
+
+<h1 id="section-3">三、作业日志查询</h1>
+<p>作业日志是调度侧的运行记录，覆盖任务生成、分车、路径规划、电量判定、设备通讯等环节。每条日志带日志类型、级别与来源三个分类维度，便于按维度收敛问题范围。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/log-job-list.png" alt="图 2　作业日志查询页" width="440"></p>
+<p class="fig-cap">图 2　作业日志查询页</p>
+<table>
+<caption>表 3　作业日志字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>时间</td><td>日志产生时刻，精确到秒，倒序排列。</td></tr>
+<tr><td>机器人编码</td><td>涉及的机器人，调度类日志可为空。</td></tr>
+<tr><td>订单号（WCS）/ 机器人任务号</td><td>关联的任务标识，用于把日志串到具体任务上。</td></tr>
+<tr><td>日志类型</td><td>TASK 任务、ROUTE 路径、BATTERY 电量、DEVICE 设备四类。</td></tr>
+<tr><td>级别</td><td>INFO、WARN、ERROR 三级。</td></tr>
+<tr><td>内容</td><td>日志正文，超长时省略并可查看详情。</td></tr>
+<tr><td>来源</td><td>调度引擎、任务引擎、设备网关、系统。</td></tr>
+<tr><td>操作</td><td>详情。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 4　日志类型与排查场景</caption>
+<thead><tr><th style="width:18%">类型</th><th style="width:32%">覆盖环节</th><th>典型问题</th></tr></thead>
+<tbody>
+<tr><td>TASK</td><td>任务生成、合单、拆分、派发、取消</td><td>任务未生成、合单未生效、取消被拒</td></tr>
+<tr><td>ROUTE</td><td>路径规划、点位预占、绕行、不可达</td><td>目标不可达、绕行路径过长、点位被占</td></tr>
+<tr><td>BATTERY</td><td>电量判定、低电剔除、回充触发</td><td>低电仍未被派车、回充未触发</td></tr>
+<tr><td>DEVICE</td><td>心跳、指令应答、上下线</td><td>指令超时、离线判定、状态不同步</td></tr>
+</tbody>
+</table>
+<p>筛选提供关键字、机器人编码、任务号、日志类型、级别、来源与时间区间七项。关键字对日志内容做模糊匹配，与任务号、机器人编码组合使用可快速收敛到单次执行。</p>
+
+<h1 id="section-4">四、机器人状态上报日志</h1>
+<p>本页保存机器人上报的原始状态流，按上报类型分九类：心跳、位姿、电量、任务状态、故障码、扫码、急停、充电、交通。上报来源有三种：下位机、Robot OS、WCS，用于区分数据是车端直出、经上位机转发，还是 WCS 侧生成。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/log-robot-status-list.png" alt="图 3　机器人状态上报日志页" width="440"></p>
+<p class="fig-cap">图 3　机器人状态上报日志页</p>
+<table>
+<caption>表 5　上报日志字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>时间</td><td>上报到达 WCS 的时刻。</td></tr>
+<tr><td>级别</td><td>ERROR 停机、故障码、急停；WARN 可自恢复降级；INFO 常规状态变更；DEBUG 位姿与调试明细。</td></tr>
+<tr><td>机器人编码</td><td>上报主体。</td></tr>
+<tr><td>上报类型</td><td>九类之一，决定该条日志的解析口径。</td></tr>
+<tr><td>状态码</td><td>本体状态码或故障码，非故障类可为空。</td></tr>
+<tr><td>内容</td><td>上报正文，含关键字段摘要。</td></tr>
+<tr><td>机器人任务号</td><td>上报时机器人正在执行的任务，空闲时为空。</td></tr>
+<tr><td>上报来源</td><td>下位机、Robot OS、WCS。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 6　上报类型的判读口径</caption>
+<thead><tr><th style="width:26%">类型</th><th>判读要点</th></tr></thead>
+<tbody>
+<tr><td>心跳</td><td>间隔应为 2 s；连续 10 s 缺失即判离线，需与网络日志对照。</td></tr>
+<tr><td>位姿</td><td>关注坐标跳变与朝向异常，跳变通常对应定位丢失或地图比例错误。</td></tr>
+<tr><td>电量</td><td>关注下降斜率异常，短时骤降多为电池或采样问题。</td></tr>
+<tr><td>任务状态</td><td>与作业日志中的任务事件对照，判断状态是否同步。</td></tr>
+<tr><td>故障码</td><td>按码表归类到机械、电气、通讯、安全四类，ERROR 级需现场处理。</td></tr>
+<tr><td>扫码 / 急停 / 充电 / 交通</td><td>分别对应读码失败、安全触发、充电过程与交通让行事件。</td></tr>
+</tbody>
+</table>
+<p>筛选提供级别、上报类型、关键字、时间区间四项。「导出日志」按当前筛选条件导出 CSV，导出列为除操作列外的八列，用于离线分析与厂家对接。详情弹窗展示单条日志的完整字段，长文本不截断。</p>
+
+<h1 id="section-5">五、库存快照记录</h1>
+<p>库存快照把某一时点的库存明细完整落成 xlsx 文件留存，用于事后核对账实差异。与在线库存页不同，快照是时点数据，不随任务执行变化，因此可作为盘点与纠纷追溯的依据。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/stock-snapshot-list.png" alt="图 4　库存快照记录页" width="440"></p>
+<p class="fig-cap">图 4　库存快照记录页</p>
+<h2 id="section-5-1">（一）定时配置</h2>
+<p>页面顶部为一条配置栏，三项参数与一个开关，配置对本仓库生效，保存后即按新参数执行。</p>
+<table>
+<caption>表 7　定时配置项</caption>
+<thead><tr><th style="width:20%">项</th><th style="width:18%">默认值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>自动生成</td><td>停用</td><td>关闭时只支持手动「立即生成」，不产生定时任务。</td></tr>
+<tr><td>每天生成时间</td><td>02:00</td><td>到达该时间当天生成一份；同一天重复触发不重复生成。</td></tr>
+<tr><td>保留天数</td><td>30 天</td><td>超过该天数的快照自动清理；填 0 表示不清理，需人工删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-5-2">（二）快照列表</h2>
+<table>
+<caption>表 8　快照字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>快照日期</td><td>快照对应的业务日期，同一天只有一份。</td></tr>
+<tr><td>生成时间</td><td>实际生成时刻，定时与手动都会记录。</td></tr>
+<tr><td>记录条数</td><td>该快照包含的库存明细行数，用于核对完整性。</td></tr>
+<tr><td>文件大小 / 文件名</td><td>xlsx 文件信息，文件名含日期便于归档。</td></tr>
+<tr><td>生成方式</td><td>定时 / 手动，用于区分系统自动与人工补做。</td></tr>
+<tr><td>操作人 / 操作</td><td>手动生成时记录操作人；行内提供下载与删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-5-3">（三）逻辑</h2>
+<p><strong>立即生成。</strong>点击后按当前时点生成一份快照，日期取当天；若当天已有快照则覆盖或提示已存在，避免同日多份造成口径混淆。生成完成提示日期与记录条数。</p>
+<p><strong>下载与删除。</strong>下载直接取 xlsx 文件，内容列为库存明细的完整字段；删除需二次确认，删除后文件不可恢复，但存量库存不受影响。</p>
+<p><strong>与在线库存的关系。</strong>在线库存页的「导出实时数据」导出当前时点数据，不落库留存；本页是留存的历史快照。需要「某天库存是多少」的答案时，应查本页而不是在线库存。</p>
+
+</section>
+</body>
+</html>

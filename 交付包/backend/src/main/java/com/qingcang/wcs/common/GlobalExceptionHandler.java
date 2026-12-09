@@ -9,6 +9,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.stream.Collectors;
 
@@ -43,6 +44,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
     public ApiResult<Void> onParam(Exception e) {
         return ApiResult.fail(ErrCode.PARAM_INVALID, "请求参数不正确");
+    }
+
+    /** 路径不存在（例如访问已下线的接口），不应记成系统异常 */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ApiResult<Void> onNotFound(NoResourceFoundException e) {
+        return ApiResult.fail(ErrCode.API_NOT_FOUND, "接口不存在：/" + e.getResourcePath());
     }
 
     @ExceptionHandler(Exception.class)

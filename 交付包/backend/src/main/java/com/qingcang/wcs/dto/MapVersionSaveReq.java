@@ -10,7 +10,7 @@ public class MapVersionSaveReq {
     private String warehouseCode;
 
     @NotBlank(message = "版本号不能为空")
-    @Pattern(regexp = "^MAP-V[0-9]{1,4}$", message = "版本号格式为 MAP-V{数字}，如 MAP-V12")
+    @Pattern(regexp = "^[A-Za-z0-9_-]{1,32}$", message = "版本号只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位")
     private String versionNo;
 
     @NotBlank(message = "文件名不能为空")

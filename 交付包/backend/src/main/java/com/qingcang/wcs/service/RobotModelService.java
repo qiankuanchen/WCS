@@ -44,6 +44,10 @@ public class RobotModelService {
     private final PileTypeMapper pileTypeMapper;
     private final CarrierTypeMapper carrierTypeMapper;
 
+    /** 目标对象特殊值：表示该型号可搬全部载具类型（虚拟枚举，不落载具类型表） */
+    static final String ALL_CARRIER = "ALL";
+    static final String ALL_CARRIER_NAME = "ALL（全部载具）";
+
     // ---------------- 机器人型号 ----------------
 
     public List<RobotModelVO> listModels(String keyword, String status, String chargeMode) {
@@ -70,11 +74,13 @@ public class RobotModelService {
                 targetCounts.merge(t.getModelCode(), 1L, Long::sum));
         Map<String, String> pileNames = pileTypeMapper.selectList(null).stream()
                 .collect(Collectors.toMap(PileType::getCode, PileType::getName, (a, b) -> a));
+        Map<String, String> cargoScopes = buildCargoScopes();
 
         return list.stream().map(m -> toModelVO(m,
                 pileNames.get(m.getFitPileModel()),
                 robotCounts.getOrDefault(m.getCode(), 0L).intValue(),
-                targetCounts.getOrDefault(m.getCode(), 0L).intValue())).toList();
+                targetCounts.getOrDefault(m.getCode(), 0L).intValue(),
+                cargoScopes.get(m.getCode()))).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -91,7 +97,7 @@ public class RobotModelService {
         fillModel(m, req);
         m.setOperator(operator);
         modelMapper.insert(m);
-        return toModelVO(m, pileName(m.getFitPileModel()), 0, 0);
+        return toModelVO(m, pileName(m.getFitPileModel()), 0, 0, null);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -106,10 +112,12 @@ public class RobotModelService {
                 .set(RobotModel::getChassisRotateMm, req.getChassisRotateMm())
                 .set(RobotModel::getTopIdleMm, req.getTopIdleMm())
                 .set(RobotModel::getTopWorkMm, req.getTopWorkMm())
-                .set(RobotModel::getCargoSlots, req.getCargoSlots())
                 .set(RobotModel::getRatedLoadKg, req.getRatedLoadKg())
                 .set(RobotModel::getSpeedMps, req.getSpeedMps())
-                .set(RobotModel::getBatteryAh, req.getBatteryAh())
+                .set(RobotModel::getAccelMps2, req.getAccelMps2() == null
+                        ? new java.math.BigDecimal("0.50") : req.getAccelMps2())
+                .set(RobotModel::getDecelMps2, req.getDecelMps2() == null
+                        ? new java.math.BigDecimal("0.50") : req.getDecelMps2())
                 .set(RobotModel::getChargeMode, req.getChargeMode())
                 .set(RobotModel::getChargePosition, req.getChargePosition())
                 .set(RobotModel::getFitPileModel, req.getFitPileModel())
@@ -120,7 +128,8 @@ public class RobotModelService {
         RobotModel now = getModel(code);
         long robots = robotMapper.selectCount(new LambdaQueryWrapper<Robot>().eq(Robot::getModelCode, code));
         long targets = targetMapper.selectCount(new LambdaQueryWrapper<RobotTarget>().eq(RobotTarget::getModelCode, code));
-        return toModelVO(now, pileName(now.getFitPileModel()), (int) robots, (int) targets);
+        return toModelVO(now, pileName(now.getFitPileModel()), (int) robots, (int) targets,
+                cargoScopeOf(code));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -160,6 +169,9 @@ public class RobotModelService {
                 .collect(Collectors.toMap(RobotModel::getCode, Function.identity(), (a, b) -> a));
         Map<String, String> carrierNames = carrierTypeMapper.selectList(null).stream()
                 .collect(Collectors.toMap(CarrierType::getCode, CarrierType::getName, (a, b) -> a));
+        Map<String, String> carrierCargo = carrierTypeMapper.selectList(null).stream()
+                .filter(c -> c.getCargoType() != null)
+                .collect(Collectors.toMap(CarrierType::getCode, CarrierType::getCargoType, (a, b) -> a));
 
         return list.stream().map(t -> {
             RobotTargetVO vo = new RobotTargetVO();
@@ -168,8 +180,13 @@ public class RobotModelService {
             vo.setModelCode(t.getModelCode());
             vo.setModelName(m == null ? null : m.getName());
             vo.setCarrierTypeCode(t.getCarrierTypeCode());
-            vo.setCarrierTypeName(carrierNames.get(t.getCarrierTypeCode()));
-            vo.setCargoSlots(m == null ? null : m.getCargoSlots());
+            vo.setCarrierTypeName(ALL_CARRIER.equals(t.getCarrierTypeCode())
+                    ? ALL_CARRIER_NAME
+                    : carrierNames.get(t.getCarrierTypeCode()));
+            // ALL 覆盖全部承载单位
+            vo.setCargoType(ALL_CARRIER.equals(t.getCarrierTypeCode())
+                    ? "整箱,整托"
+                    : carrierCargo.get(t.getCarrierTypeCode()));
             vo.setRatedLoadKg(m == null ? null : m.getRatedLoadKg());
             vo.setStatus(t.getStatus());
             vo.setRemark(t.getRemark());
@@ -182,8 +199,10 @@ public class RobotModelService {
     @Transactional(rollbackFor = Exception.class)
     public RobotTargetVO createTarget(RobotTargetSaveReq req, String operator) {
         RobotModel model = getModel(req.getModelCode());
-        CarrierType type = carrierTypeMapper.selectById(req.getCarrierTypeCode());
-        if (type == null) {
+        // ALL = 全部载具类型，虚拟枚举不需要在 t_carrier_type 里存在
+        boolean all = ALL_CARRIER.equals(req.getCarrierTypeCode());
+        CarrierType type = all ? null : carrierTypeMapper.selectById(req.getCarrierTypeCode());
+        if (!all && type == null) {
             throw BizException.of(ErrCode.CARRIER_TYPE_NOT_FOUND, "载具类型 " + req.getCarrierTypeCode() + " 不存在");
         }
         Long dup = targetMapper.selectCount(new LambdaQueryWrapper<RobotTarget>()
@@ -195,12 +214,12 @@ public class RobotModelService {
         }
         RobotTarget t = new RobotTarget();
         t.setModelCode(model.getCode());
-        t.setCarrierTypeCode(type.getCode());
+        t.setCarrierTypeCode(all ? ALL_CARRIER : type.getCode());
         t.setStatus(StringUtils.hasText(req.getStatus()) ? req.getStatus() : "启用");
         t.setRemark(req.getRemark());
         t.setOperator(operator);
         targetMapper.insert(t);
-        return listTargets(model.getCode(), type.getCode(), null).stream().findFirst()
+        return listTargets(model.getCode(), t.getCarrierTypeCode(), null).stream().findFirst()
                 .orElseThrow(() -> BizException.of(ErrCode.ROBOT_TARGET_NOT_FOUND, "配置写入后回查失败"));
     }
 
@@ -208,8 +227,9 @@ public class RobotModelService {
     public RobotTargetVO updateTarget(Long id, RobotTargetSaveReq req, String operator) {
         RobotTarget old = getTarget(id);
         RobotModel model = getModel(req.getModelCode());
-        CarrierType type = carrierTypeMapper.selectById(req.getCarrierTypeCode());
-        if (type == null) {
+        boolean all = ALL_CARRIER.equals(req.getCarrierTypeCode());
+        CarrierType type = all ? null : carrierTypeMapper.selectById(req.getCarrierTypeCode());
+        if (!all && type == null) {
             throw BizException.of(ErrCode.CARRIER_TYPE_NOT_FOUND, "载具类型 " + req.getCarrierTypeCode() + " 不存在");
         }
         Long dup = targetMapper.selectCount(new LambdaQueryWrapper<RobotTarget>()
@@ -223,7 +243,7 @@ public class RobotModelService {
         targetMapper.update(null, new LambdaUpdateWrapper<RobotTarget>()
                 .eq(RobotTarget::getId, old.getId())
                 .set(RobotTarget::getModelCode, model.getCode())
-                .set(RobotTarget::getCarrierTypeCode, type.getCode())
+                .set(RobotTarget::getCarrierTypeCode, all ? ALL_CARRIER : type.getCode())
                 .set(RobotTarget::getRemark, req.getRemark())
                 .set(StringUtils.hasText(req.getStatus()), RobotTarget::getStatus, req.getStatus())
                 .set(RobotTarget::getOperator, operator));
@@ -258,10 +278,11 @@ public class RobotModelService {
         m.setChassisRotateMm(req.getChassisRotateMm());
         m.setTopIdleMm(req.getTopIdleMm());
         m.setTopWorkMm(req.getTopWorkMm());
-        m.setCargoSlots(req.getCargoSlots());
         m.setRatedLoadKg(req.getRatedLoadKg());
         m.setSpeedMps(req.getSpeedMps());
-        m.setBatteryAh(req.getBatteryAh());
+        // 加减速度默认 0.5：现场多数机型未单独标定，留空按 0.5 落库，避免出现空值
+        m.setAccelMps2(req.getAccelMps2() == null ? new java.math.BigDecimal("0.50") : req.getAccelMps2());
+        m.setDecelMps2(req.getDecelMps2() == null ? new java.math.BigDecimal("0.50") : req.getDecelMps2());
         m.setChargeMode(req.getChargeMode());
         m.setChargePosition(req.getChargePosition());
         m.setFitPileModel(req.getFitPileModel());
@@ -294,7 +315,8 @@ public class RobotModelService {
         return p == null ? null : p.getName();
     }
 
-    private RobotModelVO toModelVO(RobotModel m, String pileName, int robotCount, int targetCount) {
+    private RobotModelVO toModelVO(RobotModel m, String pileName, int robotCount, int targetCount,
+                                   String cargoScope) {
         RobotModelVO vo = new RobotModelVO();
         vo.setCode(m.getCode());
         vo.setName(m.getName());
@@ -303,10 +325,11 @@ public class RobotModelService {
         vo.setChassisRotateMm(m.getChassisRotateMm());
         vo.setTopIdleMm(m.getTopIdleMm());
         vo.setTopWorkMm(m.getTopWorkMm());
-        vo.setCargoSlots(m.getCargoSlots());
         vo.setRatedLoadKg(m.getRatedLoadKg());
         vo.setSpeedMps(m.getSpeedMps());
-        vo.setBatteryAh(m.getBatteryAh());
+        vo.setAccelMps2(m.getAccelMps2());
+        vo.setDecelMps2(m.getDecelMps2());
+        vo.setCargoScope(cargoScope);
         vo.setChargeMode(m.getChargeMode());
         vo.setChargePosition(m.getChargePosition());
         vo.setFitPileModel(m.getFitPileModel());
@@ -319,5 +342,43 @@ public class RobotModelService {
         vo.setOperator(m.getOperator());
         vo.setUpdatedAt(m.getUpdatedAt() == null ? LocalDateTime.now() : m.getUpdatedAt());
         return vo;
+    }
+
+    /**
+     * 型号可承接的承载单位：由启用的目标对象配置 × 载具类型推导。
+     * 没有启用配置的型号返回 null（表示接不了任何任务），与派车口径一致。
+     */
+    private String cargoScopeOf(String modelCode) {
+        return buildCargoScopes().get(modelCode);
+    }
+
+    /** 一次性算出所有型号 → 承载单位（整箱 / 整托 / 整箱,整托），避免逐行查库 */
+    private Map<String, String> buildCargoScopes() {
+        Map<String, String> typeCargo = carrierTypeMapper.selectList(null).stream()
+                .filter(t -> t.getCargoType() != null)
+                .collect(Collectors.toMap(CarrierType::getCode, CarrierType::getCargoType, (a, b) -> a));
+        Map<String, java.util.LinkedHashSet<String>> acc = new HashMap<>();
+        for (RobotTarget t : targetMapper.selectList(new LambdaQueryWrapper<RobotTarget>()
+                .eq(RobotTarget::getStatus, "启用"))) {
+            // ALL 覆盖全部承载单位
+            if (ALL_CARRIER.equals(t.getCarrierTypeCode())) {
+                acc.computeIfAbsent(t.getModelCode(), k -> new java.util.LinkedHashSet<>())
+                        .addAll(List.of("整箱", "整托"));
+                continue;
+            }
+            String cargo = typeCargo.get(t.getCarrierTypeCode());
+            if (cargo != null) {
+                acc.computeIfAbsent(t.getModelCode(), k -> new java.util.LinkedHashSet<>()).add(cargo);
+            }
+        }
+        Map<String, String> result = new HashMap<>();
+        acc.forEach((model, set) -> {
+            // 固定顺序：整箱在前，整托在后，便于页面稳定展示
+            List<String> ordered = new java.util.ArrayList<>();
+            if (set.contains("整箱")) ordered.add("整箱");
+            if (set.contains("整托")) ordered.add("整托");
+            result.put(model, String.join(",", ordered));
+        });
+        return result;
     }
 }

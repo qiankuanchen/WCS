@@ -1,6 +1,7 @@
 package com.qingcang.wcs.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.qingcang.wcs.common.BizException;
 import com.qingcang.wcs.common.ErrCode;
 import com.qingcang.wcs.dto.BatchBindReq;
@@ -222,14 +223,21 @@ public class PointBindService {
             if (!l.bound()) {
                 continue;
             }
-            Location patch = new Location();
-            patch.setId(l.getId());
-            patch.setVersion(l.getVersion());
-            patch.setPointCode(null);
-            patch.setPointBindAt(null);
-            patch.setPointBindBy(null);
-            patch.setUpdatedAt(LocalDateTime.now());
-            if (locationMapper.updateById(patch) == 0) {
+            // 解绑即清除整条绑定关系：作业点、作业面、巷道一并置空，
+            // 列表只查有作业点的库位，这条记录随即从绑定列表消失。
+            // 用 UpdateWrapper 显式置 null，updateById 会忽略 null 字段。
+            int rows = locationMapper.update(null, new LambdaUpdateWrapper<Location>()
+                    .eq(Location::getId, l.getId())
+                    .eq(Location::getVersion, l.getVersion())
+                    .set(Location::getPointCode, null)
+                    .set(Location::getWorkSide, null)
+                    .set(Location::getAisleCode, null)
+                    .set(Location::getPointBindAt, null)
+                    .set(Location::getPointBindBy, null)
+                    .set(Location::getBindInvalid, false)
+                    .set(Location::getUpdatedAt, LocalDateTime.now())
+                    .set(Location::getVersion, l.getVersion() + 1));
+            if (rows == 0) {
                 throw BizException.of(ErrCode.CONCURRENT_MODIFIED,
                         "库位 " + code + " 已被他人修改，请刷新后重试");
             }
@@ -237,6 +245,24 @@ public class PointBindService {
             n++;
         }
         return n;
+    }
+
+    /**
+     * 全部可绑定点位编码（跨所有生效地图）：
+     * 供模板导入做「起点/终点是否存在」的前端预校验，不依赖仓库选择。
+     */
+    public java.util.Set<String> allBindableCodes() {
+        List<MapVersion> versions = mapVersionMapper.selectList(new LambdaQueryWrapper<MapVersion>()
+                .eq(MapVersion::getStatus, "生效"));
+        if (versions.isEmpty()) {
+            return java.util.Set.of();
+        }
+        List<Long> verIds = versions.stream().map(MapVersion::getId).toList();
+        return mapPointMapper.selectList(new LambdaQueryWrapper<MapPoint>()
+                        .in(MapPoint::getMapVersionId, verIds)
+                        .in(MapPoint::getPointType, PointBindRule.BINDABLE_TYPES)
+                        .eq(MapPoint::getDisabled, false))
+                .stream().map(MapPoint::getCode).collect(java.util.stream.Collectors.toSet());
     }
 
     /** 可搜索点位枚举：取当前仓库生效地图，排除禁行点与充电桩、已禁用点位 */

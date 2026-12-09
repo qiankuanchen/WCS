@@ -137,8 +137,16 @@ export function useMapConsole() {
     await load()
   }
 
+  /** 轮询进行中标记：上一次未返回时跳过本轮，避免 1 秒周期下请求堆积 */
+  let refreshing = false
+
+  /** 静默刷新：只更新地图上的实时数据，<b>不动已打开的详情</b>
+   *  —— 详情抽屉是"点开那一刻的快照"，避免边看边跳。
+   *  需要让详情跟随变化时（用户主动下发指令后），显式调用 refreshSelectedRobot()。 */
   async function refreshQuiet() {
     if (!map.value) return
+    if (refreshing) return
+    refreshing = true
     try {
       const data = await mapConsoleApi.overview({
         warehouseCode: map.value.warehouseCode,
@@ -147,21 +155,21 @@ export function useMapConsole() {
       map.value.robots = data.robots
       map.value.alerts = data.alerts
       map.value.stats = data.stats
-      const cur = selection.value
-      if (cur?.kind === 'robot') {
-        const hit = data.robots.find((r) => r.code === cur.code)
-        if (hit) selection.value = { kind: 'robot', code: hit.code, robot: hit }
-      }
     } catch {
       /* 轮询失败静默 */
+    } finally {
+      refreshing = false
     }
   }
 
   let timer: ReturnType<typeof setInterval> | undefined
-  function startPolling() {
+  /** 实时刷新周期：1 秒刷一次数据（不是刷新页面） */
+  function startPolling(intervalMs = 1000) {
+    if (timer) clearInterval(timer)
     timer = setInterval(() => {
+      // 编辑地图时不刷新，避免打断正在拖拽的点位
       if (!editing.value && !dirty.value) refreshQuiet()
-    }, 20000)
+    }, intervalMs)
   }
   onBeforeUnmount(() => {
     if (timer) clearInterval(timer)

@@ -146,7 +146,8 @@ public class ShelfService {
             throw BizException.of(ErrCode.SHELF_CODE_EXISTS, "货架编码 " + code + " 已存在");
         }
         int locationCount = insertShelf(code, req.getName(), model, wh.getCode(), zoneCode,
-                req.getLocLayerDigits(), req.getLocColDigits(), req.getStatus(), req.getRemark(), operator);
+                req.getLocShelfNoDigits(), req.getLocLayerDigits(), req.getLocColDigits(),
+                req.getStatus(), req.getRemark(), operator);
         ShelfVO vo = detail(code);
         vo.setLocationCount((long) locationCount);
         return vo;
@@ -162,13 +163,18 @@ public class ShelfService {
         String zoneCode = optionalZone(req.getZoneCode(), wh.getCode());
         ShelfModel model = requireModel(req.getModelCode());
         int noDigits = LocRule.clampDigits(req.getNoDigits() == null ? 2 : req.getNoDigits());
-        String prefix = req.getPrefix().trim();
+        // 前缀非必填：为空则货架编码只由序号组成
+        String prefix = req.getPrefix() == null ? "" : req.getPrefix().trim().toUpperCase();
+        if (!prefix.isEmpty() && !prefix.matches("^[A-Z0-9-]+$")) {
+            throw BizException.of(ErrCode.PARAM_INVALID,
+                    "货架编码前缀只能包含字母 / 数字 / 短横线，不能有其它特殊字符");
+        }
 
         ShelfBatchResultVO result = new ShelfBatchResultVO();
         for (int i = 0; i < req.getCount(); i++) {
             String code = prefix + String.format("%0" + noDigits + "d", req.getStartNo() + i);
-            if (!code.matches("^[A-Z]{2,3}-[A-Z0-9]{1,6}$")) {
-                result.getSkipped().add(new ShelfBatchResultVO.Skip(code, "编码不合法，请调整前缀或位数"));
+            if (code.length() > 16) {
+                result.getSkipped().add(new ShelfBatchResultVO.Skip(code, "货架编码超过 16 位，请缩短前缀或减少位数"));
                 continue;
             }
             if (shelfMapper.selectById(code) != null) {
@@ -176,8 +182,9 @@ public class ShelfService {
                 continue;
             }
             String name = Boolean.FALSE.equals(req.getNameFollowCode()) ? code : code;
-            int locs = insertShelf(code, name, model, wh.getCode(), zoneCode, req.getLayerDigits(),
-                    req.getColDigits(), req.getStatus(), req.getRemark(), operator);
+            int locs = insertShelf(code, name, model, wh.getCode(), zoneCode,
+                    req.getShelfNoDigits(), req.getLayerDigits(), req.getColDigits(),
+                    req.getStatus(), req.getRemark(), operator);
             result.getCodes().add(code);
             result.setLocationCount(result.getLocationCount() + locs);
         }
@@ -187,7 +194,7 @@ public class ShelfService {
 
     /** 落库一个货架并铺库位，返回生成的库位数 */
     private int insertShelf(String code, String name, ShelfModel model, String warehouseCode, String zoneCode,
-                            Integer layerDigits, Integer colDigits,
+                            Integer shelfNoDigits, Integer layerDigits, Integer colDigits,
                             String status, String remark, String operator) {
         Shelf s = new Shelf();
         s.setCode(code);
@@ -204,6 +211,7 @@ public class ShelfService {
         s.setLayerHeightMm(model.getLayerHeightMm());
         s.setLocLayerDigits(LocRule.clampDigits(layerDigits == null ? 2 : layerDigits));
         s.setLocColDigits(LocRule.clampDigits(colDigits == null ? 2 : colDigits));
+        s.setLocShelfNoDigits(LocRule.clampDigits(shelfNoDigits == null ? 2 : shelfNoDigits));
         s.setStatus(status == null ? "启用" : status);
         s.setRemark(remark);
         s.setOperator(operator);
@@ -225,10 +233,10 @@ public class ShelfService {
         return wh;
     }
 
-    /** 库区可空：填了必须存在且属于同一仓库 */
+    /** 库区必填：必须存在且属于同一仓库 */
     private String optionalZone(String zoneCode, String warehouseCode) {
         if (!StringUtils.hasText(zoneCode)) {
-            return null;
+            throw BizException.of(ErrCode.PARAM_INVALID, "请选择所属库区");
         }
         Zone zone = zoneMapper.selectById(zoneCode);
         if (zone == null) {
@@ -292,6 +300,8 @@ public class ShelfService {
                         LocRule.clampDigits(req.getLocLayerDigits() == null ? s.layerDigits() : req.getLocLayerDigits()))
                 .set(Shelf::getLocColDigits,
                         LocRule.clampDigits(req.getLocColDigits() == null ? s.colDigits() : req.getLocColDigits()))
+                .set(Shelf::getLocShelfNoDigits,
+                        LocRule.clampDigits(req.getLocShelfNoDigits() == null ? s.shelfNoDigits() : req.getLocShelfNoDigits()))
                 .set(Shelf::getRemark, req.getRemark())
                 .set(Shelf::getOperator, operator)
                 .set(req.getStatus() != null, Shelf::getStatus, req.getStatus()));
@@ -361,6 +371,7 @@ public class ShelfService {
         vo.setLayerHeightMm(s.getLayerHeightMm());
         vo.setLocLayerDigits(s.layerDigits());
         vo.setLocColDigits(s.colDigits());
+        vo.setLocShelfNoDigits(s.shelfNoDigits());
         vo.setStatus(s.getStatus());
         vo.setRemark(s.getRemark());
         vo.setOperator(s.getOperator());

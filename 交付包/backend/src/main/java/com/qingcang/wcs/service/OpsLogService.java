@@ -37,7 +37,7 @@ public class OpsLogService {
         if (StringUtils.hasText(deviceCode)) {
             w.eq(JobLog::getDeviceCode, deviceCode);
         }
-        // 检索框同时接受 WCS 订单号与机器人任务号（WCS-0043 / RTK-0099）
+        // 检索框同时接受 WCS 订单号与机器人任务号（UID，如 3F2504E0…）
         if (StringUtils.hasText(taskNo)) {
             String no = taskNo.trim();
             w.and(q -> q.like(JobLog::getTaskNo, no).or().like(JobLog::getRobotTaskNo, no));

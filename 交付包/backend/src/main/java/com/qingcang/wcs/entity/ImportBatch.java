@@ -24,5 +24,8 @@ public class ImportBatch {
     private String operator;
     /** 已完成 / 部分失败 / 失败 */
     private String status;
+    /** 系统生成的结果说明 / 失败原因：由导入结果自动汇总，人工不可改 */
+    private String failReason;
+    /** 建单人填写的人工备注 */
     private String remark;
 }

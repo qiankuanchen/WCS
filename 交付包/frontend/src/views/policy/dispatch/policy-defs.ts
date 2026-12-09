@@ -102,7 +102,7 @@ export const POLICY_TABS: PolicyTab[] = [
         fields: [
           { key: 'timeout_min', label: '普通任务超时阈值', type: 'number', def: '30', unit: 'min', required: true, tip: '入池超过该时长仍未分派即触发提级' },
           { key: 'timeout_action', label: '超时动作', type: 'select', def: '提级并重新分配', options: ['提级并重新分配', '仅提级告警', '仅记录日志'], required: true, tip: '提级后对任务队列与机器人占用关系的处理' },
-          { key: 'deadline_force', label: 'deadline 强制', type: 'switch', def: '开启', required: true, rec: true, tip: '临近 deadline 的任务优先占用机器人，可挤占低优先级名额' },
+          { key: 'deadline_force', label: 'deadline 强制', type: 'switch', def: '开启', required: true, rec: true, tip: '临近 deadline 的任务优先占用机器人，可挤占普通任务名额' },
           { key: 'deadline_warn_min', label: 'deadline 临近预警', type: 'number', def: '5', unit: 'min', required: true, tip: '距要求完成时间小于该值时转预警色并提前排位' },
           { key: 'timeout_tie', label: '两类阈值同时命中', type: 'select', def: 'deadline 强制优先', options: ['deadline 强制优先', '超时提级优先', '合并为最高优先级'], required: true, tip: '超时提级与 deadline 强制同时生效时的裁决顺序' }
         ]
@@ -114,7 +114,7 @@ export const POLICY_TABS: PolicyTab[] = [
           { key: 'traffic_prelock', label: '前方点位预占数', type: 'number', def: '5', unit: '点', required: true, tip: '沿前进方向一并锁定的点位数，越大越保守' },
           { key: 'aisle_single_entry', label: '巷道单入口', type: 'switch', def: '开启', required: true, tip: '每条巷道仅允许一个进入方向，对向车辆同向排队' },
           { key: 'occupancy_basis', label: '侵占判定依据', type: 'select', def: '车体包络 + 车头方向', options: ['车体包络 + 车头方向', '仅点位占用'], disabled: true, rec: true, tip: '按机型尺寸计算车体包络并叠加车头方向' },
-          { key: 'deadlock_action', label: '死锁解除方式', type: 'select', def: '低优先级强制让行', options: ['低优先级强制让行', '双方停车等人工介入'], required: true, tip: '同巷道对向相遇且无法绕行时的裁决' },
+          { key: 'deadlock_action', label: '死锁解除方式', type: 'select', def: '普通任务强制让行', options: ['普通任务强制让行', '双方停车等人工介入'], required: true, tip: '同巷道对向相遇且无法绕行时的裁决' },
           { key: 'yield_timeout_s', label: '让行等待上限', type: 'number', def: '60', unit: 's', required: true, tip: '超时仍未解除让行则任务转异常并提示人工介入' }
         ]
       },
@@ -132,8 +132,8 @@ export const POLICY_TABS: PolicyTab[] = [
   },
   {
     key: 'scan',
-    title: '扫码校验',
-    hint: '机器人执行任务时的三段校验开关，全局生效；关闭某环节后该环节不做扫码比对，仅记录日志',
+    title: 'Basic',
+    hint: '基础校验：机器人执行任务时的三段扫码校验、失败处理与载具来源校验，全局生效；关闭某环节后该环节不做校验，仅记录日志',
     groups: [
       {
         title: '校验环节',
@@ -153,6 +153,13 @@ export const POLICY_TABS: PolicyTab[] = [
           { key: 'scan_fail_action', label: '校验失败动作', type: 'select', def: '拒绝取放并挂起任务', options: ['拒绝取放并挂起任务', '原地重试读码', '放行并记录异常'], required: true, tip: '连续失败后的处置方式' },
           { key: 'scan_retry_times', label: '读码重试次数', type: 'number', def: '3', unit: '次', required: true, tip: '同一环节读码失败后的原地重试上限' },
           { key: 'scan_retry_gap_s', label: '读码重试间隔', type: 'number', def: '5', unit: 's', required: true, rec: true, tip: '两次读码之间的等待，给相机重新对焦留时间' }
+        ]
+      },
+      {
+        title: '载具来源校验',
+        hint: '上游原箱是否带载具编号，决定任务接收时校验还是自动生成',
+        fields: [
+          { key: 'carrier_auto_generate', label: '载具是否系统生成', type: 'switch', def: '关闭', required: true, rec: true, tip: '开启：任务下发时若上游原箱没有载具编号，系统自动创建一条载具记录并绑定作业库位，出库完成后自动删除该记录；关闭：任务下发时校验载具编号必须已存在，不存在则任务接收失败，由上游补齐后再下发。默认关闭。' }
         ]
       }
     ]

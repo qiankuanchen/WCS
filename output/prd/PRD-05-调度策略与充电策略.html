@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 调度策略与充电策略 V0.1</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">调度策略与充电策略</p>
+  <p class="cover-meta">文档编号：PRD-05　　版本：V0.1</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-04</p>
+  <p class="cover-meta">适用范围：调度策略 › 调度策略设置 / 智能充电配置</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、功能总览</a></li>
+    <li><a href="#section-2">二、调度策略设置</a><ol><li><a href="#section-2-1">（一）页面结构</a></li><li><a href="#section-2-5">（二）任务生成与合单</a></li><li><a href="#section-2-8">（三）任务分配与分车</a></li><li><a href="#section-2-12">（四）空闲调度</a></li><li><a href="#section-2-15">（五）超时与提级</a></li><li><a href="#section-2-18">（六）交通管控</a></li><li><a href="#section-2-20">（七）失败与重试</a></li><li><a href="#section-2-22">（八）扫码校验</a></li><li><a href="#section-2-25">（九）上位机策略</a></li></ol></li>
+    <li><a href="#section-3">三、智能充电配置</a><ol><li><a href="#section-3-4">（一）列表与筛选</a></li><li><a href="#section-3-7">（二）规则字段与判定</a></li><li><a href="#section-3-9">（三）充电决策链</a></li><li><a href="#section-3-13">（四）校验与提示</a></li></ol></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、功能总览</h1>
+<p>本组两个页面控制机器人的行为口径。调度策略设置决定「任务怎么生成、派给谁、怎么走、失败了怎么办」；智能充电配置决定「什么时候回充、去哪充、充到多少、充完做什么」。两者共同构成 WCS 的决策参数层，实际执行由调度周期驱动。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/policy-dispatch-list.png" alt="图 1　调度策略设置页" width="440"></p>
+<p class="fig-cap">图 1　调度策略设置页</p>
+<table>
+<caption>表 1　页面职责</caption>
+<thead><tr><th style="width:18%">页面</th><th style="width:24%">参数域</th><th style="width:22%">作用对象</th><th>生效方式</th></tr></thead>
+<tbody>
+<tr><td>调度策略设置</td><td>任务生成、分配、交通、超时、重试</td><td>WCS 调度引擎</td><td>保存后下一调度周期生效</td></tr>
+<tr><td>调度策略设置 › 扫码校验</td><td>三段读码开关与失败处置</td><td>机器人执行环节</td><td>保存后下一任务生效</td></tr>
+<tr><td>调度策略设置 › 上位机策略</td><td>速度、取放、充电、通讯、上报</td><td>Robot OS</td><td>仅下发上位机，不改 WCS 参数</td></tr>
+<tr><td>智能充电配置</td><td>触发与目标电量、选桩、排队、接单、满电动作</td><td>充电任务生成</td><td>保存后下一次回充判定生效</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-2">二、调度策略设置</h1>
+<h2 id="section-2-1">（一）页面结构</h2>
+<p>页面为三页签结构：WCS 调度策略、扫码校验、上位机策略。三个页签共用一套参数框架，按组折叠展示，组标题右侧给出该组的判定摘要，参数项右侧的圆点表示关键项。</p>
+<p>底部固定三个动作：保存并下发、仅下发上位机策略、恢复基线值。页头右上角显示最近保存的时间与操作人，任一页签存在未保存改动时，该页签标题带标记。</p>
+<table>
+<caption>表 2　页面动作</caption>
+<thead><tr><th style="width:22%">动作</th><th style="width:26%">作用范围</th><th>行为</th></tr></thead>
+<tbody>
+<tr><td>保存并下发</td><td>三个页签的全部变更项</td><td>按参数键写库，返回变更项数，提示「已保存并下发 N 项参数，下一调度周期生效」；无变更时提示参数没有变更，不发起请求。</td></tr>
+<tr><td>仅下发上位机策略</td><td>上位机页签的 32 项参数</td><td>二次确认后只把上位机参数推送至 Robot OS，WCS 侧参数保持不动；用于只调车辆行为、不动调度口径的场景。</td></tr>
+<tr><td>恢复基线值</td><td>当前仓库的自定义参数</td><td>二次确认后清空本仓自定义值，全部回落系统基线，不删除参数定义本身。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）任务生成与合单</h2>
+<table>
+<caption>表 3　任务生成与合单参数</caption>
+<thead><tr><th style="width:24%">参数</th><th style="width:16%">基线值</th><th>逻辑作用</th></tr></thead>
+<tbody>
+<tr><td>调度周期</td><td>15 s（只读）</td><td>系统基线，每 15 s 跑一轮任务生成与分配，周期越短响应越快、算力开销越大；该值不可在线修改。</td></tr>
+<tr><td>同巷道任务合单</td><td>开启</td><td>开启后同巷道、同楼层、同方向的多个订单任务合并为一个机器人任务，减少跨巷空驶；关闭则一单一任务。</td></tr>
+<tr><td>单机最大合单数</td><td>3 个订单任务</td><td>一个批次可合并的订单任务上限，受机身货位数约束；设为 1 等价于不合单。</td></tr>
+<tr><td>超出合单上限处理</td><td>拆分至下一台机器人</td><td>合单超限时多余任务的分流方式：拆分给下一台、整单排队等待、或按优先级抢占。拆分可降低单机负载，排队会拉长整体时长。</td></tr>
+<tr><td>合单跨巷道允许</td><td>关闭</td><td>关闭时只合并同巷道任务，分派后不再追加其他巷道任务；开启会提高装载率但增加跨巷行驶距离。</td></tr>
+</tbody>
+</table>
+<p>合单的守恒约束由服务层保证：合并前后箱数必须相等，跨巷道任务在关闭跨巷合单时直接拆分为独立任务，不做部分合并。</p>
+<h2 id="section-2-3">（三）任务分配与分车</h2>
+<table>
+<caption>表 4　任务分配参数</caption>
+<thead><tr><th style="width:24%">参数</th><th style="width:16%">基线值</th><th>逻辑作用</th></tr></thead>
+<tbody>
+<tr><td>分配策略</td><td>就近原则优先</td><td>先筛出符合作业对象的机器人，再按就近、同库区或同巷道排序取第一台；不做多因子加权打分。</td></tr>
+<tr><td>单机最大并行任务数</td><td>1 个</td><td>一台机器人同时承接的机器人任务上限，1 表示串行执行。</td></tr>
+<tr><td>剔除条件 - 低电量</td><td>开启</td><td>低于机型最低接单电量的机器人不进入候选池，但不打断其已接手的任务。</td></tr>
+<tr><td>剔除条件 - 异常 / 离线</td><td>开启（不可关闭）</td><td>硬约束：异常与离线机器人永不进入候选池。</td></tr>
+</tbody>
+</table>
+<p>分车规则只做两件事：筛掉不具备作业能力的机器人，再按空间关系排序取第一台。判断作业能力看四项——机型可作业该库位高度、载货位足够、目标点位可用、电量不低于门槛。距离、负载、电量、任务优先级均不参与加权评分，因此同一候选集在相同参数下的分车结果可复现。</p>
+<table>
+<caption>表 5　机器人分车规则参数</caption>
+<thead><tr><th style="width:24%">参数</th><th style="width:16%">基线值</th><th>逻辑作用</th></tr></thead>
+<tbody>
+<tr><td>候选机器人范围</td><td>符合作业对象的机器人</td><td>决定候选池的起点，可选同库区、同巷道或全仓可用机器人，范围越大可选运力越多、空驶越长。</td></tr>
+<tr><td>分车规则</td><td>就近原则优先</td><td>候选集内的排序口径：按到起点距离、按同库区，或先同库区再就近。</td></tr>
+<tr><td>就近判定口径</td><td>按可行驶路径距离</td><td>路径距离贴近实际空驶成本，需跑一次最短路；直线距离计算快但会低估绕行。</td></tr>
+<tr><td>同库区判定</td><td>库区编码相同</td><td>可选按巷道编码判定，粒度更细。</td></tr>
+<tr><td>并列时取舍</td><td>电量高者优先</td><td>距离或库区完全相同时的裁决口径，也可按在手任务少或等待最久裁决。</td></tr>
+<tr><td>原机器人续接优先</td><td>开启</td><td>合单或人工重派时，上次执行该任务的机器人优先续接，减少重新对位。</td></tr>
+<tr><td>跨仓库 / 跨组织派单</td><td>关闭（不可开启）</td><td>硬约束：机器人、任务、仓库、组织必须一致。</td></tr>
+<tr><td>指派结果留痕</td><td>固定文本（只读）</td><td>候选集、命中的分车规则、最终机器人、分派时间写入作业日志；人工重派另记一条，不覆盖原记录。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-4">（四）空闲调度</h2>
+<p>空闲调度解决「作业完成后机器人停在哪」的问题。默认链路为：任务完成 → 就近无作业巷道待命 → 超过待命时长仍无任务 → 按批次集中调度到空闲停放区 → 按需断电待机。</p>
+<table>
+<caption>表 6　空闲调度参数</caption>
+<thead><tr><th style="width:24%">参数</th><th style="width:16%">基线值</th><th>逻辑作用</th></tr></thead>
+<tbody>
+<tr><td>启用空闲调度</td><td>开启</td><td>关闭后机器人完成作业即原地待命，不再主动寻找停放点。</td></tr>
+<tr><td>待命停放方式</td><td>就近空巷道停放点</td><td>第一落点的选择口径，可选同库区空闲点或指定空闲区。</td></tr>
+<tr><td>空闲点范围</td><td>等待点 / 空闲点</td><td>允许停放的点位类型；充电区泊位仅在电量不足时使用，避免占用充电资源。</td></tr>
+<tr><td>单巷道最大停放台数</td><td>2 台</td><td>同一巷道停放上限，超限自动顺延到下一巷道，防止阻塞取放路径。</td></tr>
+<tr><td>巷道选择规则</td><td>无机器人作业的巷道优先</td><td>优先选择当前无作业的巷道，降低停放机器人被临时调走的概率。</td></tr>
+<tr><td>待命超时时长</td><td>10 min</td><td>超过该时长仍无任务即触发集中调度，时长越短归巢越频繁。</td></tr>
+<tr><td>超时后动作</td><td>集中调度到空闲停放区</td><td>也可选择继续原地待命并告警，或转低电量充电排队。</td></tr>
+<tr><td>空闲停放区</td><td>HOMER-01 主仓空闲停放区</td><td>一个仓库只允许指定一个停放区，作为集中调度的唯一目标。</td></tr>
+<tr><td>集中调度批次上限</td><td>6 台/批</td><td>一轮最多下发的台数，避免入口与通道瞬时拥堵。</td></tr>
+<tr><td>归巢后断电待机</td><td>关闭</td><td>开启后归巢即进入低功耗，唤醒增加 3 至 5 s 响应时间。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-5">（五）超时与提级</h2>
+<table>
+<caption>表 7　超时与提级参数</caption>
+<thead><tr><th style="width:24%">参数</th><th style="width:16%">基线值</th><th>逻辑作用</th></tr></thead>
+<tbody>
+<tr><td>普通任务超时阈值</td><td>30 min</td><td>任务入池超过该时长仍未分派即触发提级，是「等待过久」的判定线。</td></tr>
+<tr><td>超时动作</td><td>提级并重新分配</td><td>可只提级告警或只记日志；提级并重派会重新进入候选池。</td></tr>
+<tr><td>deadline 强制</td><td>开启</td><td>临近要求完成时间的任务优先占用机器人，可挤占低优先级任务的名额。</td></tr>
+<tr><td>deadline 临近预警</td><td>5 min</td><td>距要求完成时间小于该值时转预警色并提前排位。</td></tr>
+<tr><td>两类阈值同时命中</td><td>deadline 强制优先</td><td>超时提级与 deadline 强制同时生效时的裁决顺序，也可合并为最高优先级。</td></tr>
+</tbody>
+</table>
+<p>两个 30 min 与 5 min 阈值作用不同：前者针对「迟迟未被派车」，后者针对「要求完成时间临近」，两者可同时命中同一任务，此时按裁决顺序只升一次优先级，不叠加。</p>
+<h2 id="section-2-6">（六）交通管控</h2>
+<table>
+<caption>表 8　交通管控参数</caption>
+<thead><tr><th style="width:24%">参数</th><th style="width:16%">基线值</th><th>逻辑作用</th></tr></thead>
+<tbody>
+<tr><td>前方点位预占数</td><td>5 点</td><td>沿前进方向一并锁定的点位数，越大越保守、通行效率越低，用于避免对向车头相遇。</td></tr>
+<tr><td>巷道单入口</td><td>开启</td><td>每条巷道只允许一个进入方向，对向车辆在同向入口排队，从源头规避巷道内对向死锁。</td></tr>
+<tr><td>侵占判定依据</td><td>车体包络 + 车头方向（不可改）</td><td>按机型外形尺寸计算包络，叠加车头方向判断是否侵占相邻通道，而非只看点位是否被占。</td></tr>
+<tr><td>死锁解除方式</td><td>低优先级强制让行</td><td>同巷道对向相遇且无法绕行时的裁决，也可选择双方停车等人工介入。</td></tr>
+<tr><td>让行等待上限</td><td>60 s</td><td>超时仍未解除则任务转异常并提示人工介入，避免无限等待。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-7">（七）失败与重试</h2>
+<table>
+<caption>表 9　失败与重试参数</caption>
+<thead><tr><th style="width:24%">参数</th><th style="width:16%">基线值</th><th>逻辑作用</th></tr></thead>
+<tbody>
+<tr><td>最大重试次数</td><td>3 次</td><td>单个任务同一环节的失败重试上限，取放失败与路径失败共用同一计数器。</td></tr>
+<tr><td>重试间隔</td><td>60 s</td><td>两次重试之间的等待时长，机器人保持原位不重新规划。</td></tr>
+<tr><td>重试用尽动作</td><td>挂起并转人工处理</td><td>也可退回上游或转派其他机器人；退回时同步回传失败原因。</td></tr>
+<tr><td>失败原因回传</td><td>开启</td><td>把失败码与识别结果回传上游系统，关闭后仅本地留痕。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-8">（八）扫码校验</h2>
+<p>扫码校验是机器人执行任务时的三段比对，按顺序逐段执行，前一段不通过即中止，不进入下一段。关闭某一段后该段不做比对，仅记录日志。</p>
+<table>
+<caption>表 10　扫码校验参数</caption>
+<thead><tr><th style="width:26%">参数</th><th style="width:16%">基线值</th><th>逻辑作用</th></tr></thead>
+<tbody>
+<tr><td>库位编码校验</td><td>开启</td><td>到点扫库位码与任务目标库位比对，不一致拒绝取放。</td></tr>
+<tr><td>箱码校验</td><td>开启</td><td>取箱前扫箱码，与任务承载箱号比对。</td></tr>
+<tr><td>SKU 编码校验</td><td>开启</td><td>按箱内 SKU 与点位库存比对，防止错拣。</td></tr>
+<tr><td>三段校验顺序</td><td>库位 → 箱码 → SKU</td><td>顺序错误会导致重复对位，默认顺序为先确认位置、再确认箱、最后确认货。</td></tr>
+<tr><td>未配置扫码能力的机型</td><td>阻断任务下发</td><td>也可仅告警放行；阻断可避免无码机型绕过校验。</td></tr>
+<tr><td>校验失败动作</td><td>拒绝取放并挂起任务</td><td>也可原地重试读码或放行并记录异常。</td></tr>
+<tr><td>读码重试次数</td><td>3 次</td><td>同一环节读码失败的原地重试上限。</td></tr>
+<tr><td>读码重试间隔</td><td>5 s</td><td>给相机重新对焦留出时间。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-9">（九）上位机策略</h2>
+<p>上位机策略经能力接口下发至 Robot OS，WCS 不参与实时闭环控制。避障、对位精度与读码失败的现场处置由上位机自主执行，WCS 只负责下发参数与接收结果。</p>
+<table>
+<caption>表 11　运动与速度参数</caption>
+<thead><tr><th style="width:26%">参数</th><th style="width:18%">基线值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>空载最大速度</td><td>1.5 m/s</td><td>无载荷时直线段速度上限。</td></tr>
+<tr><td>带载最大速度</td><td>1.0 m/s</td><td>载箱时速度上限，必须不大于空载速度。</td></tr>
+<tr><td>现场安全限速</td><td>1.6 m/s</td><td>场地允许的最高速度，两档均取本值与档位值中的较小者。</td></tr>
+<tr><td>加速度</td><td>0.5 m/s²</td><td>起步与升速上限。</td></tr>
+<tr><td>减速度</td><td>0.8 m/s²</td><td>制动减速度上限，与避障减速距离联动；应不小于加速度。</td></tr>
+<tr><td>弯道降速比例</td><td>60%</td><td>过弯速度取当前档位速度的百分比。</td></tr>
+<tr><td>转弯最大角速度</td><td>45 °/s</td><td>行进转向与原地旋转的角速度上限。</td></tr>
+<tr><td>停靠缓冲时间</td><td>1.5 s</td><td>到位后等待车体稳定再开始取放。</td></tr>
+<tr><td>到达点位容差</td><td>30 mm</td><td>停靠允许偏差，超出需重新对位。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 12　取放、电量、通讯与上报参数</caption>
+<thead><tr><th style="width:26%">参数</th><th style="width:18%">基线值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>取箱超时 / 放箱超时</td><td>45 s / 45 s</td><td>单箱取放动作的允许时长，与任务级超时互不替代。</td></tr>
+<tr><td>取放重试次数</td><td>3 次</td><td>同一箱取放的原地重试上限。</td></tr>
+<tr><td>低电量阈值</td><td>20%</td><td>低于该电量不再接新任务并触发回充判定；机型级以充电策略为准。</td></tr>
+<tr><td>自动回充</td><td>开启</td><td>关闭后只能手动下发充电任务。</td></tr>
+<tr><td>充电桩选择规则</td><td>就近空闲桩优先</td><td>多机同时回充时的选桩口径。</td></tr>
+<tr><td>回充排队上限</td><td>3 台</td><td>同一充电区允许排队的机器人数。</td></tr>
+<tr><td>充电完成阈值</td><td>90%</td><td>达到该电量结束充电并释放桩位。</td></tr>
+<tr><td>满电后动作</td><td>释放充电桩并归巢待命</td><td>也可保留桩位等待任务或转入空闲停放区。</td></tr>
+<tr><td>充电中是否接单</td><td>关闭</td><td>开启后可在充电中接任务并中断充电，对电量不利。</td></tr>
+<tr><td>回充失败动作</td><td>转人工并告警</td><td>也可换桩重试或原地低电待命。</td></tr>
+<tr><td>心跳间隔 / 断连判定 / 指令应答超时</td><td>2 s / 10 s / 5 s</td><td>心跳上报间隔；超过 10 s 无心跳判离线；指令下发后 5 s 无应答按失败处理。</td></tr>
+<tr><td>急停响应</td><td>立即停车并上报（不可改）</td><td>安全硬约束。</td></tr>
+<tr><td>断连后任务处理</td><td>在手机器人任务转异常</td><td>也可保留任务等重连或转派其他机器人。</td></tr>
+<tr><td>上报频率 / 内容 / 离线补传</td><td>1 s / 位置 + 电量 + 任务状态 + 告警码 / 开启</td><td>决定中控地图能展示的实时信息完整度；离线期间缓存，恢复后补传。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、智能充电配置</h1>
+<p>充电策略按机型维护，一个机型在同一仓库内同时只允许一条启用中的规则。触发回充时先匹配机型专属规则，没有专属规则再取「全部机型」兜底规则；若同时命中多条，按规则编码升序取第一条。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/policy-charge-list.png" alt="图 2　智能充电配置列表页" width="440"></p>
+<p class="fig-cap">图 2　智能充电配置列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD/img/ui/policy-charge-dlg.png" alt="图 3　新增充电策略弹窗" width="400"></p>
+<p class="fig-cap">图 3　新增充电策略弹窗</p>
+<h2 id="section-3-1">（一）列表与筛选</h2>
+<table>
+<caption>表 13　充电策略列表字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>规则编码 / 名称</td><td>编码形如 CHG-RUL-0xx，新增时自动生成。</td></tr>
+<tr><td>适用机型</td><td>机型编码；「全部机型」为兜底规则。</td></tr>
+<tr><td>触发 → 目标</td><td>合写展示触发电量与目标电量，如 20% → 90%。</td></tr>
+<tr><td>最低接单</td><td>低于该电量不再接新任务，直接回充。</td></tr>
+<tr><td>选桩口径</td><td>就近空闲桩、排队最短、同库区空闲桩、换电站位、指定桩位。</td></tr>
+<tr><td>时长上限</td><td>单次充电允许的最长时长，超时按回充失败处理。</td></tr>
+<tr><td>重试次数 / 间隔</td><td>合写展示，如 2 次 / 60 s。</td></tr>
+<tr><td>充电中接单 / 抢占规则 / 满电后动作 / 生效时段</td><td>控制充电过程与任务的关系。</td></tr>
+<tr><td>状态</td><td>启用 / 停用；同一机型只允许一条启用。</td></tr>
+<tr><td>操作</td><td>编辑、启用（停用）、删除。</td></tr>
+</tbody>
+</table>
+<p>筛选提供关键字、适用机型、抢占规则、状态四项，关键字对规则编码与规则名称做模糊匹配。</p>
+<h2 id="section-3-2">（二）规则字段与判定</h2>
+<table>
+<caption>表 14　充电策略字段</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:14%">控件</th><th>判定逻辑</th></tr></thead>
+<tbody>
+<tr><td>规则编码</td><td>输入框</td><td>留空自动生成 CHG-RUL-0xx。</td></tr>
+<tr><td>规则名称</td><td>输入框</td><td>必填。</td></tr>
+<tr><td>适用机型</td><td>下拉框</td><td>必选；「全部机型」作为兜底规则。</td></tr>
+<tr><td>触发充电电量</td><td>数字框</td><td>电量降到该值时生成回充任务，是回充的启动条件。</td></tr>
+<tr><td>目标充电电量</td><td>数字框</td><td>回充目标，必须高于触发电量，否则拒绝保存。</td></tr>
+<tr><td>最低接单电量</td><td>数字框</td><td>低于该值不再接新任务，已在手任务执行完毕后立即回充。</td></tr>
+<tr><td>低电量强制回充</td><td>开关</td><td>开启后低于最低接单电量直接生成回充任务，不等任务空档。</td></tr>
+<tr><td>生效时段</td><td>下拉框</td><td>全天、12:00-13:30、22:00-06:00、08:00-20:00；不在时段内不触发自动回充。</td></tr>
+<tr><td>充电桩型号范围</td><td>下拉框</td><td>限定可用桩型号，避免机型与桩不匹配。</td></tr>
+<tr><td>选桩口径</td><td>下拉框</td><td>决定多桩可选时的取桩顺序。</td></tr>
+<tr><td>充电时长上限</td><td>数字框</td><td>超时未达目标电量按失败处理，进入重试或转人工。</td></tr>
+<tr><td>充电中是否接单</td><td>开关</td><td>开启后允许中断充电去接任务，回到阈值以下会再次触发回充。</td></tr>
+<tr><td>抢占规则</td><td>下拉框</td><td>不抢占、任务可抢占、强制抢占；决定充电任务与其他任务的优先级关系。</td></tr>
+<tr><td>满电后动作</td><td>下拉框</td><td>释放桩位归巢、保留桩位等待、转入空闲停放区。</td></tr>
+<tr><td>回充重试次数 / 间隔</td><td>数字框</td><td>回充失败后的重试上限与等待时长。</td></tr>
+</tbody>
+</table>
+<h2 id="section-3-3">（三）充电决策链</h2>
+<p>回充判定按固定顺序执行，任一步不通过即终止本次回充：</p>
+<ul>
+<li>第一步，时段校验：当前时间落在生效时段内，否则不生成自动回充任务。</li>
+<li>第二步，电量校验：实时电量不大于触发电量，或开启低电量强制回充且电量低于最低接单电量。</li>
+<li>第三步，规则匹配：取该机型的启用规则；无机型规则时取「全部机型」规则；命中多条按编码升序取第一条。</li>
+<li>第四步，选桩：在型号范围内筛选可用桩，排除已禁用、已下线、故障、已占用与已预约的桩，按选桩口径排序后逐桩试算可达性。</li>
+<li>第五步，排队：目标充电区排队数未达上限时下发回充任务，超过上限则进入排队队列。</li>
+<li>第六步，充电执行：达到目标电量或时长上限结束；期间是否接单由「充电中是否接单」决定。</li>
+<li>第七步，收尾：按满电后动作释放或保留桩位；未达目标电量且超时的，按重试次数与间隔重试，用尽后转人工告警。</li>
+</ul>
+<p>手动充电下发走同一套选桩逻辑，但跳过第一至第三步的电量与时段判定，只按指定的策略与目标电量执行，因此可在电量充裕时强制回充。</p>
+<h2 id="section-3-4">（四）校验与提示</h2>
+<table>
+<caption>表 15　充电策略校验</caption>
+<thead><tr><th style="width:30%">场景</th><th>提示与处理</th></tr></thead>
+<tbody>
+<tr><td>名称为空</td><td>请填写规则名称</td></tr>
+<tr><td>目标电量不高于触发电量</td><td>目标充电电量需高于触发充电电量</td></tr>
+<tr><td>同机型已有启用规则</td><td>机型 QC-A 已有启用中的规则 CHG-RUL-003，请先停用后再切换</td></tr>
+<tr><td>规则不存在</td><td>充电策略规则 CHG-RUL-009 不存在</td></tr>
+<tr><td>删除确认</td><td>删除策略 CHG-RUL-003（QC-A 标准充电策略）后不可恢复。</td></tr>
+<tr><td>保存成功</td><td>策略已保存 / 策略已新增</td></tr>
+</tbody>
+</table>
+
+</section>
+</body>
+</html>

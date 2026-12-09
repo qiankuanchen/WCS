@@ -4,8 +4,12 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { carrierApi, carrierTypeApi } from '@/api/carrier'
 import { useZones } from '@/composables/useOptions'
-import { CARRIER_USE_STATUS } from '@/types/domain'
-import type { CarrierQuery, CarrierSaveReq, CarrierVO } from '@/types/domain'
+import type {
+  CarrierBatchGenReq,
+  CarrierQuery,
+  CarrierSaveReq,
+  CarrierVO
+} from '@/types/domain'
 import { useBatchDelete } from '@/composables/useBatchDelete'
 
 const loading = ref(false)
@@ -14,7 +18,6 @@ const total = ref(0)
 const query = reactive<CarrierQuery>({
   keyword: '',
   typeCode: '',
-  useStatus: '',
   zoneCode: '',
   enabled: '',
   page: 1,
@@ -45,73 +48,130 @@ function search() {
 }
 
 function reset() {
-  Object.assign(query, { keyword: '', typeCode: '', useStatus: '', zoneCode: '', enabled: '', page: 1 })
+  Object.assign(query, { keyword: '', typeCode: '', zoneCode: '', enabled: '', page: 1 })
   load()
 }
 
-/* ---------------- 新增 / 编辑 ---------------- */
+/* ---------------- 批量生成 ---------------- */
+const genDialog = reactive({ visible: false })
+const genFormRef = ref()
+const genForm = reactive<CarrierBatchGenReq>({
+  codePrefix: 'CR-',
+  startSeq: 1,
+  digits: 4,
+  count: 10,
+  typeCode: '',
+  zoneCode: '',
+  namePrefix: '',
+  remark: ''
+})
+const genSaving = ref(false)
+
+/** 位数上限：10^digits - 1，超出时前端直接拦住 */
+const maxSeq = computed(() => Math.pow(10, genForm.digits || 1) - 1)
+const seqOverflow = computed(() => {
+  const end = (genForm.startSeq || 0) + (genForm.count || 0) - 1
+  return end > maxSeq.value
+})
+
+/** 编号预览：取前 3 个和后 1 个，避免撑爆弹窗 */
+const codePreview = computed(() => {
+  const digits = genForm.digits || 1
+  const prefix = genForm.codePrefix || ''
+  const start = genForm.startSeq || 1
+  const n = genForm.count || 0
+  if (n <= 0) return ''
+  const fmt = (s: number) => prefix + String(s).padStart(digits, '0')
+  if (n <= 4) {
+    return Array.from({ length: n }, (_, i) => fmt(start + i)).join('、')
+  }
+  return `${fmt(start)}、${fmt(start + 1)}、${fmt(start + 2)} … ${fmt(start + n - 1)}（共 ${n} 个）`
+})
+
+const genRules = {
+  startSeq: [{ required: true, message: '请填写起始序号', trigger: 'blur' }],
+  digits: [{ required: true, message: '请填写数字位数', trigger: 'blur' }],
+  count: [{ required: true, message: '请填写生成数量', trigger: 'blur' }],
+  typeCode: [{ required: true, message: '请选择载具类型', trigger: 'change' }],
+  zoneCode: [{ required: true, message: '请选择所属库区', trigger: 'change' }]
+}
+
+function openGenerate() {
+  Object.assign(genForm, {
+    codePrefix: 'CR-',
+    startSeq: 1,
+    digits: 4,
+    count: 10,
+    typeCode: types.value[0]?.code || '',
+    zoneCode: zones.value[0]?.code || '',
+    namePrefix: '',
+    remark: ''
+  })
+  genDialog.visible = true
+  genFormRef.value?.clearValidate()
+}
+
+async function submitGenerate() {
+  const valid = await genFormRef.value?.validate().catch(() => false)
+  if (!valid) return
+  if (seqOverflow.value) {
+    ElMessage.warning(
+      `按「${genForm.digits} 位数字」编号最大到 ${maxSeq.value}，当前将累计到 ` +
+        `${(genForm.startSeq || 0) + (genForm.count || 0) - 1}，请调大位数或减小数量`
+    )
+    return
+  }
+  genSaving.value = true
+  try {
+    const r = await carrierApi.batchGenerate({ ...genForm })
+    ElMessage.success(`已生成 ${r.created} 个载具：${r.firstCode} ~ ${r.lastCode}`)
+    genDialog.visible = false
+    await load()
+  } catch {
+    /* 提示已弹出 */
+  } finally {
+    genSaving.value = false
+  }
+}
+
+/* ---------------- 编辑 ---------------- */
 const dialogVisible = ref(false)
-const editing = ref(false)
+const editingCode = ref('')
 const formRef = ref()
 const form = reactive<CarrierSaveReq>({
   code: '',
   name: '',
   typeCode: '',
   zoneCode: '',
-  locationCode: '',
-  useStatus: '空闲',
   enabled: '启用',
-  boxSpec: '',
   remark: ''
 })
 
 const rules = {
   name: [{ required: true, message: '请输入载具名称', trigger: 'blur' }],
   typeCode: [{ required: true, message: '请选择载具类型', trigger: 'change' }],
-  zoneCode: [{ required: true, message: '请选择所属区域', trigger: 'change' }]
-}
-
-function openCreate() {
-  editing.value = false
-  Object.assign(form, {
-    code: '',
-    name: '',
-    typeCode: types.value[0]?.code || '',
-    zoneCode: '',
-    locationCode: '',
-    useStatus: '空闲',
-    enabled: '启用',
-    boxSpec: '',
-    remark: ''
-  })
-  dialogVisible.value = true
+  zoneCode: [{ required: true, message: '请选择所属库区', trigger: 'change' }]
 }
 
 function openEdit(row: CarrierVO) {
-  editing.value = true
+  editingCode.value = row.code
   Object.assign(form, {
     code: row.code,
     name: row.name,
     typeCode: row.typeCode,
     zoneCode: row.zoneCode,
-    locationCode: row.locationCode || '',
-    useStatus: row.useStatus,
     enabled: row.enabled,
-    boxSpec: row.boxSpec || '',
     remark: row.remark || ''
   })
   dialogVisible.value = true
+  formRef.value?.clearValidate()
 }
 
 async function submit() {
-  await formRef.value?.validate()
-  if (editing.value) {
-    await carrierApi.update(form.code!, { ...form })
-    ElMessage.success('载具已更新')
-  } else {
-    const created = await carrierApi.create({ ...form })
-    ElMessage.success(`载具已新增：${created.code}`)
-  }
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) return
+  await carrierApi.update(editingCode.value, { ...form })
+  ElMessage.success('载具已更新')
   dialogVisible.value = false
   await load()
 }
@@ -158,25 +218,23 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
   <div class="page">
     <div class="page-head">
       <div>
-        <h2>载具维护<PageTip :width="520">
-          <b>关联链：</b>载具（t_carrier.code）→ 载具类型（type_code，规格继承）→ 所属区域（zone_code）→
-          当前库位（location_code，一库位一载具）。<br />
-          <b>口径：</b>类型决定规格与额定载重，所属区域 + 当前库位构成「载具占库位」关系，
-          库存与搬运任务按载具编号追溯。守卫：在车 / 在途不可停用（2062），有库存记录不可删除（2063）。
+        <h2>载具维护<PageTip :width="540">
+          <b>关联链：</b>载具（t_carrier.code）→ 载具类型（type_code，规格继承）→ 所属库区（zone_code）。<br />
+          <b>编号规则：</b><code>前缀（选填）+ 起始序号按位数补零</code>，依次累计。例：前缀 CR-、起始 1、位数 4、数量 10
+          → <code>CR-0001 ~ CR-0010</code>。<b>位数决定上限</b>：4 位最大 9999，起始 + 数量超出位数上限会被拒绝。<br />
+          <b>口径：</b>类型决定规格与额定载重；使用状态与占库位由库存 / 搬运任务驱动，不在此人工维护。
+          守卫：在车 / 在途不可停用（2062），有库存记录不可删除（2063）。
         </PageTip></h2>
       </div>
     </div>
 
     <div class="card">
       <div class="filter-bar" @keyup.enter="search">
-        <el-input v-model="query.keyword" placeholder="按编号 / 名称 / 库位检索" clearable style="width: 240px" />
+        <el-input v-model="query.keyword" placeholder="按编号 / 名称检索" clearable style="width: 220px" />
         <el-select v-model="query.typeCode" placeholder="载具类型：全部" clearable style="width: 150px">
           <el-option v-for="t in types" :key="t.code" :label="t.name" :value="t.code" />
         </el-select>
-        <el-select v-model="query.useStatus" placeholder="使用状态：全部" clearable style="width: 150px">
-          <el-option v-for="s in CARRIER_USE_STATUS" :key="s" :label="s" :value="s" />
-        </el-select>
-        <el-select v-model="query.zoneCode" placeholder="所属区域：全部" clearable style="width: 170px">
+        <el-select v-model="query.zoneCode" placeholder="所属库区：全部" clearable style="width: 170px">
           <el-option v-for="z in zones" :key="z.code" :label="`${z.code} ${z.name}`" :value="z.code" />
         </el-select>
         <el-select v-model="query.enabled" placeholder="启用状态：全部" clearable style="width: 150px">
@@ -187,7 +245,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-button @click="reset">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openCreate">新增载具</el-button>
+          <el-button type="primary" @click="openGenerate">批量生成载具</el-button>
           <el-button type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
             批量删除{{ selectedCount ? `（${selectedCount}）` : '' }}
           </el-button>
@@ -202,27 +260,15 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         @selection-change="onSelectionChange"
       >
         <el-table-column type="selection" width="44" />
-        <el-table-column prop="code" label="载具编号" width="110" />
-        <el-table-column prop="name" label="载具名称" min-width="130" />
-        <el-table-column label="载具类型" width="120">
+        <el-table-column prop="code" label="载具编号" width="130" />
+        <el-table-column prop="name" label="载具名称" min-width="150" />
+        <el-table-column label="载具类型" width="140">
           <template #default="{ row }">{{ row.typeName || row.typeCode }}</template>
         </el-table-column>
-        <el-table-column prop="sizeMm" label="外形尺寸(mm)" width="140" />
-        <el-table-column prop="ratedLoadKg" label="额定载重(kg)" width="120" align="right" />
-        <el-table-column prop="zoneCode" label="所属区域" width="130" />
-        <el-table-column label="当前库位" width="150">
-          <template #default="{ row }">
-            <span class="mono">{{ row.locationCode || '—' }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="使用状态" width="100">
-          <template #default="{ row }">
-            <span class="status">
-              <i class="dot" :class="row.useStatus === '在库' ? 'on' : row.useStatus === '停用' ? 'off' : 'warn'" />{{
-                row.useStatus
-              }}
-            </span>
-          </template>
+        <el-table-column prop="sizeMm" label="外形尺寸(mm)" width="150" />
+        <el-table-column prop="ratedLoadKg" label="额定载重(kg)" width="130" align="right" />
+        <el-table-column label="所属库区" width="150">
+          <template #default="{ row }">{{ row.zoneCode }}<span v-if="row.zoneName"> · {{ row.zoneName }}</span></template>
         </el-table-column>
         <el-table-column label="启用状态" width="100">
           <template #default="{ row }">
@@ -261,30 +307,75 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
       </div>
     </div>
 
-    <el-dialog v-model="dialogVisible" :title="editing ? '编辑载具' : '新增载具'" width="680px">
+    <!-- 批量生成 -->
+    <el-dialog v-model="genDialog.visible" title="批量生成载具" width="620px" destroy-on-close>
+      <el-form ref="genFormRef" :model="genForm" :rules="genRules" label-width="110px" class="form-grid">
+        <el-form-item label="载具前缀">
+          <el-input v-model="genForm.codePrefix" placeholder="选填，如 CR-（留空则纯序号）" maxlength="12" />
+        </el-form-item>
+        <el-form-item label="数字位数" prop="digits">
+          <el-input-number v-model="genForm.digits" :min="1" :max="8" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="起始序号" prop="startSeq">
+          <el-input-number v-model="genForm.startSeq" :min="1" :max="maxSeq" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="生成数量" prop="count">
+          <el-input-number v-model="genForm.count" :min="1" :max="500" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="载具类型" prop="typeCode">
+          <el-select v-model="genForm.typeCode" placeholder="请选择" style="width: 100%">
+            <el-option v-for="t in types" :key="t.code" :label="`${t.code} ${t.name}`" :value="t.code" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="所属库区" prop="zoneCode">
+          <el-select v-model="genForm.zoneCode" placeholder="请选择库区" filterable style="width: 100%">
+            <el-option v-for="z in zones" :key="z.code" :label="`${z.code} ${z.name}`" :value="z.code" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="名称前缀" class="span-2">
+          <el-input v-model="genForm.namePrefix" placeholder="选填，留空用载具类型名称；实际名称 = 前缀 + 补零序号" maxlength="32" />
+        </el-form-item>
+        <el-form-item label="备注" class="span-2">
+          <el-input v-model="genForm.remark" type="textarea" :rows="2" maxlength="200" show-word-limit />
+        </el-form-item>
+      </el-form>
+
+      <div class="gen-box" :class="{ bad: seqOverflow }">
+        <div class="gen-line">
+          编号预览：<span class="mono">{{ codePreview || '—' }}</span>
+        </div>
+        <div class="gen-line sub">
+          位数上限 {{ maxSeq }}，本次累计到
+          {{ (genForm.startSeq || 0) + (genForm.count || 0) - 1 }}
+          <template v-if="seqOverflow">　·　<span class="bad-txt">已超出位数上限</span></template>
+        </div>
+      </div>
+
+      <template #footer>
+        <el-button @click="genDialog.visible = false">取消</el-button>
+        <el-button type="primary" :loading="genSaving" :disabled="seqOverflow" @click="submitGenerate">
+          开始生成
+        </el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 编辑 -->
+    <el-dialog v-model="dialogVisible" title="编辑载具" width="620px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="110px" class="form-grid">
         <el-form-item label="载具编号">
-          <el-input v-model="form.code" :disabled="editing" placeholder="留空自动生成 CR-xxxx" />
+          <el-input :model-value="form.code" disabled />
         </el-form-item>
         <el-form-item label="载具名称" prop="name">
-          <el-input v-model="form.name" placeholder="如 周转箱 001" />
+          <el-input v-model="form.name" placeholder="如 周转箱 0001" />
         </el-form-item>
         <el-form-item label="载具类型" prop="typeCode">
           <el-select v-model="form.typeCode" placeholder="请选择" style="width: 100%">
             <el-option v-for="t in types" :key="t.code" :label="`${t.code} ${t.name}`" :value="t.code" />
           </el-select>
         </el-form-item>
-        <el-form-item label="所属区域" prop="zoneCode">
-          <el-select v-model="form.zoneCode" placeholder="请选择库区" style="width: 100%">
+        <el-form-item label="所属库区" prop="zoneCode">
+          <el-select v-model="form.zoneCode" placeholder="请选择库区" filterable style="width: 100%">
             <el-option v-for="z in zones" :key="z.code" :label="`${z.code} ${z.name}`" :value="z.code" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="当前库位">
-          <el-input v-model="form.locationCode" placeholder="如 LOC-SH-A-01-01，留空表示未占库位" />
-        </el-form-item>
-        <el-form-item label="使用状态">
-          <el-select v-model="form.useStatus" style="width: 100%">
-            <el-option v-for="s in CARRIER_USE_STATUS" :key="s" :label="s" :value="s" />
           </el-select>
         </el-form-item>
         <el-form-item label="启用状态">
@@ -292,9 +383,6 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
             <el-radio value="启用">启用</el-radio>
             <el-radio value="停用">停用</el-radio>
           </el-radio-group>
-        </el-form-item>
-        <el-form-item label="适用箱规">
-          <el-input v-model="form.boxSpec" placeholder="留空继承载具类型" />
         </el-form-item>
         <el-form-item label="备注" class="span-2">
           <el-input v-model="form.remark" type="textarea" :rows="2" maxlength="200" show-word-limit />
@@ -307,3 +395,29 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
     </el-dialog>
   </div>
 </template>
+
+<style scoped>
+.gen-box {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  background: #f7f9fc;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.gen-box.bad {
+  background: #fff1f0;
+}
+.bad-txt {
+  color: #f53f3f;
+}
+.sub {
+  color: var(--wcs-sub);
+  font-size: 12px;
+}
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 4px 4px;
+}
+</style>

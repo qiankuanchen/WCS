@@ -70,7 +70,6 @@ public class DashboardUsageVO {
         private String robotName;
         private String modelCode;
         private String modelName;
-        private String floorArea;
         private long busySec;
         private long idleSec;
         private long offlineSec;

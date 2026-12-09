@@ -3,7 +3,7 @@ import PageTip from '@/components/PageTip.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { warehouseApi } from '@/api/warehouse'
-import { WAREHOUSE_TYPES, type Warehouse, type WarehouseSaveReq } from '@/types/warehouse'
+import { type Warehouse, type WarehouseSaveReq } from '@/types/warehouse'
 import { useBatchDelete } from '@/composables/useBatchDelete'
 
 /* ---------------- 列表 ---------------- */
@@ -14,7 +14,6 @@ const total = ref(0)
 const query = reactive({
   keyword: '',
   status: '',
-  warehouseType: '',
   page: 1,
   size: 10
 })
@@ -42,7 +41,6 @@ function search() {
 function reset() {
   query.keyword = ''
   query.status = ''
-  query.warehouseType = ''
   query.page = 1
   load()
 }
@@ -59,7 +57,6 @@ const form = reactive<WarehouseSaveReq>({
   name: '',
   city: '',
   address: '',
-  warehouseType: '',
   status: '启用',
   remark: ''
 })
@@ -80,7 +77,6 @@ function openCreate() {
     name: '',
     city: '河南 · 平顶山',
     address: '',
-    warehouseType: '',
     status: '启用',
     remark: ''
   })
@@ -96,7 +92,6 @@ function openEdit(row: Warehouse) {
     name: row.name,
     city: row.city || '',
     address: row.address || '',
-    warehouseType: row.warehouseType,
     status: row.status,
     remark: row.remark || ''
   })
@@ -202,10 +197,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           <el-option label="启用" value="启用" />
           <el-option label="停用" value="停用" />
         </el-select>
-        <el-select v-model="query.warehouseType" placeholder="仓库类型：全部" clearable style="width: 170px">
-          <el-option v-for="t in WAREHOUSE_TYPES" :key="t" :label="t" :value="t" />
-        </el-select>
-        <el-input v-model="query.keyword" placeholder="搜索仓库编码 / 名称 / 地址" clearable style="width: 220px" />
+        <el-input v-model="query.keyword" maxlength="64" placeholder="搜索仓库编码 / 名称 / 地址" clearable style="width: 220px" />
         <el-button @click="search">查询</el-button>
         <el-button @click="reset">重置</el-button>
 
@@ -229,12 +221,6 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-table-column prop="name" label="仓库名称" width="140" />
         <el-table-column prop="city" label="所在城市" width="110" />
         <el-table-column prop="address" label="详细地址" min-width="150" show-overflow-tooltip />
-        <el-table-column label="仓库类型" width="130">
-          <template #default="{ row }">
-            <span v-if="row.warehouseType">{{ row.warehouseType }}</span>
-            <span v-else class="sub">—</span>
-          </template>
-        </el-table-column>
         <el-table-column label="库区数" width="86" align="right">
           <template #default="{ row }">{{ row.zoneCount ?? '—' }}</template>
         </el-table-column>
@@ -296,12 +282,6 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         </el-form-item>
         <el-form-item label="详细地址">
           <el-input v-model="form.address" placeholder="如 示范区沙河一路 16 号" />
-        </el-form-item>
-        <el-form-item label="仓库类型">
-          <el-select v-model="form.warehouseType" clearable placeholder="选填，仅作记录" style="width: 100%">
-            <el-option v-for="t in WAREHOUSE_TYPES" :key="t" :label="t" :value="t" />
-          </el-select>
-          <div class="form-tip">仅作数据记录，不参与调度与数据范围判断，可留空。</div>
         </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">

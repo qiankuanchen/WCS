@@ -67,6 +67,10 @@ public class MapConsoleVO {
         /** 空闲 / 占用 / 锁定 */
         private String state;
         private Boolean disabled;
+        /** 仅充电桩：人工下线（退出充电选桩） */
+        private Boolean offline;
+        /** 仅充电桩：人工标记故障 */
+        private Boolean fault;
         /** 绑定库位（一个点位可被多个库位共用，这里给首个） */
         private String boundLocCode;
         private Integer boundLocCount;

@@ -150,7 +150,7 @@ onMounted(() => {
 <template>
   <div class="page">
     <div class="page-head">
-      <h1>调度策略设置
+      <h1>基础策略配置
         <PageTip :width="520">
           <b>{{ curTab.title }}</b>：{{ curTab.hint }}<br />
           全仓生效的调度与上位机参数。分车只看两件事：<b>符合作业对象的机器人</b> + <b>就近 / 同库区</b>，

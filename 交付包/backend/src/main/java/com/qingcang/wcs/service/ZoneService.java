@@ -35,7 +35,7 @@ public class ZoneService {
     private final LocationMapper locationMapper;
     private final WarehouseResolver warehouseResolver;
 
-    public PageResult<ZoneVO> page(String keyword, String warehouseCode, String zoneType, String status,
+    public PageResult<ZoneVO> page(String keyword, String warehouseCode, String status,
                                    long page, long size) {
         long current = Math.max(1, page);
         long pageSize = Math.min(Math.max(1, size), 200);
@@ -46,9 +46,6 @@ public class ZoneService {
         }
         if (warehouseCode != null && !warehouseCode.isBlank()) {
             w.eq(Zone::getWarehouseCode, warehouseCode);
-        }
-        if (zoneType != null && !zoneType.isBlank()) {
-            w.eq(Zone::getZoneType, zoneType);
         }
         if (status != null && !status.isBlank()) {
             w.eq(Zone::getStatus, status);
@@ -123,9 +120,11 @@ public class ZoneService {
         if (wh == null) {
             throw BizException.of(ErrCode.WH_NOT_FOUND, "仓库 " + warehouseCode + " 不存在");
         }
-        String code = req.getCode() == null || req.getCode().isBlank()
-                ? nextCode(warehouseCode)
-                : req.getCode().trim();
+        // 编码必填：界面要求用户自己填，不再自动生成
+        if (req.getCode() == null || req.getCode().isBlank()) {
+            throw BizException.of(ErrCode.PARAM_INVALID, "请输入库区编码");
+        }
+        String code = req.getCode().trim();
         if (zoneMapper.selectById(code) != null) {
             throw BizException.of(ErrCode.ZONE_CODE_EXISTS, "库区编码 " + code + " 已存在");
         }
@@ -133,7 +132,6 @@ public class ZoneService {
         z.setCode(code);
         z.setName(req.getName().trim());
         z.setWarehouseCode(warehouseCode);
-        z.setZoneType(req.getZoneType());
         z.setStatus(req.getStatus() == null ? "启用" : req.getStatus());
         z.setRemark(req.getRemark());
         z.setOperator(operator);
@@ -151,7 +149,6 @@ public class ZoneService {
         zoneMapper.update(null, new LambdaUpdateWrapper<Zone>()
                 .eq(Zone::getCode, code)
                 .set(Zone::getName, req.getName().trim())
-                .set(Zone::getZoneType, req.getZoneType())
                 .set(Zone::getRemark, req.getRemark())
                 .set(Zone::getOperator, operator)
                 .set(req.getStatus() != null, Zone::getStatus, req.getStatus()));
@@ -202,27 +199,11 @@ public class ZoneService {
         return z;
     }
 
-    /** 编码规则：ZONE-{仓库序号}{两位流水}，冲突则顺延 */
-    private String nextCode(String warehouseCode) {
-        String suffix = warehouseCode.replaceAll("[^0-9A-Za-z]", "");
-        if (suffix.length() > 4) {
-            suffix = suffix.substring(suffix.length() - 4);
-        }
-        for (int i = 1; i < 100; i++) {
-            String candidate = "ZONE-" + suffix + String.format("%02d", i);
-            if (zoneMapper.selectById(candidate) == null) {
-                return candidate;
-            }
-        }
-        throw BizException.of(ErrCode.SYSTEM_ERROR, "库区编码生成失败，请手工指定");
-    }
-
     private ZoneVO toVO(Zone z) {
         ZoneVO vo = new ZoneVO();
         vo.setCode(z.getCode());
         vo.setName(z.getName());
         vo.setWarehouseCode(z.getWarehouseCode());
-        vo.setZoneType(z.getZoneType());
         vo.setStatus(z.getStatus());
         vo.setRemark(z.getRemark());
         vo.setOperator(z.getOperator());

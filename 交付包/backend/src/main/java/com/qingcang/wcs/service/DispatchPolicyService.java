@@ -56,6 +56,38 @@ public class DispatchPolicyService {
         return vo;
     }
 
+    /** 读取单个参数值，未落库时返回默认值 */
+    public String value(String key, String def) {
+        DispatchPolicy p = policyMapper.selectOne(new LambdaQueryWrapper<DispatchPolicy>()
+                .eq(DispatchPolicy::getWhCode, DEFAULT_WH)
+                .eq(DispatchPolicy::getItemKey, key)
+                .last("limit 1"));
+        return p == null || p.getItemValue() == null ? def : p.getItemValue();
+    }
+
+    /** 写入单个参数值（不存在则新增，存在则更新） */
+    @Transactional(rollbackFor = Exception.class)
+    public void save(String key, String value, String operator) {
+        DispatchPolicy p = policyMapper.selectOne(new LambdaQueryWrapper<DispatchPolicy>()
+                .eq(DispatchPolicy::getWhCode, DEFAULT_WH)
+                .eq(DispatchPolicy::getItemKey, key)
+                .last("limit 1"));
+        if (p == null) {
+            DispatchPolicy np = new DispatchPolicy();
+            np.setWhCode(DEFAULT_WH);
+            np.setItemKey(key);
+            np.setItemValue(value == null ? "" : value);
+            np.setUpdatedBy(operator);
+            policyMapper.insert(np);
+        } else {
+            policyMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<DispatchPolicy>()
+                    .eq(DispatchPolicy::getId, p.getId())
+                    .set(DispatchPolicy::getItemValue, value == null ? "" : value)
+                    .set(DispatchPolicy::getUpdatedBy, operator)
+                    .set(DispatchPolicy::getUpdatedAt, LocalDateTime.now()));
+        }
+    }
+
     /** 保存：全量覆盖本仓参数；pushOnly=true 时只下发上位机策略、不落库 */
     @Transactional(rollbackFor = Exception.class)
     public DispatchPolicyVO save(DispatchPolicySaveReq req, String operator) {

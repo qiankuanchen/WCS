@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import PageTip from '@/components/PageTip.vue'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { subscribeRealtime } from '@/api/realtime'
 import { robotApi } from '@/api/robot'
 import { robotModelApi } from '@/api/robotModel'
 import { mapPointApi } from '@/api/map'
-import { chargeRuleApi } from '@/api/policy'
 import {
   ROBOT_STATES,
-  type ChargeRule,
   type MapPoint,
   type Robot,
   type RobotModelVO,
@@ -28,52 +27,31 @@ const { warehouses, currentWarehouse, currentWarehouseText } = useWarehouses()
 const query = reactive({
   keyword: '',
   runState: '',
-  online: '' as '' | 'true' | 'false',
   page: 1,
   size: 10
 })
 
-/** 型号 / 停靠点位 / 充电规则：弹窗里的只读派生字段都从这三处带出 */
+/** 型号 / 停靠点位：弹窗里的只读派生字段从这两处带出 */
 const models = ref<RobotModelVO[]>([])
 const points = ref<MapPoint[]>([])
-const chargeRules = ref<ChargeRule[]>([])
 
 async function loadRefs() {
-  const [ms, ps, rs] = await Promise.allSettled([
+  const [ms, ps] = await Promise.allSettled([
     robotModelApi.list(),
-    mapPointApi.page({ page: 1, size: 500 }),
-    chargeRuleApi.page({ page: 1, size: 200 })
+    mapPointApi.page({ page: 1, size: 500 })
   ])
   models.value = ms.status === 'fulfilled' ? ms.value : []
   points.value =
     ps.status === 'fulfilled'
       ? ps.value.records.filter((p) => !p.disabled && ['路径点', '等待点'].includes(p.pointType))
       : []
-  chargeRules.value = rs.status === 'fulfilled' ? rs.value.records.filter((r) => r.status === '启用') : []
 }
 
-/** 停放点位下拉：只列未禁用、类型可停靠的点位，同区域优先 */
-const pointOptions = computed(() => {
-  const area = form.floorArea?.trim()
-  if (!area) return points.value
-  const hit = points.value.filter((p) => p.zone === area)
-  return hit.length ? hit : points.value
-})
+/** 停放点位下拉：只列未禁用、类型可停靠的点位 */
+const pointOptions = computed(() => points.value)
 
 /** 当前所选型号（派生字段来源） */
 const currentModel = computed(() => models.value.find((m) => m.code === form.modelCode))
-
-/** 最低接单电量：取该机型启用的充电规则，机型专属优先于全部机型兜底 */
-const modelMinSoc = computed(() => {
-  const model = form.modelCode
-  const own = chargeRules.value
-    .filter((r) => r.modelCode === model)
-    .sort((a, b) => a.ruleCode.localeCompare(b.ruleCode))[0]
-  const all = chargeRules.value
-    .filter((r) => r.modelCode === '全部机型')
-    .sort((a, b) => a.ruleCode.localeCompare(b.ruleCode))[0]
-  return (own || all)?.minOrderSoc
-})
 
 async function load() {
   loading.value = true
@@ -82,8 +60,7 @@ async function load() {
       page: query.page,
       size: query.size,
       keyword: query.keyword || undefined,
-      runState: query.runState || undefined,
-      online: query.online === '' ? undefined : query.online === 'true'
+      runState: query.runState || undefined
     })
     rows.value = data.records
     total.value = data.total
@@ -103,7 +80,6 @@ function search() {
 function reset() {
   query.keyword = ''
   query.runState = ''
-  query.online = ''
   query.page = 1
   load()
 }
@@ -116,21 +92,10 @@ function stateClass(state: string) {
   return 'off'
 }
 
-/** 作业态：异常红、取/放箱进行中蓝、待取箱橙 */
-function jobClass(state?: string) {
-  if (!state) return 'off'
-  if (state === '作业异常') return 'err'
-  if (state === '待取箱') return 'warn'
-  return 'info'
-}
-
 /* ---------------- 新增 / 编辑 ---------------- */
 const dialog = reactive({ visible: false, mode: 'create' as 'create' | 'edit', code: '' })
 const formRef = ref<FormInstance>()
-/** 所属楼层区域（原型下拉值） */
-const FLOOR_AREAS = ['1F A 巷', '1F B 巷', '1F C 巷', '1F D 区', '2F A 巷']
-
-/** 编辑态回显当前点位（只读，由上报写入） */
+/** 编辑态回显机器人上报的当前点位（与人工校正值对比展示） */
 const editingPoint = ref('')
 
 const blank = (): RobotSaveReq => ({
@@ -140,9 +105,10 @@ const blank = (): RobotSaveReq => ({
   warehouseCode: '',
   slots: 0,
   serialNo: '',
-  floorArea: '',
+  ipAddress: '',
   dispatchPriority: 50,
   runState: '空闲',
+  currentPoint: '',
   parkingPoint: '',
   remark: '',
   battery: 100,
@@ -153,15 +119,31 @@ const form = reactive<RobotSaveReq>(blank())
 const rules: FormRules = {
   name: [{ required: true, message: '请输入机器人名称', trigger: 'blur' }],
   modelCode: [{ required: true, message: '请选择机器人型号', trigger: 'change' }],
-  serialNo: [{ required: true, message: '请输入序列号', trigger: 'blur' }],
-  floorArea: [{ required: true, message: '请选择所属楼层区域', trigger: 'change' }],
+  ipAddress: [
+    {
+      // 必填：IP 是与上位机打通的前提，没有 IP 无法下发与回传
+      required: true,
+      message: '请输入设备 IP（与上位机通讯必需）',
+      trigger: 'blur'
+    },
+    {
+      validator: (_r, v: string, cb) => {
+        const s = (v || '').trim()
+        if (!s) return cb(new Error('请输入设备 IP（与上位机通讯必需）'))
+        const v4 = /^(?:(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)$/
+        const v6 = /^[0-9a-fA-F:]{3,45}$/
+        if (v4.test(s) || v6.test(s)) return cb()
+        cb(new Error('IP 格式不正确，如 192.168.1.10'))
+      },
+      trigger: 'blur'
+    }
+  ],
   dispatchPriority: [{ required: true, message: '请输入派单优先级', trigger: 'blur' }]
 }
 
-/** 选型号后带出货位数（派生只读） */
+/** 选型号后刷新派生展示：载货位改由「自身库配置」按型号维护，此处不再从型号带出 */
 function onModelChange() {
-  const m = currentModel.value
-  if (m) form.slots = m.cargoSlots
+  // 载货位布局统一在「自身库配置」里按型号维护（层 × 层内行 × 层内列），机器人台账不再派生该值
 }
 
 function openCreate() {
@@ -186,13 +168,13 @@ function openEdit(row: Robot) {
     warehouseCode: row.warehouseCode ?? '',
     slots: row.slots,
     serialNo: row.serialNo,
-    floorArea: row.floorArea ?? '',
+    ipAddress: row.ipAddress ?? '',
     dispatchPriority: row.dispatchPriority ?? 50,
     runState: row.runState,
+    currentPoint: row.currentPoint ?? '',
     parkingPoint: row.parkingPoint ?? '',
     remark: row.remark ?? '',
-    battery: row.battery,
-    online: row.online
+    battery: row.battery
   })
   dialog.visible = true
   formRef.value?.clearValidate()
@@ -265,9 +247,23 @@ async function remove(row: Robot) {
   await load()
 }
 
+/** 实时订阅：机器人状态变化时就地更新该行，不整表重载（避免翻页/勾选被重置） */
+let unsubscribe: (() => void) | null = null
+
 onMounted(() => {
   loadRefs()
   load()
+  unsubscribe = subscribeRealtime('robot', (msg) => {
+    if (msg.event !== 'status-changed') return
+    const next = msg.payload as Robot | null
+    if (!next?.code) return
+    const idx = rows.value.findIndex((r) => r.code === next.code)
+    if (idx >= 0) rows.value[idx] = { ...rows.value[idx], ...next }
+  })
+})
+
+onUnmounted(() => {
+  unsubscribe?.()
 })
 
 /* 批量删除：作业中或仍有任务关联的机器人逐条失败，不影响其它行 */
@@ -287,20 +283,19 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           当前点位 / 停放点位引用地图点位 t_map_point.code。<br />
           <b>所属仓库：</b>机器人挂在仓库下，中控地图只画当前地图所属仓库的机器人，
           派单选机接口 <code>/robots/options</code> 也只返回该范围内的「空闲」机器人。<br />
-          <b>口径：</b>运行态决定是否可被派单（仅「空闲」进入选机池），作业态与当前任务由任务系统写入；
-          本体载货位数 / 额定载重 / 充电方式 / 匹配充电桩型号为机型派生字段，随型号带出。<br />
+          <b>口径：</b>状态决定是否可被派单（仅「空闲」进入选机池），当前任务由任务系统写入；
+          额定载重 / 充电方式 / 匹配充电桩型号为机型派生字段，随型号带出；本体载货位改由「自身库配置」按型号维护。
+          IP 为必填项，是与上位机（RCS / Robot OS）打通的下发与回传入口。<br />
+          <b>电量口径：</b>电量由上位机上报，本系统只接收展示；能否接单不在这里判断——有 WCS 时由「充电策略」的低电量阈值控制，
+          无 WCS 时由上位机自身的电量管理逻辑控制。序列号为选填的铭牌号，不参与通讯。<br />
           <b>数据范围：</b>只显示当前登录人「可见仓库」下的机器人。
         </PageTip></h1>
     </div>
 
     <div class="card">
       <div class="filter-bar" @keyup.enter="search">
-        <el-select v-model="query.runState" placeholder="运行态：全部" clearable style="width: 150px" @change="search">
+        <el-select v-model="query.runState" placeholder="状态：全部" clearable style="width: 150px" @change="search">
           <el-option v-for="s in ROBOT_STATES" :key="s" :label="s" :value="s" />
-        </el-select>
-        <el-select v-model="query.online" placeholder="在线：全部" clearable style="width: 120px" @change="search">
-          <el-option label="在线" value="true" />
-          <el-option label="离线" value="false" />
         </el-select>
         <el-input v-model="query.keyword" placeholder="搜索编码 / 名称 / 序列号" clearable style="width: 200px" />
         <el-button @click="search">查询</el-button>
@@ -328,21 +323,18 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-table-column prop="modelCode" label="机器人型号" width="110" />
         <el-table-column prop="slots" label="载货位数" width="96" align="right" />
         <el-table-column prop="serialNo" label="序列号" width="150" />
-        <el-table-column label="运行态" width="104">
+        <el-table-column label="IP" width="140">
+          <template #default="{ row }">
+            <span v-if="row.ipAddress" class="mono">{{ row.ipAddress }}</span>
+            <span v-else class="sub">—</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="104">
           <template #default="{ row }">
             <span class="status">
               <i class="dot" :class="stateClass(row.runState)" />
               {{ row.runState }}
             </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="作业态" width="104">
-          <template #default="{ row }">
-            <span v-if="row.jobState" class="status">
-              <i class="dot" :class="jobClass(row.jobState)" />
-              {{ row.jobState }}
-            </span>
-            <span v-else class="sub">—</span>
           </template>
         </el-table-column>
         <el-table-column prop="currentTask" label="当前任务" min-width="130" show-overflow-tooltip />
@@ -353,14 +345,6 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
               :stroke-width="8"
               :color="(row.battery ?? 0) < 20 ? '#F53F3F' : (row.battery ?? 0) < 40 ? '#FF7D00' : '#00B42A'"
             />
-          </template>
-        </el-table-column>
-        <el-table-column label="在线" width="80">
-          <template #default="{ row }">
-            <span class="status">
-              <i class="dot" :class="row.online ? 'on' : 'off'" />
-              {{ row.online ? '在线' : '离线' }}
-            </span>
           </template>
         </el-table-column>
         <el-table-column label="当前点位" width="118">
@@ -451,12 +435,10 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         </div>
         <div class="form-grid">
           <el-form-item label="序列号" prop="serialNo">
-            <el-input v-model="form.serialNo" placeholder="设备唯一序列号" />
+            <el-input v-model="form.serialNo" placeholder="选填，设备唯一序列号" />
           </el-form-item>
-          <el-form-item label="所属楼层区域" prop="floorArea">
-            <el-select v-model="form.floorArea" placeholder="请选择楼层区域" style="width: 100%">
-              <el-option v-for="a in FLOOR_AREAS" :key="a" :label="a" :value="a" />
-            </el-select>
+          <el-form-item label="IP" prop="ipAddress">
+            <el-input v-model="form.ipAddress" placeholder="必填，如 192.168.1.10（与上位机通讯）" clearable />
           </el-form-item>
         </div>
         <div class="form-grid">
@@ -469,8 +451,8 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           <div class="derived-hd">机型派生（只读）</div>
           <div class="derived-grid">
             <div class="derived-i">
-              <span>本体载货位数</span>
-              <b>{{ currentModel ? currentModel.cargoSlots : '—' }}</b>
+              <span>本体载货位</span>
+              <b>{{ form.slots || '—' }}<em class="derived-hint">（见自身库配置）</em></b>
             </div>
             <div class="derived-i">
               <span>额定载重(kg)</span>
@@ -483,10 +465,6 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
             <div class="derived-i">
               <span>匹配充电桩型号</span>
               <b>{{ currentModel?.fitPileModelName || currentModel?.fitPileModel || '—' }}</b>
-            </div>
-            <div class="derived-i">
-              <span>最低接单电量(%)</span>
-              <b>{{ modelMinSoc ?? '—' }}</b>
             </div>
           </div>
         </div>
@@ -509,11 +487,28 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
             </el-select>
           </el-form-item>
           <el-form-item label="当前点位">
-            <span class="mono sub">{{ editingPoint || '由机器人上报写入' }}</span>
+            <el-select
+              v-model="form.currentPoint"
+              placeholder="现场校正：选机器人实际所在点位"
+              clearable
+              filterable
+              style="width: 100%"
+            >
+              <el-option
+                v-for="p in pointOptions"
+                :key="p.code"
+                :label="`${p.code} ${p.name || ''}`"
+                :value="p.code"
+              />
+            </el-select>
+            <div class="sub" style="font-size: 12px; line-height: 1.6">
+              正常由机器人上报写入；现场位置与系统不一致时可在此人工校正
+              <template v-if="editingPoint"> · 上报值 <span class="mono">{{ editingPoint }}</span></template>
+            </div>
           </el-form-item>
         </div>
         <div class="form-grid">
-          <el-form-item label="运行态">
+          <el-form-item label="状态">
             <el-select v-model="form.runState" style="width: 100%">
               <el-option v-for="s in ROBOT_STATES" :key="s" :label="s" :value="s" />
             </el-select>
@@ -522,9 +517,6 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
             <el-input-number v-model="form.battery" :min="0" :max="100" style="width: 100%" />
           </el-form-item>
         </div>
-        <el-form-item label="在线">
-          <el-switch v-model="form.online" active-text="在线" inactive-text="离线" />
-        </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="form.remark" type="textarea" :rows="2" maxlength="255" show-word-limit />
         </el-form-item>

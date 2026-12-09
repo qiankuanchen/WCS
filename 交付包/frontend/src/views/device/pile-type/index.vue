@@ -47,19 +47,15 @@ const blank = (): PileTypeSaveReq => ({
   code: '',
   name: '',
   chargeMode: CHARGE_MODES[0],
-  ratedPowerKw: 3,
-  outputVoltageV: 48,
-  outputCurrentA: 60,
+  needComm: false,
   slots: 1,
-  fitModels: '',
   status: '启用'
 })
 const form = reactive<PileTypeSaveReq>(blank())
 
 const rules: FormRules = {
   code: [{ pattern: /^PT-[A-Z0-9]{2,8}$/, message: '格式为 PT-大写字母数字，如 PT-S1', trigger: 'blur' }],
-  name: [{ required: true, message: '请输入型号名称', trigger: 'blur' }],
-  ratedPowerKw: [{ required: true, message: '请输入额定功率', trigger: 'blur' }]
+  name: [{ required: true, message: '请输入型号名称', trigger: 'blur' }]
 }
 
 function openCreate() {
@@ -143,8 +139,9 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           <b>关联链：</b>充电桩型号（t_pile_type.code）← 充电桩（t_pile.type_code）→ 停靠点位（t_pile.point_code）。
           删除守卫：型号被充电桩引用时拒绝删除（后端 2032）。
 
-          充电桩型号决定桩的<b>充电方式、功率、输出电压 / 电流与充电位数</b>：新建充电桩时按型号带出规格，
-        调度选桩时以功率与充电位数作为候选约束，因此属于策略配置项而非纯台账。
+          充电桩型号决定桩的<b>充电方式、是否需要通讯与充电位数</b>；
+        电压 / 电流 / 功率属上位机实时上报的实测值，不在这里配置。
+        「是否需要通讯」决定这类桩能否上报在线 / 离线与电气参数：走协议对接的选「是」，纯物理桩选「否」。
         </PageTip></h1>
     </div>
 
@@ -176,11 +173,14 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-table-column prop="code" label="型号编码" width="110" />
         <el-table-column prop="name" label="型号名称" min-width="170" show-overflow-tooltip />
         <el-table-column prop="chargeMode" label="充电方式" width="110" />
-        <el-table-column prop="ratedPowerKw" label="额定功率(kW)" width="120" align="right" />
-        <el-table-column prop="outputVoltageV" label="输出电压(V)" width="110" align="right" />
-        <el-table-column prop="outputCurrentA" label="输出电流(A)" width="110" align="right" />
+        <el-table-column label="需要通讯" width="100">
+          <template #default="{ row }">
+            <el-tag size="small" :type="row.needComm ? 'success' : 'info'" effect="plain">
+              {{ row.needComm ? '是' : '否' }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="slots" label="充电位数" width="90" align="right" />
-        <el-table-column prop="fitModels" label="适配机型" min-width="140" show-overflow-tooltip />
         <el-table-column label="在用桩数" width="100" align="right">
           <template #default="{ row }">{{ pileCounts[row.code] ?? 0 }}</template>
         </el-table-column>
@@ -228,24 +228,16 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
             <el-option v-for="m in CHARGE_MODES" :key="m" :label="m" :value="m" />
           </el-select>
         </el-form-item>
-        <div class="form-grid">
-          <el-form-item label="额定功率(kW)" prop="ratedPowerKw">
-            <el-input-number v-model="form.ratedPowerKw" :min="0" :step="0.5" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="充电位数">
-            <el-input-number v-model="form.slots" :min="1" :max="20" style="width: 100%" />
-          </el-form-item>
-        </div>
-        <div class="form-grid">
-          <el-form-item label="输出电压(V)">
-            <el-input-number v-model="form.outputVoltageV" :min="0" :step="1" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="输出电流(A)">
-            <el-input-number v-model="form.outputCurrentA" :min="0" :step="1" style="width: 100%" />
-          </el-form-item>
-        </div>
-        <el-form-item label="适配机型">
-          <el-input v-model="form.fitModels" placeholder="如 RBT-S 系列，多值用逗号分隔" />
+        <el-form-item label="是否需要通讯">
+          <el-switch v-model="form.needComm" active-text="是" inactive-text="否" />
+          <span class="sub" style="margin-left: 10px">
+            {{ form.needComm
+              ? '走协议对接：可上报在线 / 离线与电压电流，支持远程控制'
+              : '无通讯：只做物理充电，系统只能人工登记在线状态' }}
+          </span>
+        </el-form-item>
+        <el-form-item label="充电位数">
+          <el-input-number v-model="form.slots" :min="1" :max="20" style="width: 100%" />
         </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">

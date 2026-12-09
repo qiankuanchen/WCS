@@ -20,6 +20,7 @@ import com.qingcang.wcs.mapper.WarehouseMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -38,6 +39,7 @@ public class RobotService {
     private final RobotTaskMapper robotTaskMapper;
     private final WarehouseMapper warehouseMapper;
     private final WarehouseResolver warehouseResolver;
+    private final com.qingcang.wcs.realtime.RealtimePublisher realtimePublisher;
 
     public PageResult<Robot> page(String keyword, String runState, Boolean online, String warehouseCode,
                                   long page, long size) {
@@ -188,7 +190,11 @@ public class RobotService {
         log.setSource("WCS");
         log.setOperator(operator);
         jobLogMapper.insert(log);
-        return mustGet(code);
+
+        Robot updated = mustGet(code);
+        // 实时推送：机器人状态变了，前端地图与台账无需等轮询
+        realtimePublisher.robotChanged("status-changed", code, updated);
+        return updated;
     }
 
     /** 本体当前未结束的机器人任务号：急停 / 重试等留痕要能落到具体 RTK，无则返回 null */
@@ -282,7 +288,8 @@ public class RobotService {
             throw BizException.of(ErrCode.PARAM_INVALID, "机器人编码 " + code + " 已存在");
         }
         checkSerial(req.getSerialNo(), null);
-        checkPoint(req.getParkingPoint());
+        checkParkingPoint(req.getParkingPoint());
+        checkCurrentPoint(req.getCurrentPoint());
         String whCode = checkWarehouse(req.getWarehouseCode());
         Robot r = new Robot();
         r.setCode(code);
@@ -296,7 +303,8 @@ public class RobotService {
     public Robot update(String code, RobotSaveReq req) {
         Robot r = mustGet(code);
         checkSerial(req.getSerialNo(), code);
-        checkPoint(req.getParkingPoint());
+        checkParkingPoint(req.getParkingPoint());
+        checkCurrentPoint(req.getCurrentPoint());
         String whCode = checkWarehouse(req.getWarehouseCode());
         if ("作业中".equals(r.getRunState())
                 && (req.getRunState() != null && !"作业中".equals(req.getRunState()))) {
@@ -308,13 +316,16 @@ public class RobotService {
                 .set(Robot::getModelCode, req.getModelCode())
                 .set(Robot::getWarehouseCode, whCode)
                 .set(Robot::getSlots, req.getSlots())
-                .set(Robot::getSerialNo, req.getSerialNo())
-                .set(Robot::getFloorArea, req.getFloorArea())
+                .set(Robot::getSerialNo, blankToNull(req.getSerialNo()))
+                .set(Robot::getIpAddress, blankToNull(req.getIpAddress()))
                 .set(Robot::getDispatchPriority, req.getDispatchPriority() == null ? 50 : req.getDispatchPriority())
                 .set(Robot::getRemark, req.getRemark())
-                .set(Robot::getBattery, req.getBattery())
-                .set(Robot::getOnline, req.getOnline())
+                // 电量 / 在线状态是机器人上报的运行态：请求没带就保持原值，不能被覆盖成 null
+                .set(req.getBattery() != null, Robot::getBattery, req.getBattery())
+                .set(req.getOnline() != null, Robot::getOnline, req.getOnline())
                 .set(Robot::getParkingPoint, blankToNull(req.getParkingPoint()))
+                .set(StringUtils.hasText(req.getCurrentPoint()), Robot::getCurrentPoint,
+                        blankToNull(req.getCurrentPoint()))
                 .set(req.getRunState() != null, Robot::getRunState, req.getRunState()));
         return robotMapper.selectById(code);
     }
@@ -344,22 +355,42 @@ public class RobotService {
         robotMapper.deleteById(code);
     }
 
-    /** 停放点位校验：必须存在、未禁用，且类型允许停靠（路径点 / 等待点） */
-    private void checkPoint(String pointCode) {
+    /** 停放点位：只允许有空位的路径点 / 等待点，不能停在充电桩或库位上 */
+    private void checkParkingPoint(String pointCode) {
+        checkPoint(pointCode, "停放点位", List.of("路径点", "等待点"));
+    }
+
+    /**
+     * 当前点位：机器人实际所在位置，允许停在路径点 / 等待点 / 充电桩 / 库位点 / 交接点。
+     * 现场位置与系统不一致时由人工校正，因此不限制为仅路径点。
+     */
+    private void checkCurrentPoint(String pointCode) {
+        checkPoint(pointCode, "当前点位", List.of("路径点", "等待点", "充电桩", "库位点", "交接点"));
+    }
+
+    /**
+     * 点位校验：必须存在、未禁用，且类型在允许范围内。
+     *
+     * @param label   报错用的字段名（停放点位 / 当前点位），便于现场定位是哪个字段填错
+     * @param allowed 允许的点位类型
+     */
+    private void checkPoint(String pointCode, String label, List<String> allowed) {
         String code = blankToNull(pointCode);
         if (code == null) {
             return;
         }
-        MapPoint p = mapPointMapper.selectById(code);
+        // t_map_point 主键是自增 id，code 是业务键，必须按 code 查
+        MapPoint p = mapPointMapper.selectOne(new LambdaQueryWrapper<MapPoint>()
+                .eq(MapPoint::getCode, code).last("limit 1"));
         if (p == null) {
-            throw BizException.of(ErrCode.POINT_NOT_FOUND, "停放点位 " + code + " 不存在");
+            throw BizException.of(ErrCode.POINT_NOT_FOUND, label + " " + code + " 不存在");
         }
         if (Boolean.TRUE.equals(p.getDisabled())) {
-            throw BizException.of(ErrCode.PARAM_INVALID, "停放点位 " + code + " 已禁用，不能作为停放点位");
+            throw BizException.of(ErrCode.PARAM_INVALID, label + " " + code + " 已禁用，不能使用");
         }
-        if (!List.of("路径点", "等待点").contains(p.getPointType())) {
+        if (!allowed.contains(p.getPointType())) {
             throw BizException.of(ErrCode.PARAM_INVALID,
-                    "停放点位 " + code + " 类型为「" + p.getPointType() + "」，只允许 路径点 / 等待点");
+                    label + " " + code + " 类型为「" + p.getPointType() + "」，只允许 " + String.join(" / ", allowed));
         }
     }
 
@@ -381,7 +412,12 @@ public class RobotService {
     }
 
     private void checkSerial(String serialNo, String selfCode) {
-        LambdaQueryWrapper<Robot> w = new LambdaQueryWrapper<Robot>().eq(Robot::getSerialNo, serialNo);
+        // 序列号非必填：留空直接跳过唯一性校验，避免多条空序列号互相冲突
+        if (!StringUtils.hasText(serialNo)) {
+            return;
+        }
+        LambdaQueryWrapper<Robot> w = new LambdaQueryWrapper<Robot>()
+                .eq(Robot::getSerialNo, serialNo.trim());
         if (selfCode != null) {
             w.ne(Robot::getCode, selfCode);
         }
@@ -404,13 +440,14 @@ public class RobotService {
         r.setModelCode(req.getModelCode());
         r.setWarehouseCode(req.getWarehouseCode());
         r.setSlots(req.getSlots());
-        r.setSerialNo(req.getSerialNo());
+        r.setSerialNo(blankToNull(req.getSerialNo()));
+        r.setIpAddress(blankToNull(req.getIpAddress()));
         r.setRunState(req.getRunState() == null ? "空闲" : req.getRunState());
         r.setBattery(req.getBattery() == null ? 100 : req.getBattery());
         r.setOnline(req.getOnline() == null ? Boolean.TRUE : req.getOnline());
-        r.setFloorArea(req.getFloorArea());
         r.setDispatchPriority(req.getDispatchPriority() == null ? 50 : req.getDispatchPriority());
         r.setRemark(req.getRemark());
         r.setParkingPoint(blankToNull(req.getParkingPoint()));
+        r.setCurrentPoint(blankToNull(req.getCurrentPoint()));
     }
 }

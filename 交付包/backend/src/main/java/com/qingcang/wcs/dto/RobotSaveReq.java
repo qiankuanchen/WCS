@@ -10,7 +10,7 @@ import lombok.Data;
 
 @Data
 public class RobotSaveReq {
-    @Pattern(regexp = "^RBT-[A-Z0-9]{1,8}$", message = "机器人编码格式为 RBT-字母数字，如 RBT-01")
+    @Pattern(regexp = "^[A-Za-z0-9_-]{1,32}$", message = "机器人编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位")
     private String code;
 
     @NotBlank(message = "机器人名称不能为空")
@@ -29,13 +29,16 @@ public class RobotSaveReq {
     @Max(value = 64, message = "载货位数不超过 64")
     private Integer slots;
 
-    @NotBlank(message = "序列号不能为空")
+    /** 序列号：选填，现场设备铭牌号，不参与通讯 */
     @Size(max = 64, message = "序列号不超过 64 字")
     private String serialNo;
 
-    /** 所属楼层区域，如 1F A 巷 */
-    @Size(max = 32, message = "所属楼层区域不超过 32 字")
-    private String floorArea;
+    /** 设备 IP：必填，与上位机通讯的唯一入口，没有 IP 无法下发与回传 */
+    @NotBlank(message = "设备 IP 不能为空（与上位机通讯必需）")
+    @Pattern(regexp = "^(?:(?:25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)$|^[0-9a-fA-F:]{3,45}$",
+            message = "IP 格式不正确，如 192.168.1.10")
+    @Size(max = 45, message = "IP 不超过 45 字")
+    private String ipAddress;
 
     /** 派单优先级，数值越小越优先 */
     @Min(value = 1, message = "派单优先级至少 1")
@@ -48,6 +51,10 @@ public class RobotSaveReq {
     /** 停放点位 → t_map_point.code，可为空（空表示按空闲调度策略默认分配） */
     @Size(max = 16, message = "停放点位编码不超过 16 字")
     private String parkingPoint;
+
+    /** 当前点位 → t_map_point.code，可编辑：现场实际位置与系统不一致时人工校正 */
+    @Size(max = 16, message = "当前点位编码不超过 16 字")
+    private String currentPoint;
 
     @Size(max = 255, message = "备注不超过 255 字")
     private String remark;

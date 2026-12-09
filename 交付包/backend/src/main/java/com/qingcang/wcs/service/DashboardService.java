@@ -105,7 +105,6 @@ public class DashboardService {
             u.setRobotName(r.getName());
             u.setModelCode(r.getModelCode());
             u.setModelName(m == null ? null : m.getName());
-            u.setFloorArea(r.getFloorArea());
 
             Map<String, Long> sec = new LinkedHashMap<>();
             STATES.forEach(s -> sec.put(s, e.getValue().getOrDefault(s, 0L)));
