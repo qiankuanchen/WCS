@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 地图版本管理 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">地图版本管理</p>
+  <p class="cover-meta">文档编号：PRD-22　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：地图管理 › 地图版本管理</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位</a><ol><li><a href="#section-1-4">（一）页面结构</a></li></ol></li>
+    <li><a href="#section-2">二、字段</a><ol><li><a href="#section-2-1">（一）列表字段</a></li><li><a href="#section-2-3">（二）导入弹窗字段</a></li></ol></li>
+    <li><a href="#section-3">三、逻辑</a><ol><li><a href="#section-3-1">（一）查询与排序</a></li><li><a href="#section-3-3">（二）导入</a></li><li><a href="#section-3-7">（三）启用与失效</a></li><li><a href="#section-3-11">（四）删除</a></li><li><a href="#section-3-14">（五）编辑跳转</a></li></ol></li>
+    <li><a href="#section-4">四、校验与提示</a></li>
+    <li><a href="#section-5">五、边界说明</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位</h1>
+<p>这一页管地图文件的版本：导入、启用、失效、删除，以及从某个版本进入中控地图继续编辑。地图文件由机器人在业务场地 SLAM 扫描生成，本页只做版本台账，不解析地图内容。</p>
+<p>核心约束只有一条：同一时刻全局只允许一个有效版本。所有状态操作都是围绕这条约束设计的。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/map-version-list.png" alt="图 1　地图版本管理" width="420"></p>
+<p class="fig-cap">图 1　地图版本管理</p>
+<h2 id="section-1-1">（一）页面结构</h2>
+<table>
+<caption>表 1　区域划分</caption>
+<thead><tr><th style="width:20%">区域</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>页头</td><td>标题与说明，说明里实时显示「当前有效地图：文件名（版本号）」，无有效版本时提示需要导入后启用。</td></tr>
+<tr><td>筛选栏</td><td>文件状态（有效 / 失效）、关键字（文件名或版本号）；右侧为导入与批量删除。</td></tr>
+<tr><td>表格</td><td>11 个数据列加首列复选框，按版本倒序。</td></tr>
+<tr><td>导入弹窗</td><td>上传区加 6 个属性字段。</td></tr>
+</tbody>
+</table>
+<p class="note">「数据范围」一栏写的是单仓部署：地图归属当前顶栏选中的仓库，导入时不提供仓库选择，靠切换顶栏仓库来区分。</p>
+
+<h1 id="section-2">二、字段</h1>
+<h2 id="section-2-1">（一）列表字段</h2>
+<table>
+<caption>表 2　列表字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>复选框</td><td>用于批量删除。有效版本勾选后删除仍会被拦截。</td></tr>
+<tr><td>地图文件名称</td><td>导入时的原始文件名，超长悬浮显示。</td></tr>
+<tr><td>版本号</td><td>形如 MAP-V12，按现有最大编号全局 +1，不可手改。</td></tr>
+<tr><td>仓库</td><td>文件归属的仓库编码。</td></tr>
+<tr><td>扫描设备</td><td>执行扫描的机器人编码，可手填不在台账里的设备。</td></tr>
+<tr><td>楼层 / 区域</td><td>五选一：1F 全场、2F 全场、A 区、B 区、C 区。</td></tr>
+<tr><td>点位数</td><td>地图中的点位数量，可由 .json 自动识别。</td></tr>
+<tr><td>路径数</td><td>地图中的线边数量，可由 .json 自动识别。</td></tr>
+<tr><td>文件大小</td><td>以 KB / MB 显示。</td></tr>
+<tr><td>扫描时间</td><td>记录的是导入时刻，不是机器人真实扫描的时刻。</td></tr>
+<tr><td>文件状态</td><td>有效 / 失效两种。库内值为「生效 / 失效」，界面「生效」显示为「有效」。</td></tr>
+<tr><td>操作</td><td>编辑、启用或失效、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）导入弹窗字段</h2>
+<table>
+<caption>表 3　导入字段</caption>
+<thead><tr><th style="width:20%">字段</th><th style="width:18%">类型</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>地图文件</td><td>上传</td><td>支持拖拽或点击选择，单个不超过 50 MB。上传后系统尝试解析 .json 统计点位数与路径数。</td></tr>
+<tr><td>版本号</td><td>只读</td><td>打开弹窗时即取下一个可用编号并显示，导入后不可修改。</td></tr>
+<tr><td>所属仓库</td><td>只读</td><td>取顶栏当前仓库，不可切换。</td></tr>
+<tr><td>扫描设备</td><td>下拉可输入</td><td>枚举机器人台账中的编码，也允许手填（allow-create）。允许手填是为了兼容已报废或临时借用的扫描设备。</td></tr>
+<tr><td>楼层 / 区域</td><td>下拉</td><td>五项固定枚举，不支持自定义。</td></tr>
+<tr><td>点位数 / 路径数</td><td>数字</td><td>默认 0，占位提示「.json 自动识别」；识别不出时需人工填写。</td></tr>
+<tr><td>文件大小</td><td>只读</td><td>随文件上传自动带出，不单独输入。</td></tr>
+</tbody>
+</table>
+<p class="note">导入弹窗没有「状态」字段。新导入的文件一律以失效保存，是否生效由列表的「启用」动作决定，这是为了避免导入即生效导致现场用错地图。</p>
+
+<h1 id="section-3">三、逻辑</h1>
+<h2 id="section-3-1">（一）查询与排序</h2>
+<p>按版本倒序，最新导入的排在最前。筛选栏的文件状态切换后立即重查，不需要再点查询；关键字按文件名或版本号模糊匹配，前端过滤，输入即生效。</p>
+<h2 id="section-3-2">（二）导入</h2>
+<p>点「导入地图文件」→ 弹窗自动填好版本号与所属仓库 → 上传文件、选扫描设备与楼层、确认点位数 → 提交。</p>
+<p>提交后文件以失效入库，页面提示「地图文件已导入并置为失效，点『启用』后生效」。也就是说导入两步走：先入库，再启用。</p>
+<p><strong>版本号为什么不能手改。</strong>地图版本号会写进中控地图的编辑参数与绑定日志的来源记录，一旦允许手填就可能出现重号或跳号，导致「当前用的是哪个版本」无法唯一定位。编号由系统按全局最大值 +1，人为想指定编号只能通过先导入占位的方式变通，不建议。</p>
+<h2 id="section-3-3">（三）启用与失效</h2>
+<p><strong>启用。</strong>对失效版本点「启用」，二次确认后生效。若已存在有效版本，系统阻断并提示先把旧的置为失效——不做自动顶替，因为自动顶替会让现场在无人知晓的情况下换图。</p>
+<p><strong>失效。</strong>对有效版本点「失效」，二次确认后该版本不再作为当前地图，但仍可查看、编辑与删除。失效后系统会处于「无有效地图」状态，直到下一次启用。</p>
+<p><strong>启用前应确认的事。</strong>新版本里的点位与线边是否覆盖了现有库位绑定的作业点。若有库位绑在旧版本独有的点位上，切换后这些绑定会失效，绑定日志会以「版本切换」为来源留下记录。这一步系统不做校验，需人工比对。</p>
+<h2 id="section-3-4">（四）删除</h2>
+<p>有效版本不可删除，鼠标悬停提示「有效版本不可删除，请先『失效』」。失效版本可单条删除，也可勾选后批量删除，均需二次确认。</p>
+<p>删除只删地图文件与台账记录，不回滚已经发生的绑定变更。若某版本曾被启用过、且切换时调整过库位绑定，删除该版本不会把绑定改回去。</p>
+<h2 id="section-3-5">（五）编辑跳转</h2>
+<p>点「编辑」跳到中控地图，并带上三个参数：edit=1（进入编辑态）、map=版本号、wh=仓库编码。中控地图据此加载对应版本并直接进入可编辑状态，不需要在地图页再选一次版本。</p>
+<p>由此带来一个约束：只有失效版本适合编辑。对有效版本点编辑同样能进去，但保存会直接影响正在运行的地图，现场作业中的机器人路径可能当场改变。规范做法是先导入新版本、在失效状态下编辑调整、确认无误后再启用。</p>
+
+<h1 id="section-4">四、校验与提示</h1>
+<table>
+<caption>表 4　校验与提示</caption>
+<thead><tr><th style="width:26%">场景</th><th>处理</th></tr></thead>
+<tbody>
+<tr><td>文件超过 50 MB</td><td>前端拦截，提示文件过大，不允许提交。</td></tr>
+<tr><td>未选文件直接提交</td><td>表单校验拦截，提示选择地图文件。</td></tr>
+<tr><td>扫描设备或楼层未选</td><td>表单校验拦截。</td></tr>
+<tr><td>对失效版本启用但已有有效版本</td><td>系统阻断，提示先把现有有效版本置为失效。</td></tr>
+<tr><td>删除有效版本</td><td>按钮置灰，悬停提示需先失效。</td></tr>
+<tr><td>批量删除中包含有效版本</td><td>该条被拦截，其余失效版本正常删除。</td></tr>
+<tr><td>无有效地图</td><td>页头说明显示「暂无，请导入后点『启用』」，中控地图进入时无可加载版本。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-5">五、边界说明</h1>
+<p><strong>扫描时间不是扫描时刻。</strong>该字段取的是文件导入的系统时间，机器人真实扫描发生在导入之前，可能相差数天。要判断地图新旧，应看版本号顺序，而不是扫描时间。</p>
+<p><strong>本页不校验地图内容。</strong>点位数、路径数来自文件解析或人工填写，系统不核对地图内部拓扑是否连通、点位是否落在仓内。这些都留到中控地图的编辑态里检查。</p>
+<p><strong>版本号全局连续，不按仓库分段。</strong>三个仓库共用一套 MAP-Vnn 序列，因此编号不能反映仓库归属，跨仓统计版本数量时需按仓库列过滤。</p>
+<p><strong>删除不级联。</strong>删除版本不影响库位、任务、机器人的现有数据；反过来，只要还有库位绑在该版本的点位上，删除后这些绑定就成了指向不存在点位的悬空记录，需按绑定日志回溯修正。</p>
+
+</section>
+</body>
+</html>

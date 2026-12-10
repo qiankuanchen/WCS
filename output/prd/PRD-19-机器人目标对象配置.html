@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 机器人目标对象配置 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">机器人目标对象配置</p>
+  <p class="cover-meta">文档编号：PRD-19　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：设备管理 › 机器人目标对象配置</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a></li>
+    <li><a href="#section-2">二、字段</a></li>
+    <li><a href="#section-3">三、逻辑</a></li>
+    <li><a href="#section-4">四、字段关联</a></li>
+    <li><a href="#section-5">五、校验与提示</a></li>
+    <li><a href="#section-6">六、边界</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<p>本页建立「机型 × 载具类型」的适配关系，是分车的必要前置：**没有启用配置的型号派不到任何任务**。载具类型携带承载单位（整箱/整托），因此本页同时决定了该机型能搬箱还是搬托。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/device-robot-target-list.png" alt="图 1　目标对象配置列表页" width="440"></p>
+<p class="fig-cap">图 1　目标对象配置列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/device-robot-target-dlg.png" alt="图 2　新增配置弹窗" width="420"></p>
+<p class="fig-cap">图 2　新增配置弹窗</p>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 1　列表字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人型号</td><td>适配的机型。</td></tr>
+<tr><td>目标对象（载具类型）</td><td>具体载具类型；「ALL（全部载具）」表示整箱与整托任务都能接。</td></tr>
+<tr><td>承载单位</td><td>由所配载具类型带出，整箱 / 整托；选 ALL 时展示为通用。</td></tr>
+<tr><td>额定载重(kg)</td><td>该组合下的载重上限，用于超重拦截。</td></tr>
+<tr><td>备注 / 状态</td><td>适配限制说明；启用 / 停用。</td></tr>
+<tr><td>操作人 / 更新时间</td><td>审计字段。</td></tr>
+<tr><td>操作</td><td>编辑、启用（停用）、删除。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 2　表单字段</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人型号</td><td>下拉（必选）</td><td>选择型号。</td></tr>
+<tr><td>目标对象</td><td>下拉（必选）</td><td>候选为 ALL 与各载具类型；选项展示类型编码、名称与承载单位。</td></tr>
+<tr><td>状态</td><td>单选</td><td>启用 / 停用。</td></tr>
+<tr><td>备注</td><td>输入框</td><td>如需加装限位挡块、满载超重暂停派单等。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、逻辑</h1>
+<p><strong>唯一性。</strong>同一机型与同一目标对象只允许一条配置；重复新增时服务端拒绝。ALL 与具体类型可以并存，但选 ALL 已覆盖所有类型，具体类型的配置只在 ALL 停用时才有意义。</p>
+<p><strong>承载单位的传递。</strong>配置具体载具类型时，该型号只能承接该类型的任务；配置 ALL 时，整箱与整托任务都能接。因此「K200 只做整箱、K1000 可整托」这类能力差异，实际由本页配置表达，而非型号字段。</p>
+<p><strong>停用与删除。</strong>停用后该组合不参与分车，已在执行的任務不受影响；删除即解除适配，后续分车不再考虑该组合。删除不影响历史任务记录。</p>
+<p><strong>与载重的关系。</strong>额定载重用于超重拦截：任务单件重量超过该值时，即使适配也不会派给该机型。</p>
+
+<h1 id="section-4">四、字段关联</h1>
+<table>
+<caption>表 3　关联关系</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:32%">关联到</th><th>影响</th></tr></thead>
+<tbody>
+<tr><td>机器人型号</td><td>机器人型号 / 机器人管理</td><td>决定哪些设备可用该配置。</td></tr>
+<tr><td>目标对象</td><td>载具类型（承载单位）</td><td>决定可承接的任务类型范围。</td></tr>
+<tr><td>承载单位</td><td>任务池「整箱/整托」</td><td>不匹配则任务不会派给该机型。</td></tr>
+<tr><td>额定载重</td><td>任务「整箱/整托重量」</td><td>超重则拦截，进入其他机型候选。</td></tr>
+<tr><td>状态</td><td>分车候选集</td><td>停用即退出候选，任务停在待执行。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-5">五、校验与提示</h1>
+<table>
+<caption>表 4　主要提示</caption>
+<thead><tr><th style="width:28%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>未选型号</td><td>请选择机器人型号</td></tr>
+<tr><td>未选目标对象</td><td>请选择目标对象（载具类型）</td></tr>
+<tr><td>重复配置</td><td>该机型与目标对象的适配配置已存在</td></tr>
+<tr><td>新增成功</td><td>目标对象配置已新增</td></tr>
+<tr><td>停用成功</td><td>配置已停用</td></tr>
+<tr><td>删除确认</td><td>确认删除「青龙四号 × 周转箱」的目标对象配置？删除后该组合不再参与分车。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-6">六、边界</h1>
+<ul>
+<li>不配置承载单位：承载单位由载具类型决定，本页只做机型与载具类型的适配表达。</li>
+<li>不配置机器人与载具的物理绑定，只表达能力适配。</li>
+<li>不校验机型载重与组合载重的合理性（如型号额定载重小于载具额定载重），需配置人自行判断。</li>
+</ul>
+
+</section>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 日志管理 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">日志管理</p>
+  <p class="cover-meta">文档编号：PRD-24　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：日志管理 › 绑定日志 / 作业日志查询 / 机器人状态上报日志 / 接口交互记录 / 库存快照记录</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位</a></li>
+    <li><a href="#section-2">二、绑定日志</a><ol><li><a href="#section-2-3">（一）字段</a></li><li><a href="#section-2-5">（二）筛选</a></li><li><a href="#section-2-7">（三）判读口径</a></li></ol></li>
+    <li><a href="#section-3">三、作业日志查询</a><ol><li><a href="#section-3-3">（一）字段</a></li><li><a href="#section-3-5">（二）筛选</a></li><li><a href="#section-3-7">（三）两个号不能混</a></li></ol></li>
+    <li><a href="#section-4">四、机器人状态上报日志</a><ol><li><a href="#section-4-3">（一）字段</a></li><li><a href="#section-4-5">（二）级别口径</a></li><li><a href="#section-4-7">（三）上报频率与保留</a></li><li><a href="#section-4-10">（四）来源列的意义</a></li></ol></li>
+    <li><a href="#section-5">五、接口交互记录</a><ol><li><a href="#section-5-3">（一）字段</a></li><li><a href="#section-5-5">（二）筛选</a></li><li><a href="#section-5-7">（三）重试口径</a></li></ol></li>
+    <li><a href="#section-6">六、库存快照记录</a><ol><li><a href="#section-6-3">（一）定时配置</a></li><li><a href="#section-6-6">（二）快照字段</a></li><li><a href="#section-6-8">（三）生成与覆盖</a></li><li><a href="#section-6-11">（四）与在线库存的关系</a></li></ol></li>
+    <li><a href="#section-7">七、跨页对照</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位</h1>
+<p>日志管理下五个页面各管一类记录，互不重叠。共同的约束只有一条：日志是流水，全部只读，不提供修改与删除入口。</p>
+<table>
+<caption>表 1　五页分工</caption>
+<thead><tr><th style="width:20%">页面</th><th style="width:40%">记录什么</th><th>什么时候查</th></tr></thead>
+<tbody>
+<tr><td>绑定日志</td><td>库位与作业点的绑定关系变更（含解绑与地图版本切换引起的变更）</td><td>怀疑「库位为什么指向这个点位」时</td></tr>
+<tr><td>作业日志查询</td><td>调度与任务执行过程（任务、路径、电量、设备四类）</td><td>任务卡住、路径绕行、电量异常时</td></tr>
+<tr><td>机器人状态上报日志</td><td>机器人本体上报的原始报文记录（心跳、位姿、故障码等九类）</td><td>判断是车的问题还是上层的问题时</td></tr>
+<tr><td>接口交互记录</td><td>WCS 与上游系统（WMS/RCS）之间的收发报文与结果</td><td>上游说没收到回报、需要对账时</td></tr>
+<tr><td>库存快照记录</td><td>按天留存的库存明细 xlsx 文件</td><td>要回答「某天库存是多少」时</td></tr>
+</tbody>
+</table>
+<p class="note">五页都是按仓库隔离的，只能看到当前选中仓库的数据。跨仓排查需要切换仓库再看。</p>
+
+<h1 id="section-2">二、绑定日志</h1>
+<p>绑定日志记录作业点绑定的每一次变更：哪个库位、从哪个点位改到哪个点位、因为什么操作改的、谁改的。这张表只增不改，即使库位后来被删除了，历史记录依然保留。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/bind-log-list.png" alt="图 1　绑定日志" width="420"></p>
+<p class="fig-cap">图 1　绑定日志</p>
+<h2 id="section-2-1">（一）字段</h2>
+<table>
+<caption>表 2　绑定日志字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>操作时间</td><td>变更发生的时刻，精确到秒。</td></tr>
+<tr><td>库位编码</td><td>发生绑定的库位，关联库位台账的编码。库位已删除时仍显示当时的编码。</td></tr>
+<tr><td>原点位</td><td>变更前的作业点编码，首次绑定时为空。</td></tr>
+<tr><td>新点位</td><td>变更后的作业点编码，解绑时为空。</td></tr>
+<tr><td>来源</td><td>四类：单条绑定、批量绑定、解绑、版本切换。</td></tr>
+<tr><td>操作人</td><td>执行变更的登录账号。系统自动触发的（如版本切换）记为系统。</td></tr>
+<tr><td>traceId</td><td>一次操作产生的全部记录共用一个 traceId，用于把批量操作的几十条记录串成一组。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）筛选</h2>
+<p>四个条件：库位编码（输入框，模糊匹配）、来源（四选一）、操作人（输入框）、操作时间（起止时间范围）。查询与重置按钮在筛选栏右侧，筛选栏内按回车即查询。</p>
+<h2 id="section-2-3">（三）判读口径</h2>
+<p><strong>批量操作靠 traceId 归组。</strong>一次批量绑定会在同一秒内写入几十条记录，按操作时间排序看不出它们属于同一次操作；按 traceId 筛选或排序才能把它们聚成一组，也才能确认「那次批量操作到底改了多少个库位」。</p>
+<p><strong>版本切换会批量产生记录。</strong>地图版本从 A 切到 B 时，若某些作业点在新版本中不存在或被改名，相关库位的绑定会被系统调整，这些调整的来源记为「版本切换」，操作人为系统。排查「昨天还好今天全乱了」时，先看这个来源的记录。</p>
+<p class="note">解绑记录的「新点位」为空、首次绑定的「原点位」为空，两者都不算异常。若两边同时为空，说明是脏数据，需要按 traceId 回溯原始操作。</p>
+
+<h1 id="section-3">三、作业日志查询</h1>
+<p>作业日志是调度与任务执行的过程记录，按机器人、按任务串起来看。它回答的是「这一步为什么这么走」，不回答「车现在在哪」——后者看机器人状态上报日志或中控地图。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/log-job-list.png" alt="图 2　作业日志查询" width="420"></p>
+<p class="fig-cap">图 2　作业日志查询</p>
+<h2 id="section-3-1">（一）字段</h2>
+<table>
+<caption>表 3　作业日志字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>时间</td><td>日志产生时刻。</td></tr>
+<tr><td>机器人编码</td><td>执行该任务的机器人。</td></tr>
+<tr><td>订单号（WCS）</td><td>上游下发或本地创建的 WCS 订单号，如 WCS-0043。</td></tr>
+<tr><td>机器人任务号</td><td>调度拆出的机器人任务号，如 RTK-0127。一个订单可能对应多条。</td></tr>
+<tr><td>日志类型</td><td>四类：TASK（任务）、ROUTE（路径）、BATTERY（电量）、DEVICE（设备）。</td></tr>
+<tr><td>级别</td><td>三档：INFO、WARN、ERROR。本页不使用 DEBUG 档。</td></tr>
+<tr><td>内容</td><td>日志正文，超出列宽时悬浮显示全文。</td></tr>
+<tr><td>来源</td><td>四个组件：调度引擎、任务引擎、设备网关、系统。</td></tr>
+</tbody>
+</table>
+<h2 id="section-3-2">（二）筛选</h2>
+<p>关键字一个（同时匹配内容、订单号、机器人任务号、机器人编码四个字段）、日志类型、级别、来源、时间范围。四个下拉都支持直接输入做模糊过滤。</p>
+<h2 id="section-3-3">（三）两个号不能混</h2>
+<p>「订单号（WCS）」是任务池里的订单，一个订单代表上游的一次委托；「机器人任务号」是调度把订单拆给某一台车后生成的执行单元。同一订单拆给两台车就有两个机器人任务号，两条任务的日志上订单号相同、任务号不同。</p>
+<p><strong>排查顺序。</strong>先按订单号看全貌（有几条任务、分别派给谁），再按机器人任务号看细节（这台车具体怎么走的）。反过来先按任务号查，容易漏掉同订单的其他任务。</p>
+<p class="note">本页无导出、无删除。需要把某段日志带走时，用机器人状态上报日志页的导出功能，或在浏览器里复制。</p>
+
+<h1 id="section-4">四、机器人状态上报日志</h1>
+<p>这一页存的是机器人本体上报的原始记录，是判断「车到底报了什么」的最后依据。上报链路是：下位机（本体控制器 / 驱动）→ 上位机（Robot OS）→ WCS（本页）。WCS 只落库与展示，不参与实时控制。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/log-robot-status-list.png" alt="图 3　机器人状态上报日志" width="440"></p>
+<p class="fig-cap">图 3　机器人状态上报日志</p>
+<h2 id="section-4-1">（一）字段</h2>
+<table>
+<caption>表 4　上报日志字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>时间</td><td>上报到达 WCS 的时刻。</td></tr>
+<tr><td>级别</td><td>四档：ERROR / WARN / INFO / DEBUG。</td></tr>
+<tr><td>机器人编码</td><td>上报的机器人。</td></tr>
+<tr><td>上报类型</td><td>九类：心跳、位姿、电量、任务状态、故障码、扫码、急停、充电、交通。</td></tr>
+<tr><td>状态码</td><td>上报携带的代码，如故障码、扫码结果码。无代码的类型显示为空。</td></tr>
+<tr><td>内容</td><td>报文正文。</td></tr>
+<tr><td>机器人任务号</td><td>上报与任务相关时带出，无关时为空。</td></tr>
+<tr><td>上报来源</td><td>三类：下位机、Robot OS、WCS。</td></tr>
+<tr><td>操作</td><td>查看，打开该条记录的完整详情。</td></tr>
+</tbody>
+</table>
+<h2 id="section-4-2">（二）级别口径</h2>
+<table>
+<caption>表 5　四级含义</caption>
+<thead><tr><th style="width:18%">级别</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>ERROR</td><td>停机、故障码、急停。同时推送中控地图消息栏并把机器人置红。</td></tr>
+<tr><td>WARN</td><td>可自恢复的降级：读码重试、电量偏低、绕行。</td></tr>
+<tr><td>INFO</td><td>常规状态变更，如任务开始、到达点位。</td></tr>
+<tr><td>DEBUG</td><td>位姿与调试明细。默认淹没在大量记录里，排查定位问题时才勾选。</td></tr>
+</tbody>
+</table>
+<h2 id="section-4-3">（三）上报频率与保留</h2>
+<p>心跳 3 s、位姿 200 ms、电量 30 s，任务状态变化即报。位姿频率远高于其他类型，因此按时间范围查询时应当把类型限定为「位姿」，否则一次几分钟的查询会捞出上万条心跳。</p>
+<p>ERROR 级记录在推送地图消息栏的同时落库，日志在线保留 30 天，超过后自动清理。需要长期留存的证据应在 30 天内导出。</p>
+<h2 id="section-4-4">（四）来源列的意义</h2>
+<p>「上报来源」区分的是数据在哪一段产生：下位机是本体控制器直接报的（电机、传感器级），Robot OS 是上位机加工后转发的（导航、任务执行状态），WCS 是 WCS 自身产生的关联记录。同一个故障往往三层都有记录，看来源能定位问题落在哪一层。</p>
+
+<h1 id="section-5">五、接口交互记录</h1>
+<p>这一页记录 WCS 与上游系统（WMS / RCS）之间的每一次接口往来，用于对账与排障。任务池里的回报状态由系统自动维护，本页是它的证据来源；需要补偿时也在本页重试。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/log-api-list.png" alt="图 4　接口交互记录" width="420"></p>
+<p class="fig-cap">图 4　接口交互记录</p>
+<h2 id="section-5-1">（一）字段</h2>
+<table>
+<caption>表 6　接口交互字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>交互时间</td><td>请求发出或收到的时刻。</td></tr>
+<tr><td>方向</td><td>上报 = WCS 发给上游（如任务回报）；下发 = 上游发给 WCS（如任务下发指令）。</td></tr>
+<tr><td>接口类型</td><td>三类：任务回报、任务下发、状态上报。</td></tr>
+<tr><td>业务单号</td><td>关联的 WCS 订单号或机器人任务号，无关联时为空。</td></tr>
+<tr><td>接口地址</td><td>请求的接口路径，便于确认打到了哪个接口。</td></tr>
+<tr><td>结果</td><td>成功 / 失败，成功绿标、失败红标。</td></tr>
+<tr><td>失败原因</td><td>上游返回的错误信息或超时说明。</td></tr>
+<tr><td>报文</td><td>点「查看」弹出请求体与响应体原文。</td></tr>
+<tr><td>重试</td><td>未重试，或「N 次 · 最近重试时间」。</td></tr>
+<tr><td>操作</td><td>重试，仅失败记录出现。</td></tr>
+</tbody>
+</table>
+<h2 id="section-5-2">（二）筛选</h2>
+<p>关键字（业务单号 / 接口类型 / 地址）、接口类型、结果，加时间范围。</p>
+<h2 id="section-5-3">（三）重试口径</h2>
+<p><strong>只有失败的记录能重试。</strong>成功的记录不提供重试入口，这是刻意的：同一条回报重发两次，上游会收到重复消息，可能造成重复建单或重复扣账。</p>
+<p><strong>重试成功的连带影响。</strong>重试成功后，系统同步把对应 WCS 订单的回报状态改为「已回报」，并写一条作业日志。也就是说重试不只是补发报文，还改变了订单状态，因此不能拿它做「试一下通不通」的测试。</p>
+<p><strong>自动上报也会出现在这里。</strong>订单取消等状态变化由系统自动向上游回报，产生的记录与本页手工触发的记录同表同列，只是操作人不同。对账时不要只统计人工重试的那几条。</p>
+<p class="note">任务池不再提供手工回报按钮。要补回报就来本页重试，避免在任务池点一次、在本页再点一次造成重复上报。</p>
+
+<h1 id="section-6">六、库存快照记录</h1>
+<p>库存每天按配置时间自动生成一份 xlsx 快照留存，可随时下载回看当时库存。与库存管理页的「导出库存快照」不同，本页留的是历史文件，那个导的是当下数据。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/stock-snapshot-list.png" alt="图 5　库存快照记录" width="440"></p>
+<p class="fig-cap">图 5　库存快照记录</p>
+<h2 id="section-6-1">（一）定时配置</h2>
+<table>
+<caption>表 7　配置项</caption>
+<thead><tr><th style="width:22%">项</th><th style="width:14%">默认</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>自动生成</td><td>启用</td><td>关闭后只支持手动「立即生成」，不产生定时文件。</td></tr>
+<tr><td>每天生成时间</td><td>02:00</td><td>到达该时间当天生成一份；同一天重复触发不重复生成。</td></tr>
+<tr><td>保留天数</td><td>30</td><td>超过天数的快照自动清理。填 0 表示不清理，需人工删除。</td></tr>
+</tbody>
+</table>
+<p>三项配置改完必须点「保存配置」才生效；未保存时页面底部的当前状态文案仍是旧值，这是判断是否已生效的依据。</p>
+<h2 id="section-6-2">（二）快照字段</h2>
+<table>
+<caption>表 8　快照记录字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>快照日期</td><td>快照对应的业务日期，同一天只有一份。</td></tr>
+<tr><td>生成时间</td><td>实际生成时刻，定时与手动都记录。</td></tr>
+<tr><td>记录条数</td><td>该快照包含的库存明细行数，用于核对完整性。</td></tr>
+<tr><td>文件大小</td><td>xlsx 文件体积。</td></tr>
+<tr><td>文件名</td><td>含日期，便于归档识别。</td></tr>
+<tr><td>生成方式</td><td>定时 / 手动。</td></tr>
+<tr><td>操作人</td><td>手动生成时为登录账号，定时生成为系统。</td></tr>
+<tr><td>操作</td><td>下载与删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-6-3">（三）生成与覆盖</h2>
+<p>手动「立即生成」按当前时点导出一份当天快照。同一天重复生成会覆盖旧文件而不是新增一份，因此不能靠多次生成来保留一天内的多个时点。需要盘中某个时点的数据时，用库存管理页的实时导出，那条路径不落记录、不受本页保留策略影响。</p>
+<p><strong>删除。</strong>删除后文件不可恢复，但存量库存数据不受影响。删除需二次确认。</p>
+<h2 id="section-6-4">（四）与在线库存的关系</h2>
+<p>在线库存页展示的是当前数据，随时间变化；本页存的是时点数据，不随后续出入库改变。要回答「某天库存是多少」，查本页；要看「现在库存是多少」，查库存管理页。两者的数字不同不是错，是口径不同。</p>
+
+<h1 id="section-7">七、跨页对照</h1>
+<p>同一次异常通常会在多个页面留下痕迹，按下面的顺序看能少走弯路。</p>
+<table>
+<caption>表 9　典型场景的查法</caption>
+<thead><tr><th style="width:26%">现象</th><th style="width:24%">先看</th><th>再看</th></tr></thead>
+<tbody>
+<tr><td>任务停在执行中不动</td><td>作业日志（按订单号）→ 看最后一条 TASK 日志</td><td>机器人状态上报日志（按机器人 + ERROR）</td></tr>
+<tr><td>车报故障但界面没红</td><td>中控地图消息栏</td><td>上报日志按 ERROR 确认是否已落库；未落库说明报文没到 WCS</td></tr>
+<tr><td>上游说没收到回报</td><td>接口交互记录（按业务单号）</td><td>失败则在本页重试；成功则为上游侧问题</td></tr>
+<tr><td>库位取放点位不对</td><td>绑定日志（按库位编码）</td><td>确认是否被批量操作或版本切换改过</td></tr>
+<tr><td>账实不符需要追溯</td><td>库存快照记录（按日期下载）</td><td>库存管理页看当下差异</td></tr>
+</tbody>
+</table>
+<p class="note">五页的时间都以 WCS 服务器时间为准。若与现场设备时间有偏差，应先校时再比对，否则跨页对照会出现「先有结果后有原因」的假象。</p>
+
+</section>
+</body>
+</html>

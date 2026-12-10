@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 机器人任务 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">机器人任务</p>
+  <p class="cover-meta">文档编号：PRD-13　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：任务管理 › 机器人任务</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a></li>
+    <li><a href="#section-2">二、字段</a></li>
+    <li><a href="#section-3">三、状态与动作</a></li>
+    <li><a href="#section-4">四、逻辑</a></li>
+    <li><a href="#section-5">五、校验与提示</a></li>
+    <li><a href="#section-6">六、边界</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<p>机器人任务是调度拆单后的执行单元，一台机器人一个批次，任务号 RTK-nnnn。本页只做现场干预：挂起、恢复、改派、人工收尾，不负责拆分与合单——那些由调度引擎完成，结果在这里只读呈现。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/robot-list.png" alt="图 1　机器人任务列表页" width="440"></p>
+<p class="fig-cap">图 1　机器人任务列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/robot-dispatch.png" alt="图 2　派发（改派）弹窗" width="420"></p>
+<p class="fig-cap">图 2　派发（改派）弹窗</p>
+<table>
+<caption>表 1　区域说明</caption>
+<thead><tr><th style="width:18%">区域</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>统计条</td><td>执行中 / 已挂起 / 异常 三个数量，按当前筛选结果计算。</td></tr>
+<tr><td>筛选区</td><td>关键字、WCS 订单号、机器人、任务类型、任务状态。</td></tr>
+<tr><td>工具栏</td><td>批量挂起、批量恢复、批量人工完成、批量人工取消。</td></tr>
+<tr><td>表格</td><td>10 列；操作列按状态显示挂起、恢复、派发，更多里为人工完成与人工取消。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 2　列表字段</caption>
+<thead><tr><th style="width:18%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人任务号</td><td>主键，RTK-nnnn，由调度生成或手动调度下发。</td></tr>
+<tr><td>WCS 订单号</td><td>上游订单，用于回溯；点击可回到任务池对应订单。</td></tr>
+<tr><td>执行机器人</td><td>当前执行该任务的机器人编码；未分派时为空。</td></tr>
+<tr><td>任务类型</td><td>移动 + 九类任务类型。</td></tr>
+<tr><td>起点 / 终点</td><td>分两列显示取货点与放货点，均为地图作业点编码。</td></tr>
+<tr><td>任务状态</td><td>九态之一，见枚举表。</td></tr>
+<tr><td>分派时间 / 完成时间</td><td>用于统计执行时长；未完成时完成时间为空。</td></tr>
+<tr><td>操作</td><td>挂起 / 恢复 / 派发，或更多（人工完成、人工取消）。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 3　派发弹窗</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>执行机器人</td><td>下拉（必选）</td><td>候选显示「编码 · 名称 · 运行态」，便于判断当前是否可接。</td></tr>
+<tr><td>原因</td><td>输入框</td><td>选填，如原机器人故障、电量不足；用于改派留痕。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、状态与动作</h1>
+<table>
+<caption>表 4　九种状态</caption>
+<thead><tr><th style="width:18%">状态</th><th style="width:34%">含义</th><th>是否终态</th></tr></thead>
+<tbody>
+<tr><td>待分派</td><td>已生成但未指定机器人</td><td>否</td></tr>
+<tr><td>已分派</td><td>已指定机器人，尚未开始执行</td><td>否</td></tr>
+<tr><td>执行中</td><td>机器人正在执行</td><td>否</td></tr>
+<tr><td>已挂起</td><td>因异常暂停，保留现场与点位占用</td><td>否</td></tr>
+<tr><td>异常</td><td>执行中出现异常，需人工确认</td><td>否</td></tr>
+<tr><td>已完成</td><td>调度判定正常完成</td><td>是</td></tr>
+<tr><td>人工完成</td><td>人工按完成收尾</td><td>是</td></tr>
+<tr><td>人工取消</td><td>人工取消，不计入完成</td><td>是</td></tr>
+<tr><td>已取消</td><td>调度或上游取消</td><td>是</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 5　动作与前置状态</caption>
+<thead><tr><th style="width:18%">动作</th><th style="width:34%">允许的源状态</th><th>效果</th></tr></thead>
+<tbody>
+<tr><td>挂起</td><td>执行中、异常</td><td>机器人停止执行，保留任务与点位占用，可恢复。</td></tr>
+<tr><td>恢复</td><td>已挂起</td><td>回到执行中；机器人已离线时恢复失败。</td></tr>
+<tr><td>派发 / 改派</td><td>非终态</td><td>指定或更换机器人，状态回到执行中，记录派发时间；原机器人释放本体。</td></tr>
+<tr><td>人工完成</td><td>已挂起</td><td>按已完成收尾，计入完成率。</td></tr>
+<tr><td>人工取消</td><td>已挂起</td><td>终结任务，不可恢复，不计入完成。</td></tr>
+</tbody>
+</table>
+<p>批量动作与单行动作的前置状态完全一致：批量挂起只处理执行中与异常，批量恢复、批量人工完成、批量人工取消只处理已挂起。提交前会提示「本次将处理 N 条、跳过 M 条」，跳过的是状态不符的行。</p>
+<p>人工完成与人工取消都要求任务已挂起——这是刻意的约束：执行中的任务必须先挂起（停下机器人）再收尾，避免边跑边结单导致现场与账面错位。</p>
+
+<h1 id="section-4">四、逻辑</h1>
+<p><strong>与订单的关系。</strong>机器人任务不直接改写 WCS 订单状态；订单在其全部 RTK 任务结束后由调度汇总。因此人工完成、人工取消会通过影响 RTK 结果，间接改变订单的完成与取消口径。</p>
+<p><strong>跳转。</strong>支持从任务池带 WCS 订单号进入（地址参数 wcsNo），落地即过滤该订单的全部 RTK；「查看全部」清空筛选回到全量。</p>
+<p><strong>统计条。</strong>执行中、已挂起、异常三个数字按当前筛选结果实时计算，不是全库统计；改变筛选后数字随之变化。</p>
+<p><strong>分派时间与完成时间。</strong>分派时间在派发时写入，改派会更新为最后一次派发时间；完成时间在进入任一终态时写入。两者之差即执行时长，用于仪表盘的使用率与时长统计。</p>
+
+<h1 id="section-5">五、校验与提示</h1>
+<table>
+<caption>表 6　主要提示</caption>
+<thead><tr><th style="width:30%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>派发未选机器人</td><td>请选择要执行任务的机器人</td></tr>
+<tr><td>批量未勾选</td><td>请先勾选要操作的机器人任务</td></tr>
+<tr><td>批量无可处理行</td><td>勾选的任务中没有处于「执行中 / 异常」的任务</td></tr>
+<tr><td>批量确认</td><td>挂起后机器人停止执行，可再恢复。
+
+本次将处理 3 条，跳过 1 条</td></tr>
+<tr><td>批量结果</td><td>成功 3 条，失败 0 条</td></tr>
+<tr><td>人工完成确认</td><td>人工完成会按已完成收尾，请确认现场已处理妥当。</td></tr>
+<tr><td>人工取消确认</td><td>人工取消后该机器人任务不再参与调度，且不可恢复。</td></tr>
+<tr><td>状态更新</td><td>已更新为「已挂起」</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-6">六、边界</h1>
+<ul>
+<li>不拆分、不合单：拆合由调度引擎执行，本页只读结果。</li>
+<li>不修改起终点与件数：任务内容由订单与调度决定，需要改只能取消重建。</li>
+<li>不解除点位占用：挂起保持占用，只有进入终态才释放。</li>
+<li>不处理回报：回传结果由系统维护，失败重试在接口交互记录。</li>
+</ul>
+
+</section>
+</body>
+</html>

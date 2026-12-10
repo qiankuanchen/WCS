@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 充电桩管理 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">充电桩管理</p>
+  <p class="cover-meta">文档编号：PRD-20　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS机器人调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：设备管理 › 充电桩管理</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a></li>
+    <li><a href="#section-2">二、字段</a></li>
+    <li><a href="#section-3">三、逻辑</a></li>
+    <li><a href="#section-4">四、字段关联</a></li>
+    <li><a href="#section-5">五、校验与提示</a></li>
+    <li><a href="#section-6">六、边界</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<p>充电桩台账记录每个桩的编号、型号、停靠点位与状态。桩必须绑定一个「充电桩」类型的地图点位，选桩与路径规划共用这套点位；点位禁用或被占用时，该桩不可用。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/device-pile-list.png" alt="图 1　充电桩管理列表页" width="440"></p>
+<p class="fig-cap">图 1　充电桩管理列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/device-pile-dlg.png" alt="图 2　新增充电桩弹窗" width="420"></p>
+<p class="fig-cap">图 2　新增充电桩弹窗</p>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 1　列表字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>桩编码 / 名称</td><td>编码形如 PILE-B07，新增可留空自动生成。</td></tr>
+<tr><td>型号</td><td>来自充电桩类型，决定充电方式与是否需要通讯。</td></tr>
+<tr><td>停靠点位</td><td>只能是地图中类型为「充电桩」的点位，决定可达性与占位。</td></tr>
+<tr><td>状态</td><td>空闲、充电中、故障、离线、停用五态。</td></tr>
+<tr><td>当前充电机器人 / 机器人电量</td><td>运行期字段，由充电任务与上报回填。</td></tr>
+<tr><td>规格 (V / A / kW)</td><td>合写展示；有通讯的桩由上报回填，无通讯的桩显示手工登记值。</td></tr>
+<tr><td>操作人 / 更新时间</td><td>审计字段。</td></tr>
+<tr><td>操作</td><td>编辑、置为空闲（充电中除外）、删除。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 2　表单字段</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>桩编码</td><td>输入框（只读）</td><td>留空自动生成，编辑不可改。</td></tr>
+<tr><td>名称</td><td>输入框（必填）</td><td>如「B 区 07 号桩」。</td></tr>
+<tr><td>充电桩类型</td><td>下拉（必选）</td><td>选择后充电方式、是否需要通讯与充电位数由类型带出。</td></tr>
+<tr><td>停靠点位</td><td>下拉（必选）</td><td>仅列出「充电桩」类型点位，选项带编码与名称。</td></tr>
+<tr><td>电压/电流/功率</td><td>只读</td><td>合写展示，来自型号或上报。</td></tr>
+<tr><td>状态</td><td>下拉</td><td>五态枚举；充电中由任务占用，不允许手工置空闲。</td></tr>
+<tr><td>备注</td><td>输入框</td><td>选填。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、逻辑</h1>
+<p><strong>状态口径。</strong>空闲表示可用；充电中表示有机器人在充，此时不允许删除，需先在任务侧结束充电；故障表示设备不可用，由现场人工标记，WCS 不做自检；离线对有通讯的桩表示心跳中断，对无通讯的桩不适用；停用表示退出调度。</p>
+<p><strong>选桩排除。</strong>调度选桩时排除故障、离线、停用与充电中的桩，并对候选桩逐桩试算可达性；点位被占用或禁用时该桩同样不可达。</p>
+<p><strong>删除守卫。</strong>充电中不可删除；删除后该点位释放，但点位本身仍在地图上，需另行处理。</p>
+<p><strong>与状态标记的关系。</strong>中控地图上可对桩点位做上线/下线/故障标记，与台账状态联动：下线对应停用，故障对应故障，上线回空闲。两处操作同一状态，任一处修改另一处同步。</p>
+
+<h1 id="section-4">四、字段关联</h1>
+<table>
+<caption>表 3　关联关系</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:32%">关联到</th><th>影响</th></tr></thead>
+<tbody>
+<tr><td>型号</td><td>充电桩类型（通讯属性/充电位数）</td><td>决定能否上报在线与电气参数。</td></tr>
+<tr><td>停靠点位</td><td>中控地图点位（充电桩类型）</td><td>决定可达性与被占用判定。</td></tr>
+<tr><td>状态</td><td>智能充电配置的选桩范围</td><td>非空闲即被排除。</td></tr>
+<tr><td>当前充电机器人</td><td>机器人管理 / 机器人任务</td><td>由充电任务建立关联。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-5">五、校验与提示</h1>
+<table>
+<caption>表 4　主要提示</caption>
+<thead><tr><th style="width:30%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>名称未填</td><td>请输入充电桩名称</td></tr>
+<tr><td>未选类型</td><td>请选择充电桩类型</td></tr>
+<tr><td>状态变更</td><td>确认将充电桩「B 区 07 号桩」置为「停用」？</td></tr>
+<tr><td>充电中删除</td><td>充电中不可删除，请先在任务侧结束充电</td></tr>
+<tr><td>删除确认</td><td>确认删除充电桩「B 区 07 号桩」？</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-6">六、边界</h1>
+<ul>
+<li>不配置电气参数：参数在「充电桩类型」，本页只展示。</li>
+<li>不做桩自检与故障诊断：故障由人工标记。</li>
+<li>不管理充电排队：排队由调度执行，上限在充电策略配置。</li>
+</ul>
+
+</section>
+</body>
+</html>

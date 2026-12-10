@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 机器人型号 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">机器人型号</p>
+  <p class="cover-meta">文档编号：PRD-17　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS机器人调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：设备管理 › 机器人型号</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a></li>
+    <li><a href="#section-2">二、字段</a></li>
+    <li><a href="#section-3">三、参数约束</a></li>
+    <li><a href="#section-4">四、逻辑</a></li>
+    <li><a href="#section-5">五、校验与提示</a></li>
+    <li><a href="#section-6">六、边界</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<p>型号是能力模板：轮系、尺寸、载重、速度、作业范围、充电方式都在这里定义，机器人台账只选型号不填参数。型号一旦被机器人使用，关键参数不宜修改，否则同一型号下不同机器人的能力口径会不一致。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/device-robot-model-list.png" alt="图 1　机器人型号列表页" width="440"></p>
+<p class="fig-cap">图 1　机器人型号列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/device-robot-model-dlg.png" alt="图 2　新增型号弹窗" width="430"></p>
+<p class="fig-cap">图 2　新增型号弹窗</p>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 1　列表字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>型号编码 / 名称</td><td>编码大写字母开头，2 至 24 位；名称为业务称谓，如「青龙四号（料箱）」。</td></tr>
+<tr><td>轮系</td><td>两轮差速、四轮差速、麦克纳姆轮；决定转向能力与路径曲率约束。</td></tr>
+<tr><td>外形尺寸(mm)</td><td>长 × 宽 × 高，用于车体包络与通道宽度校验。</td></tr>
+<tr><td>底盘旋转范围</td><td>回转直径，单位 mm，区间 1450 至 1650；用于判断原地转向所需空间。</td></tr>
+<tr><td>上装空闲范围 / 上装作业范围</td><td>臂展半径，如 R≤680 与 R≤1850；决定可作业的库位高度与距离。</td></tr>
+<tr><td>额定载重 / 速度</td><td>载重上限与最高速度。</td></tr>
+<tr><td>加/减速度(m/s²)</td><td>起步加速度与制动减速度上限。</td></tr>
+<tr><td>充电方式 / 充电位置</td><td>接触式或自动对接；充电位置为侧充、尾充或不适用。</td></tr>
+<tr><td>匹配充电桩类型</td><td>限定可用桩类型；未指定时由充电策略决定。</td></tr>
+<tr><td>自动接单</td><td>是否允许系统自动派单；关闭后只能手动调度。</td></tr>
+<tr><td>在用台数 / 目标对象数</td><td>关联统计，用于判断能否安全删除或改参。</td></tr>
+<tr><td>状态 / 操作人 / 更新时间</td><td>审计字段。</td></tr>
+<tr><td>操作</td><td>编辑、删除。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 2　表单字段</caption>
+<thead><tr><th style="width:24%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>型号编码</td><td>输入框（只读）</td><td>新增可录入，编辑禁用。</td></tr>
+<tr><td>型号名称</td><td>输入框（必填）</td><td>业务称谓。</td></tr>
+<tr><td>轮系</td><td>下拉（必选）</td><td>三型轮系。</td></tr>
+<tr><td>外形尺寸</td><td>输入框</td><td>长*宽*高，单位 mm。</td></tr>
+<tr><td>底盘旋转(mm)</td><td>数字框</td><td>回转直径，1450 至 1650。</td></tr>
+<tr><td>上装空闲范围 / 作业范围</td><td>输入框</td><td>如 R≤680、R≤1850。</td></tr>
+<tr><td>运行速度 / 额定载重</td><td>数字框</td><td>速度单位 m/s，载重 kg。</td></tr>
+<tr><td>加速度 / 减速度</td><td>数字框</td><td>单位 m/s²。</td></tr>
+<tr><td>补能方式 / 电池容量</td><td>下拉 / 数字</td><td>补能方式与电池容量。</td></tr>
+<tr><td>充电位置</td><td>下拉（必选）</td><td>侧充、尾充、不适用；选不适用时匹配桩类型须为空。</td></tr>
+<tr><td>匹配桩类型</td><td>下拉</td><td>不指定则由充电策略决定。</td></tr>
+<tr><td>自动接单</td><td>单选</td><td>开启 / 关闭。</td></tr>
+<tr><td>状态</td><td>单选</td><td>启用 / 停用。</td></tr>
+<tr><td>备注</td><td>输入框</td><td>机型适用场景与使用限制。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、参数约束</h1>
+<ul>
+<li>外形尺寸按「长*宽*高」录入，三段均为正整数。</li>
+<li>底盘旋转范围是**回转直径**，不是角度，取值 1450 至 1650。</li>
+<li>充电位置选「不适用」时，匹配桩类型必须为空，反之亦然。</li>
+<li>上装作业范围必须大于上装空闲范围，否则无法完成取放。</li>
+<li>带载速度不得高于空载速度，减速度不得小于加速度。</li>
+</ul>
+<p>删除型号前需确认无在用机器人、无目标对象配置；仍有关联对象时服务端拒绝，需先解除关联。</p>
+
+<h1 id="section-4">四、逻辑</h1>
+<p><strong>与台账的关系。</strong>机器人建机时选型号，之后型号不可改（换型等于换设备）。型号的在用台数即该型号下机器人数量，大于零时删除会被拒绝。</p>
+<p><strong>与目标对象的关系。</strong>型号必须至少有一条启用中的目标对象配置，才可能被派车；目标对象数用于判断配置是否完整。</p>
+<p><strong>与充电的关系。</strong>型号不配置最低接单电量（唯一来源是充电策略）；「充电位置」与「匹配桩类型」决定能否对接桩，作为充电选桩的硬性限定。</p>
+
+<h1 id="section-5">五、校验与提示</h1>
+<table>
+<caption>表 3　主要提示</caption>
+<thead><tr><th style="width:28%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>编码格式错误</td><td>大写字母开头，2~24 位大写字母 / 数字 / 短横线</td></tr>
+<tr><td>名称未填</td><td>请输入型号名称</td></tr>
+<tr><td>未选轮系</td><td>请选择轮系</td></tr>
+<tr><td>载重未填</td><td>请输入额定载重</td></tr>
+<tr><td>删除确认</td><td>确认删除机器人型号「青龙四号」？已有 N 台机器人在用</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-6">六、边界</h1>
+<ul>
+<li>不维护机器人实体：编号、IP、状态在「机器人管理」。</li>
+<li>不维护载货格：自身库按台配置。</li>
+<li>不配置最低接单电量：由充电策略决定。</li>
+<li>不校验参数与实物的物理一致性，只做数值与互斥校验。</li>
+</ul>
+
+</section>
+</body>
+</html>

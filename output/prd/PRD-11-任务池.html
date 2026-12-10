@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 任务池 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">任务池</p>
+  <p class="cover-meta">文档编号：PRD-11　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS机器人调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：任务管理 › 任务池</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a><ol><li><a href="#section-1-1">（一）在业务链路中的位置</a></li><li><a href="#section-1-4">（二）页面结构</a></li><li><a href="#section-1-9">（三）页面规则</a></li></ol></li>
+    <li><a href="#section-2">二、字段说明</a><ol><li><a href="#section-2-1">（一）列表字段</a></li><li><a href="#section-2-5">（二）筛选</a></li><li><a href="#section-2-8">（三）详情抽屉字段</a></li><li><a href="#section-2-10">（四）拆出的机器人任务子表</a></li></ol></li>
+    <li><a href="#section-3">三、字段关联关系</a><ol><li><a href="#section-3-2">（一）主关联链</a></li><li><a href="#section-3-4">（二）派生与只读字段</a></li><li><a href="#section-3-6">（三）跨模块外键</a></li></ol></li>
+    <li><a href="#section-4">四、业务逻辑</a><ol><li><a href="#section-4-1">（一）入池与拆单</a></li><li><a href="#section-4-4">（二）今日入池统计条</a></li><li><a href="#section-4-6">（三）查询与排序</a></li><li><a href="#section-4-8">（四）详情</a></li><li><a href="#section-4-10">（五）取消</a></li><li><a href="#section-4-16">（六）回报</a></li><li><a href="#section-4-18">（七）数据范围</a></li><li><a href="#section-4-20">（八）字段显示</a></li><li><a href="#section-4-22">（九）跳转</a></li></ol></li>
+    <li><a href="#section-5">五、枚举字典</a></li>
+    <li><a href="#section-6">六、校验与提示</a></li>
+    <li><a href="#section-7">七、边界与不在本页处理</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<h2 id="section-1-1">（一）在业务链路中的位置</h2>
+<p>任务池是 WCS 订单的接入口与台账页。上游 WMS 下发的任务、手动建单与表格导入的任务，全部先落到这里，再由调度按巷道与方向拆成机器人任务（RTK 号）派给设备。因此本页是「一单对多任务」的父级视图：一个订单可能对应零条、一条或多条机器人任务。</p>
+<table>
+<caption>表 1　本页在链路中的位置</caption>
+<thead><tr><th style="width:20%">环节</th><th style="width:34%">本页承担</th><th>下游</th></tr></thead>
+<tbody>
+<tr><td>接入</td><td>承接上游下发与本地建单，生成 WCS 订单号</td><td>手动建单页 / 接口</td></tr>
+<tr><td>待分派</td><td>无可用机器人时保持「待执行」，不强制拆分</td><td>调度周期（15 s）</td></tr>
+<tr><td>拆分</td><td>只读展示已拆出的机器人任务数量</td><td>机器人任务页（RTK 号）</td></tr>
+<tr><td>收尾</td><td>取消订单；结果向上下游回传</td><td>接口交互记录（回报失败重试）</td></tr>
+</tbody>
+</table>
+<h2 id="section-1-2">（二）页面结构</h2>
+<p>页面自上而下分四层：今日入池统计条、筛选区与工具按钮、任务表格、右侧详情抽屉。表格支持按需显示列，选择结果存在浏览器本地。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/task-pool-list.png" alt="图 1　任务池列表页" width="440"></p>
+<p class="fig-cap">图 1　任务池列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/task-pool-detail.png" alt="图 2　任务详情抽屉" width="430"></p>
+<p class="fig-cap">图 2　任务详情抽屉</p>
+<table>
+<caption>表 2　区域说明</caption>
+<thead><tr><th style="width:18%">区域</th><th style="width:44%">内容</th><th>口径</th></tr></thead>
+<tbody>
+<tr><td>统计条</td><td>今日入池单数、按任务状态分布</td><td>只统计今日入池的订单，不随筛选变化，也不按当前页计算</td></tr>
+<tr><td>筛选区</td><td>关键字、来源、任务类型、优先级、回报状态、任务状态</td><td>六项条件按与关系组合</td></tr>
+<tr><td>工具按钮</td><td>查询、重置、批量取消、字段显示（含恢复默认）</td><td>批量取消需先勾选；字段显示记录在本地</td></tr>
+<tr><td>表格</td><td>任务字段 17 个可配列，默认显示 10 列</td><td>创建时间倒序，同时间按任务号倒序</td></tr>
+<tr><td>详情抽屉</td><td>订单全字段 + 拆出的机器人任务子表</td><td>右侧滑出，不遮挡筛选区</td></tr>
+</tbody>
+</table>
+<h2 id="section-1-3">（三）页面规则</h2>
+<table>
+<caption>表 3　页面内规则（与系统提示一致）</caption>
+<thead><tr><th style="width:20%">规则</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>数据来源</td><td>上游 WMS 下发与手动建单（含 Excel 导入）先入池，再按现场情况拆成机器人任务；一个订单可拆多个机器人任务。入池后不一定立即拆分，无可用机器人时保持「待执行」等待分派。</td></tr>
+<tr><td>起终点</td><td>起点库位（取货点）与终点库位（放货点）分两列，不能只取货不放货；所属仓库按起点库位带出。</td></tr>
+<tr><td>重量与规格</td><td>「整箱/整托重量(kg)」为单件重量（一件 = 1 箱或 1 托）；「规格(长宽高 mm)」按长×宽×高填写；两者由上游下发，重量非必填。</td></tr>
+<tr><td>码垛</td><td>一趟内全部任务都带重量时，按「重不压轻」排序装载，重件先装下层；只要有一条缺重量，本趟不执行该规则，并在派车记录注明。</td></tr>
+<tr><td>优先级</td><td>仅「紧急 / 普通」两档，默认普通；派车时紧急优先，同档按 deadline 近、接入时间早排序。</td></tr>
+<tr><td>deadline 与回报</td><td>deadline 上游或导入带值才显示，无值留空；回报状态由系统与上游交互后自动维护，失败重试在「日志管理 › 接口交互记录」处理。</td></tr>
+<tr><td>承载单位</td><td>整箱可由箱式机型承接，整托需重载机型；整托任务不会被派给只支持整箱的机型。</td></tr>
+<tr><td>数据范围</td><td>只显示起点库位属于当前登录人「可见仓库」的订单。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-2">二、字段说明</h1>
+<h2 id="section-2-1">（一）列表字段</h2>
+<p>表格共 17 个可配列，默认显示 10 列（表中「默认」列为「显示」的字段），其余列可在「字段显示」中勾选。</p>
+<table>
+<caption>表 4　列表字段</caption>
+<thead><tr><th style="width:18%">字段</th><th style="width:8%">默认</th><th style="width:12%">类型</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>WCS 订单号</td><td>显示</td><td>文本</td><td>主键，上游下发或本地生成，点击可打开详情。</td></tr>
+<tr><td>外部订单号</td><td>隐藏</td><td>文本</td><td>上游单据号，用于与 WMS 对账。</td></tr>
+<tr><td>来源</td><td>隐藏</td><td>枚举</td><td>上游下发 / 手动建单 / 手动调度。</td></tr>
+<tr><td>任务类型</td><td>显示</td><td>枚举</td><td>九类之一，见第五章枚举字典。</td></tr>
+<tr><td>仓库</td><td>隐藏</td><td>文本</td><td>由起点库位带出，不可手工指定。</td></tr>
+<tr><td>起点库位</td><td>显示</td><td>文本</td><td>取货库位编码；同时决定数据范围与所属仓库。</td></tr>
+<tr><td>终点库位</td><td>显示</td><td>文本</td><td>放货库位编码，不得与起点相同。</td></tr>
+<tr><td>整箱/整托</td><td>显示</td><td>枚举</td><td>承载单位，决定可派机型。</td></tr>
+<tr><td>件数</td><td>显示</td><td>整数</td><td>本单件数；整托任务按托计。</td></tr>
+<tr><td>整箱/整托重量(kg)</td><td>隐藏</td><td>小数</td><td>单件重量，缺失则本趟不执行重不压轻。</td></tr>
+<tr><td>规格(长宽高 mm)</td><td>隐藏</td><td>文本</td><td>单件外形尺寸，如 600×400×300。</td></tr>
+<tr><td>优先级</td><td>显示</td><td>枚举</td><td>紧急 / 普通，默认普通。</td></tr>
+<tr><td>deadline</td><td>显示</td><td>时间</td><td>上游要求完成时间，无值留空。</td></tr>
+<tr><td>接入时间</td><td>隐藏</td><td>时间</td><td>任务入池时刻。</td></tr>
+<tr><td>回报状态</td><td>隐藏</td><td>枚举</td><td>未回报 / 已回报 / 回报失败。</td></tr>
+<tr><td>机器人任务</td><td>显示</td><td>整数</td><td>已拆出的机器人任务数量，点击进入详情查看清单。</td></tr>
+<tr><td>任务状态</td><td>显示</td><td>枚举</td><td>待执行 / 执行中 / 已完成 / 已取消。</td></tr>
+<tr><td>操作</td><td>固定</td><td>按钮组</td><td>详情、取消、在机器人任务中查看。</td></tr>
+</tbody>
+</table>
+<p>「操作」列不可隐藏；「机器人任务」列显示数量而非编号，编号在详情子表中查看，避免一行堆叠多个任务号。</p>
+<h2 id="section-2-2">（二）筛选</h2>
+<table>
+<caption>表 5　筛选条件</caption>
+<thead><tr><th style="width:20%">条件</th><th style="width:34%">匹配方式</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>关键字</td><td>模糊匹配</td><td>同时命中 WCS 订单号与外部订单号。</td></tr>
+<tr><td>来源</td><td>精确</td><td>三种来源枚举。</td></tr>
+<tr><td>任务类型</td><td>精确</td><td>九类任务类型。</td></tr>
+<tr><td>优先级</td><td>精确</td><td>紧急 / 普通。</td></tr>
+<tr><td>回报状态</td><td>精确</td><td>三种回报状态。</td></tr>
+<tr><td>任务状态</td><td>精确</td><td>四种任务状态。</td></tr>
+</tbody>
+</table>
+<p>点查询回到第 1 页；点重置清空六项条件并回到第 1 页。筛选只影响列表与总数，不影响顶部统计条。</p>
+<h2 id="section-2-3">（三）详情抽屉字段</h2>
+<table>
+<caption>表 6　详情字段分组</caption>
+<thead><tr><th style="width:26%">分组</th><th>字段</th></tr></thead>
+<tbody>
+<tr><td>标识</td><td>WCS 订单号、外部订单号</td></tr>
+<tr><td>状态</td><td>任务状态、回报状态</td></tr>
+<tr><td>来源与类型</td><td>来源、任务类型</td></tr>
+<tr><td>库位</td><td>仓库、起点库位、终点库位</td></tr>
+<tr><td>货物</td><td>整箱/整托、整箱/整托重量(kg)、规格、件数</td></tr>
+<tr><td>优先级与时间</td><td>优先级、deadline、接入时间、最后更新</td></tr>
+<tr><td>备注</td><td>订单级备注（如拆单说明、异常记录）</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-4">（四）拆出的机器人任务子表</h2>
+<table>
+<caption>表 7　子表字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人编码</td><td>执行该 RTK 任务的设备编码。</td></tr>
+<tr><td>类型</td><td>机器人任务类型（移动、整箱出库等）。</td></tr>
+<tr><td>起点 → 终点</td><td>该批次的取放点位序列，合写一列。</td></tr>
+<tr><td>状态</td><td>机器人任务状态（八态之一）。</td></tr>
+<tr><td>空态</td><td>未拆分时显示「该订单尚未拆分机器人任务」，不显示空表格。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、字段关联关系</h1>
+<p>本页多数字段不是独立录入，而是由其他模块带出或推导。判断一个字段能否修改、由谁决定其值，是理解本页的关键。</p>
+<h2 id="section-3-1">（一）主关联链</h2>
+<table>
+<caption>表 8　关联链与传递关系</caption>
+<thead><tr><th style="width:26%">起点字段</th><th style="width:30%">经过</th><th>终点字段</th></tr></thead>
+<tbody>
+<tr><td>起点库位编码</td><td>库位 → 所属库区 → 所属仓库</td><td>仓库列；同时限定数据范围</td></tr>
+<tr><td>起点 / 终点库位编码</td><td>库位 → 绑定的作业点（左/右）</td><td>机器人任务的实际取放点位</td></tr>
+<tr><td>整箱/整托</td><td>载具类型（承载单位）→ 机器人目标对象配置</td><td>可派机型范围</td></tr>
+<tr><td>任务类型</td><td>承载单位与作业性质</td><td>调度生成的机器人任务类型</td></tr>
+<tr><td>整箱/整托重量</td><td>单件重量 → 整趟重量序列</td><td>码垛顺序（重不压轻）</td></tr>
+<tr><td>WCS 订单号</td><td>拆单</td><td>机器人任务号（RTK，一对多）</td></tr>
+<tr><td>件数</td><td>拆单分配</td><td>各 RTK 任务的件数，之和须等于本单件数</td></tr>
+</tbody>
+</table>
+<h2 id="section-3-2">（二）派生与只读字段</h2>
+<table>
+<caption>表 9　非录入字段的来源</caption>
+<thead><tr><th style="width:18%">字段</th><th style="width:30%">由谁决定</th><th>何时变化</th></tr></thead>
+<tbody>
+<tr><td>仓库</td><td>起点库位所属仓库</td><td>建单时确定，之后不随筛选变化</td></tr>
+<tr><td>机器人任务（数量）</td><td>调度拆单结果</td><td>每轮调度后更新</td></tr>
+<tr><td>任务状态</td><td>本页取消动作 + 机器人任务汇总</td><td>拆分、执行、收尾时变化</td></tr>
+<tr><td>回报状态</td><td>与上游的接口交互</td><td>回传成功或失败后变化</td></tr>
+<tr><td>最后更新</td><td>任一字段变更</td><td>保存、拆单、状态变更时刷新</td></tr>
+<tr><td>件数（拆单后）</td><td>本单件数（不因拆分而减少）</td><td>拆单只影响 RTK 分配，不改订单件数</td></tr>
+</tbody>
+</table>
+<h2 id="section-3-3">（三）跨模块外键</h2>
+<table>
+<caption>表 10　与其他模块的字段对应</caption>
+<thead><tr><th style="width:24%">本页字段</th><th style="width:26%">对应模块</th><th>对应字段</th></tr></thead>
+<tbody>
+<tr><td>WCS 订单号</td><td>机器人任务</td><td>WCS 订单号（筛选条件 wcsNo）</td></tr>
+<tr><td>起点 / 终点库位</td><td>库位管理</td><td>库位编码（唯一）</td></tr>
+<tr><td>起点 / 终点库位</td><td>作业点绑定</td><td>库位 → 作业点 ID、作业面</td></tr>
+<tr><td>整箱/整托</td><td>载具类型</td><td>承载单位</td></tr>
+<tr><td>（隐含）机型</td><td>机器人型号 + 目标对象配置</td><td>可派机型集合</td></tr>
+<tr><td>回报状态</td><td>接口交互记录</td><td>失败重试记录</td></tr>
+<tr><td>来源</td><td>手动建单批次</td><td>批次号（表导入时）</td></tr>
+</tbody>
+</table>
+<p>三条一致性约束：一是订单件数在拆单前后守恒；二是起终点库位必须均已绑定作业点，否则调度无法生成取放动作；三是承载单位必须存在启用中的目标对象配置，否则该单永远派不出去，会停留在待执行。</p>
+
+<h1 id="section-4">四、业务逻辑</h1>
+<h2 id="section-4-1">（一）入池与拆单</h2>
+<p>入池即生成 WCS 订单号并落为「待执行」，不要求立即拆分。调度每 15 s 扫描待执行任务，按同巷道、同楼层、同方向合单后生成 RTK 任务；若当前无可用机器人（全部在忙、电量不足、无适配机型），任务保持待执行，本页不做超时强制拆分。</p>
+<p>拆单时件数守恒：一个订单拆成 N 条 RTK 任务，各任务件数之和等于订单件数；拆不下的余量留在订单上继续等待，不会出现「订单已完成但件数少了」的情况。</p>
+<h2 id="section-4-2">（二）今日入池统计条</h2>
+<p>统计只按「入池时间」落在今日的订单计数，按任务状态分组展示（待执行、执行中、已完成、已取消）。该统计不跟随筛选条件，也不按当前页计算，因此与列表总数常不一致——列表可能显示历史订单，统计条只反映今天。</p>
+<h2 id="section-4-3">（三）查询与排序</h2>
+<p>排序固定为创建时间倒序，创建时间相同时按任务号倒序。页面不提供列排序，避免用户误以为可按 deadline 排序——优先级与 deadline 的排序发生在派车环节，不在本页。</p>
+<h2 id="section-4-4">（四）详情</h2>
+<p>点订单号或「详情」打开右侧抽屉，上半部分为订单字段，下半部分为拆出的机器人任务子表。子表按分派时间倒序；未拆分时显示空态文案而非空表。抽屉内不提供编辑，取消动作在列表行内。</p>
+<h2 id="section-4-5">（五）取消</h2>
+<p>只对未结束的订单开放：待执行与执行中都可以取消，已完成与已取消不提供入口。取消时该订单下未结束的机器人任务会被一并置为「已取消」，随后系统自动向上游回报。</p>
+<p><strong>级联取消是关键变化。</strong>早期口径是「存在未结束的机器人任务时不允许取消，需先到机器人任务页人工结束」，现在改为订单取消即连带取消其机器人任务。原因是现场取消订单本就意味着这件事不做了，要求先去逐条人工结束属于多余动作，且容易漏。</p>
+<p><strong>机器人任务的「已取消」是系统取消。</strong>与本页无关，但要和机器人任务页手工点的「人工取消」区分开：前者由订单取消触发、状态记「已取消」，后者由人逐条收尾、状态记「人工取消」。两个状态在机器人任务页都可见，从状态名即可判断是谁操作的。</p>
+<p><strong>回报自动触发。</strong>取消后系统自动向上游回报，产生的记录出现在「日志管理 › 接口交互记录」。回报失败不在本页处理，到该页重试即可，重试成功会同步把回报状态改回「已回报」。</p>
+<p>批量取消按条处理：每条都会同步取消其未结束的机器人任务并回报上游；已完成、已取消的行会失败并提示原因，其余照常取消。部分成功是允许的，不做整批回滚。</p>
+<h2 id="section-4-6">（六）回报</h2>
+<p>回报是把执行结果回传上游的动作，状态由系统维护，本页不提供手工回报按钮。回报失败的重试不在本页操作，统一到「日志管理 › 接口交互记录」中重发，便于保留每次交互的请求与响应。</p>
+<h2 id="section-4-7">（七）数据范围</h2>
+<p>列表按「起点库位是否属于当前登录人的可见仓库」过滤。因此同一订单若起点与终点分属不同仓库，出现在起点仓库的视图里；切换顶栏仓库后，列表与统计条同步重算。</p>
+<h2 id="section-4-8">（八）字段显示</h2>
+<p>17 个可配列中默认显示 10 列，其余 7 列按需勾选。选择结果按浏览器本地存储，换账号或换设备不继承；「恢复默认列」一键回到 10 列默认组合并提示。</p>
+<h2 id="section-4-9">（九）跳转</h2>
+<p>行内「在机器人任务中查看」跳转到机器人任务页并带上 WCS 订单号作为筛选条件，落地即过滤出该订单的全部 RTK 任务；反向跳转（RTK → 订单）在机器人任务页提供。</p>
+
+<h1 id="section-5">五、枚举字典</h1>
+<table>
+<caption>表 11　任务状态</caption>
+<thead><tr><th style="width:18%">值</th><th style="width:34%">含义</th><th>可执行动作</th></tr></thead>
+<tbody>
+<tr><td>待执行</td><td>已入池，尚未拆出机器人任务</td><td>取消</td></tr>
+<tr><td>执行中</td><td>已拆出至少一条 RTK 任务且未全部结束</td><td>取消（连带取消未结束的 RTK 任务）</td></tr>
+<tr><td>已完成</td><td>全部 RTK 任务收尾为完成</td><td>查看</td></tr>
+<tr><td>已取消</td><td>订单级取消，不再参与调度</td><td>查看</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 12　回报状态</caption>
+<thead><tr><th style="width:18%">值</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>未回报</td><td>尚未向上游回传任何结果。</td></tr>
+<tr><td>已回报</td><td>回传成功，上游已确认。</td></tr>
+<tr><td>回报失败</td><td>回传失败，需到接口交互记录重试。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 13　任务类型（九类）</caption>
+<thead><tr><th style="width:26%">值</th><th style="width:26%">值</th><th>值</th></tr></thead>
+<tbody>
+<tr><td>整箱出库</td><td>整箱入库</td><td>整托出库</td></tr>
+<tr><td>整托入库</td><td>单品拆码垛</td><td>混合拆码垛</td></tr>
+<tr><td>整箱移库</td><td>整托移库</td><td>定向供包投线</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 14　优先级与承载单位</caption>
+<thead><tr><th style="width:18%">枚举</th><th style="width:30%">取值</th><th>影响</th></tr></thead>
+<tbody>
+<tr><td>优先级</td><td>紧急 / 普通（默认普通）</td><td>派车排序：紧急优先，同档按 deadline 近、接入时间早。</td></tr>
+<tr><td>承载单位</td><td>整箱 / 整托</td><td>整箱由箱式机型承接；整托需重载机型。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-6">六、校验与提示</h1>
+<table>
+<caption>表 15　主要提示</caption>
+<thead><tr><th style="width:30%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>批量取消未勾选</td><td>请先勾选要取消的任务</td></tr>
+<tr><td>取消确认（单条）</td><td>取消任务 WCS-0031？存在未结束的机器人任务时不允许取消，需先到「机器人任务」人工结束。</td></tr>
+<tr><td>取消被拒</td><td>任务 WCS-0031 存在未结束的机器人任务，请先人工结束</td></tr>
+<tr><td>批量取消确认</td><td>确认取消 3 条任务（WCS-0028、WCS-0029、WCS-0030）？存在未结束机器人任务的行会失败并提示原因，其余照常取消。</td></tr>
+<tr><td>批量取消部分失败</td><td>成功取消 2 条，失败 1 条；首个失败：WCS-0030 存在未结束的机器人任务</td></tr>
+<tr><td>取消成功</td><td>已取消 3 条任务</td></tr>
+<tr><td>恢复默认列</td><td>已恢复默认列</td></tr>
+<tr><td>详情空态</td><td>该订单尚未拆分机器人任务</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-7">七、边界与不在本页处理</h1>
+<ul>
+<li>本页不新建或编辑任务，建单在「手动建单」，上游下发走接口。</li>
+<li>本页不拆分任务，拆单由调度引擎执行，本页只读展示结果。</li>
+<li>本页不重试回报，失败重试在「日志管理 › 接口交互记录」。</li>
+<li>本页不修改优先级与 deadline，两者随任务接入确定，提级由调度策略在派车环节处理。</li>
+<li>本页不处理机器人任务状态变更（挂起、恢复、人工完成），统一在「机器人任务」。</li>
+</ul>
+<p>这五条边界决定了排查路径：任务「没派出去」查本页状态与承载单位配置；「派了但没执行」查机器人任务；「执行完了上游没收到」查接口交互记录。三者不要混在一处找原因。</p>
+
+</section>
+</body>
+</html>

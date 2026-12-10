@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 中控地图 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">中控地图</p>
+  <p class="cover-meta">文档编号：PRD-23　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS机器人调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：地图管理 › 中控地图（运行监控、现场处置、地图编辑）</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与区域划分</a></li>
+    <li><a href="#section-2">二、图层与图元状态表达</a><ol><li><a href="#section-2-1">（一）图层树</a></li><li><a href="#section-2-5">（二）点位表达</a></li><li><a href="#section-2-7">（三）机器人表达</a></li><li><a href="#section-2-9">（四）线边表达</a></li><li><a href="#section-2-11">（五）区域表达</a></li><li><a href="#section-2-13">（六）悬浮提示</a></li></ol></li>
+    <li><a href="#section-3">三、对象详情抽屉</a><ol><li><a href="#section-3-2">（一）点位</a></li><li><a href="#section-3-6">（二）线边</a></li><li><a href="#section-3-8">（三）区域</a></li><li><a href="#section-3-10">（四）机器人</a></li></ol></li>
+    <li><a href="#section-4">四、手动调度</a><ol><li><a href="#section-4-3">（一）点位下发</a></li><li><a href="#section-4-6">（二）充电下发</a></li><li><a href="#section-4-8">（三）可达性判定</a></li><li><a href="#section-4-10">（四）与自动调度的关系</a></li></ol></li>
+    <li><a href="#section-5">五、地图编辑</a><ol><li><a href="#section-5-3">（一）进入条件与退出</a></li><li><a href="#section-5-5">（二）工具条能力</a></li><li><a href="#section-5-7">（三）右键框选</a></li><li><a href="#section-5-9">（四）批量创建线边</a></li><li><a href="#section-5-12">（五）批量设置线边参数</a></li><li><a href="#section-5-14">（六）保存与校验</a></li><li><a href="#section-5-16">（七）地图尺寸</a></li><li><a href="#section-5-22">（八）快捷键</a></li></ol></li>
+    <li><a href="#section-6">六、实时监控、消息与统计</a><ol><li><a href="#section-6-1">（一）刷新机制</a></li><li><a href="#section-6-3">（二）消息面板</a></li><li><a href="#section-6-7">（三）全场急停与恢复</a></li><li><a href="#section-6-9">（四）统计面板</a></li><li><a href="#section-6-11">（五）图标对照</a></li></ol></li>
+    <li><a href="#section-7">七、校验与提示</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与区域划分</h1>
+<p>中控地图是 WCS 唯一的空间视图，承担三项职责：实时呈现机器人与点位的占用状态、对单台机器人下发本体指令与手动调度、维护地图点位与线边拓扑。三者共用一块画布，通过右上角浮动按钮切换，不跳转页面。</p>
+<p>页面由六个区域组成：页头、画布、右侧浮动工具列、右下列表浮层、缩放条、详情抽屉。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/map-console-list.png" alt="图 1　中控地图整体界面" width="440"></p>
+<p class="fig-cap">图 1　中控地图整体界面</p>
+<table>
+<caption>表 1　区域划分</caption>
+<thead><tr><th style="width:16%">区域</th><th style="width:14%">位置</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>页头</td><td>顶部</td><td>标题、地图版本下拉（带「当前生效 / 仅预览」标签）、全局搜索框。</td></tr>
+<tr><td>画布</td><td>中部</td><td>SVG 矢量绘制，支持滚轮缩放、拖动平移、点击选中；缩放比例显示在左下角。</td></tr>
+<tr><td>浮动工具列</td><td>画布右上</td><td>消息、图层、图标对照、机器人状态统计、今日任务统计、全场急停、编辑七个按钮，同一时刻只展开一个浮层。</td></tr>
+<tr><td>缩放条</td><td>画布左下</td><td>缩小、比例显示、放大、适应视图、全屏。</td></tr>
+<tr><td>详情抽屉</td><td>右侧 386px</td><td>按选中对象展示点位、线边、区域或机器人的详情与操作；打开时画布可视区自动让位，定位不会落到抽屉下方。</td></tr>
+<tr><td>列表浮层</td><td>画布右下</td><td>图层树、消息列表、统计面板的实际内容区。</td></tr>
+</tbody>
+</table>
+<p>页头搜索框支持点位编码、点位名称、机器人编码三类关键字，输入即出候选，结果行以「点」或「机」标识类型，点击后选中该对象并把画布中心移到其坐标。</p>
+
+<h1 id="section-2">二、图层与图元状态表达</h1>
+<h2 id="section-2-1">（一）图层树</h2>
+<p>图层树分五组，勾选只影响显示，不改变数据，也不影响调度判定。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/map-layer.png" alt="图 2　图层面板" width="420"></p>
+<p class="fig-cap">图 2　图层面板</p>
+<table>
+<caption>表 2　图层结构</caption>
+<thead><tr><th style="width:18%">层级</th><th style="width:42%">内容</th><th>计数口径</th></tr></thead>
+<tbody>
+<tr><td>区域</td><td>按区域类型分组，组内逐个区域勾选</td><td>组头显示已显示数 / 总数，父级支持半选态</td></tr>
+<tr><td>线边 / 巷道中心线</td><td>一个总开关</td><td>当前版本线边总条数</td></tr>
+<tr><td>点位</td><td>按点位类型分组（路径点、库位点、充电桩、等待点、交接点、工作站、电梯口、禁行点）</td><td>显示数 / 总数，随类型勾选实时变化</td></tr>
+<tr><td>机器人</td><td>一个总开关</td><td>本仓在线机器人数</td></tr>
+<tr><td>编码标签</td><td>一个总开关</td><td>开启后点位与机器人旁常显编码，关闭时仅在悬浮或选中时出现</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）点位表达</h2>
+<p>点位用「形状 + 角标」两层编码：形状表示类型，角标表示占用状态。库位点、充电桩、等待点、交接点等各有独立图形，状态以角标颜色区分空闲、占用、锁定。禁行点在图形上叠加斜线，不参与任何通行判定；被禁用的点位整体灰化并叠加红色斜杠，仍显示但不进入路径规划。</p>
+<h2 id="section-2-3">（三）机器人表达</h2>
+<p>机器人采用顶视图，车头方向随上报朝向旋转，外圈底色区分运行态：作业中、调度中、充电、空闲、异常、离线。异常态叠加红色感叹号并做呼吸动画，急停态为红色方块，两者视觉上明确区分。离线机器人以灰色空心呈现，不显示电量弧。</p>
+<h2 id="section-2-4">（四）线边表达</h2>
+<p>线边是有向边，一条线边对应「起点 → 终点」与「终点 → 起点」两条通行记录，两个方向可分别设置开关、车头朝向与允许机型。渲染规则为：双向通行为浅蓝虚线；仅单向通行时画为橙色虚线并在通行起点画箭头；两个方向都关闭时为灰色，表示禁行。点击线边打开抽屉，可查看方向、长度与允许机型。</p>
+<h2 id="section-2-5">（五）区域表达</h2>
+<p>区域按类型着色为半透明矩形，覆盖其下点位。归巢区单独以绿色边框绘制，并在区内绘制泊位格，泊位数与占用数计入区域计数；归巢区为系统内置对象，不允许删除。</p>
+<h2 id="section-2-6">（六）悬浮提示</h2>
+<p>鼠标悬停点位显示「编码 · 坐标 · 类型」三项；悬停线边显示线边名称、编号、通行方向与允许机型；悬停机器人显示编码与运行态。提示框跟随指针，不遮挡选中对象。</p>
+
+<h1 id="section-3">三、对象详情抽屉</h1>
+<p>抽屉按选中对象切换内容：点位两页签、机器人四页签，线边与区域为单页详情。抽屉打开时再次点击同一对象不重复打开，点击画布空白处关闭。</p>
+<h2 id="section-3-1">（一）点位</h2>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/map-point-drawer.png" alt="图 3　点位详情抽屉" width="440"></p>
+<p class="fig-cap">图 3　点位详情抽屉</p>
+<table>
+<caption>表 3　点位详情字段</caption>
+<thead><tr><th style="width:18%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>点位编码</td><td>地图内唯一，作为库位绑定与任务起终点的标识，由系统生成。</td></tr>
+<tr><td>名称 / 类型</td><td>名称可空；类型决定图形、可停靠能力与是否参与通行。</td></tr>
+<tr><td>充电桩类型</td><td>仅「充电桩」类型的点位有此字段，取基础数据里的充电桩类型。默认「未设置」；编辑态可在抽屉内直接改，需保存布局才落库，预览态点选会提示先进入编辑态。</td></tr>
+<tr><td>坐标</td><td>画布坐标系下的 x、y 值，编辑态可拖动改值。</td></tr>
+<tr><td>所属区域</td><td>所在区域编码，未分区显示破折号。</td></tr>
+<tr><td>占用状态</td><td>空闲 / 占用 / 锁定；占用由机器人停靠或任务占用产生。</td></tr>
+<tr><td>绑定库位</td><td>显示首个绑定库位编码与绑定总数，多个库位共用时以「等 N 个」标注。</td></tr>
+<tr><td>当前任务</td><td>占用该点位的机器人任务号。</td></tr>
+<tr><td>调度状态</td><td>正常放行 / 已禁用；禁用后不参与路径规划，但仍可被人工查看。</td></tr>
+<tr><td>关联线边</td><td>与该点位相连的线边条数，切到「线边关系」页签可逐条查看方向与长度。</td></tr>
+</tbody>
+</table>
+<p>抽屉底部提供定位、启用开关与删除点位。删除前校验绑定关系：该点位已被库位绑定时拒绝删除，并提示绑定数量，需先在作业点绑定页解绑。</p>
+<h2 id="section-3-2">（二）线边</h2>
+<p>线边详情展示编码、起点与终点（含点位名称）、长度、通行方向、顺向与反向的车头朝向、两个方向各自允许的机型。长度按地图比例换算为米，比例在编辑工具条内维护。操作提供反转方向、生成反向线边与删除线边：反转把两条有向记录的开关与参数互换；生成反向线边用于只有单向记录、需要补出反向通行的场景。</p>
+<h2 id="section-3-3">（三）区域</h2>
+<p>区域详情展示编码、名称、类型、矩形尺寸与覆盖点位数。区域本身不参与调度判定，仅用于图层分组与视觉分区，因此删除区域不影响点位与线边数据；归巢区例外，不允许删除。</p>
+<h2 id="section-3-4">（四）机器人</h2>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/map-robot-drawer.png" alt="图 4　机器人详情抽屉" width="440"></p>
+<p class="fig-cap">图 4　机器人详情抽屉</p>
+<p>机器人抽屉分四个页签，页签标题带计数，便于快速判断有无在手任务与告警。</p>
+<table>
+<caption>表 4　机器人基础数据字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人编码 / 名称</td><td>设备标识。</td></tr>
+<tr><td>所属仓库 / 型号</td><td>决定可作业的库位高度与承载对象。</td></tr>
+<tr><td>运行状态</td><td>空闲、调度中、作业中、充电、异常、离线。</td></tr>
+<tr><td>作业状态</td><td>当前环节，如待取箱、取箱中、待放箱。</td></tr>
+<tr><td>电量</td><td>进度条展示，低于 20% 转为红色。</td></tr>
+<tr><td>本体载荷</td><td>货位总数，用于判断还能接几箱。</td></tr>
+<tr><td>实时速度 / 累计里程</td><td>WCS 未接入该两项数据，显示为未接入，不做估算。</td></tr>
+<tr><td>今日完成</td><td>当日已完成机器人任务数。</td></tr>
+<tr><td>所在点位 / 地图坐标</td><td>所在点位为最近一次上报的停靠点；坐标与朝向来自位姿上报。</td></tr>
+<tr><td>停靠约束</td><td>仅可停靠在路径点、等待点、充电桩，且按机型尺寸校验。</td></tr>
+<tr><td>状态备注</td><td>当前任务与异常的补充说明。</td></tr>
+</tbody>
+</table>
+<p>基础数据页签下方有两组按钮。第一组为视图操作：画布定位、所在点位、手动调度。第二组为本体指令，共七个，可用条件各不相同。</p>
+<table>
+<caption>表 5　本体指令与可用条件</caption>
+<thead><tr><th style="width:14%">指令</th><th style="width:34%">作用</th><th>可用条件</th></tr></thead>
+<tbody>
+<tr><td>急停</td><td>本体全部动作立即停止，任务与点位占用不释放</td><td>在线且非异常态；需二次确认</td></tr>
+<tr><td>恢复</td><td>解除急停，有未结束任务回到作业中，否则回空闲</td><td>处于异常或急停态</td></tr>
+<tr><td>清错</td><td>清除故障码，运行态置为空闲待派</td><td>处于异常态且未被急停锁定；急停锁定需先恢复</td></tr>
+<tr><td>重试</td><td>对当前任务重新执行取放动作</td><td>存在异常且有未结束任务</td></tr>
+<tr><td>结束任务</td><td>结束当前任务并释放本体</td><td>有在手任务；需二次确认，任务终态到机器人任务页处理</td></tr>
+<tr><td>上线</td><td>接入调度，可参与派单</td><td>离线且非作业中</td></tr>
+<tr><td>下线</td><td>退出调度</td><td>在线且不在作业中、调度中；需二次确认</td></tr>
+</tbody>
+</table>
+<p>「任务」页签列出该机器人全部未结束任务，当前任务单独置顶；「告警」页签按时间倒序列出与该机器人相关的告警，点击可跳转到消息面板对应条目。</p>
+
+<h1 id="section-4">四、手动调度</h1>
+<p>手动调度用于绕开调度策略直接给指定机器人下一条机器人任务，典型场景是现场复位后空驶回位、临时插单与强制回充。入口在机器人抽屉的基础数据页签与手动调度页签。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/map-dispatch.png" alt="图 5　手动调度页签" width="420"></p>
+<p class="fig-cap">图 5　手动调度页签</p>
+<h2 id="section-4-1">（一）点位下发</h2>
+<table>
+<caption>表 6　点位下发字段</caption>
+<thead><tr><th style="width:18%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>任务类型</td><td>下拉框</td><td>空驶（仅移动）、取箱、放箱、交接四选一；空驶只产生移动段，不校验货位。</td></tr>
+<tr><td>目标点位</td><td>可搜索下拉 + 地图选点</td><td>候选为当前版本全部可停靠点位；点「地图选点」后按钮转为等待态，在画布上点选即回填；「取当前点位」把机器人当前所在点位填入，用于原地作业。</td></tr>
+<tr><td>下发方式</td><td>单选</td><td>立即下发，或当前任务完成后下发；后者在机器人有在手任务时生效，避免打断。</td></tr>
+</tbody>
+</table>
+<p>点击「下发任务」后，服务端先做可达性判定，再生成机器人任务并返回任务号；页面提示「已下发 任务号：机器人 → 目标点位」，同时即时刷新一次画布，机器人状态转为调度中。下发产生的任务来源记为手动调度，在机器人任务页可追踪执行结果与终态。</p>
+<h2 id="section-4-2">（二）充电下发</h2>
+<p>充电下发不指定桩位，只指定策略与目标电量：策略三选（就近空闲桩优先、同库区空闲桩优先、排队最短的桩优先），目标电量取值 20 至 100，步长 5。系统按策略从「未禁用、未下线、未故障、未被占用」的充电桩中逐桩试算可达性，取第一台可达桩下发；全部不可达时任务不下发并提示原因。</p>
+<h2 id="section-4-3">（三）可达性判定</h2>
+<p>路径计算以线边为图、点位为节点，按通行方向做单源最短路搜索。障碍集合包含三类：被禁用的点位、禁行点、以及已被其他机器人占用的点位；单向边只在允许方向上可走。命中的最短路径若必须穿过障碍则视为不可达，此时不下发任务、不生成任务号，只在消息栏给出提示。可达时按路径长度与地图比例换算出预计行驶距离，写入任务记录。</p>
+<h2 id="section-4-4">（四）与自动调度的关系</h2>
+<p>手动调度只针对单台机器人，不改变调度策略参数，也不改变任务的来源与优先级。自动调度在下一轮周期仍可为该机器人分配任务，因此手动下发后应立即确认机器人已在执行，避免被自动派单覆盖。</p>
+
+<h1 id="section-5">五、地图编辑</h1>
+<p>编辑能力用于维护点位坐标、线边拓扑与区域划分。进入编辑后画布左上角出现「编辑中 · 版本号」标识，未保存时追加「未保存」，所有改动进入本地撤销栈，保存后写回服务端并刷新。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/map-edit.png" alt="图 6　编辑态与编辑工具条" width="440"></p>
+<p class="fig-cap">图 6　编辑态与编辑工具条</p>
+<h2 id="section-5-1">（一）进入条件与退出</h2>
+<p>仅当前生效版本可进入编辑；切到历史版本时编辑按钮置灰，页面提示「历史版本仅支持预览」。已处于编辑态时切换版本会先询问是否丢弃改动。点击退出或按退出按钮时，若存在未保存改动，弹出二次确认，确认后丢弃本地改动。</p>
+<h2 id="section-5-2">（二）工具条能力</h2>
+<table>
+<caption>表 7　编辑工具条</caption>
+<thead><tr><th style="width:22%">分组</th><th style="width:32%">控件</th><th>行为</th></tr></thead>
+<tbody>
+<tr><td>新增</td><td>＋点位 / ＋线边 / ＋区域</td><td>三个入口只负责切模式，类型与方向在落笔后的弹窗里选，工具条不再挂下拉；区域为按住左键拖矩形，过小自动取消。</td></tr>
+<tr><td>新增</td><td>－区域</td><td>删除当前选中区域。</td></tr>
+<tr><td>更多</td><td>地图尺寸（W × H）…</td><td>修改画布宽高，详见本节（七）。</td></tr>
+<tr><td>更多</td><td>地图比例（px/m）…</td><td>地图比例尺，线边长度按此换算为米；必须大于零，保存后全图线边长度同步重算。</td></tr>
+<tr><td>更多</td><td>偏移选中点位…</td><td>对选中点位按像素偏移 dX / dY，用于整排校正；未选中时该项不可用。</td></tr>
+<tr><td>更多</td><td>快捷键说明</td><td>弹出快捷键清单。</td></tr>
+<tr><td>操作</td><td>复制 / 删除 / 按选区连线</td><td>复制在当前点位偏移处生成同名副本；删除按类型分别处理；按选区连线把框选点位按选择顺序串成线边。</td></tr>
+<tr><td>操作</td><td>撤销 / 重做 / 保存</td><td>撤销栈记录布局快照，保存仅在存在改动时可用，快捷键为 Ctrl+S。</td></tr>
+</tbody>
+</table>
+<h2 id="section-5-3">（三）右键框选</h2>
+<p>编辑态下按住右键拖动可框选多个点位，松开后就地弹出功能菜单，显示已选点位与线边数量，并提供四项动作：按选区创建区域（以选区矩形为边界）、批量创建线边、批量设置线边参数、删除选区内点位。框选只服务于批量操作，不改变当前单选状态。</p>
+<h2 id="section-5-4">（四）批量创建线边</h2>
+<table>
+<caption>表 8　批量连线方式</caption>
+<thead><tr><th style="width:26%">方式</th><th>规则</th></tr></thead>
+<tbody>
+<tr><td>就近连接（每点连最近 K 个）</td><td>为每个点位连接距离最近的 K 个点位，K 可调；适合密集点位快速成网。</td></tr>
+<tr><td>横向串联（同一行相邻相连）</td><td>按 y 坐标聚类成行，行内按 x 排序依次连接。</td></tr>
+<tr><td>纵向串联（同一列相邻相连）</td><td>按 x 坐标聚类成列，列内按 y 排序依次连接。</td></tr>
+<tr><td>全连接（两两相连）</td><td>选区内点位两两连线，仅用于小范围密集区，点数多时边数呈平方增长。</td></tr>
+</tbody>
+</table>
+<p>批量创建时统一设置通行方向、顺向与反向车头朝向、允许机型，以及线边编码前缀与流水位数；已存在的同名线边自动跳过，结果按新建与跳过分别计数。</p>
+<h2 id="section-5-5">（五）批量设置线边参数</h2>
+<p>对框选范围内已存在的线边统一改参数，可选通行方向（顺向单向、反向单向、双向）、两个方向的车头朝向与允许机型。留空表示该项不修改，因此可只改方向而保留原机型配置。</p>
+<h2 id="section-5-6">（六）保存与校验</h2>
+<p>保存时按点位、线边、区域三类分别落库，线边的两个方向各存一条记录。校验规则为：点位坐标必须落在画布范围内；线边两端点位必须存在且不重合；同一对点位之间不允许重复线边；区域矩形的宽高必须大于零；两个方向均关闭的线边视为禁行，允许保存但不参与路径规划。保存成功后画布重新加载，撤销栈清空。</p>
+<h2 id="section-5-7">（七）地图尺寸</h2>
+<p>画布宽高原先固定在 1100 × 780，点位一旦布到边界外侧就既看不到也点不到，且没有入口把画布改大。现在每个地图版本各自维护画布宽高，可在工具条「更多 → 地图尺寸」里调整。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/map-canvas-size.png" alt="图 7　地图尺寸弹窗" width="380"></p>
+<p class="fig-cap">图 7　地图尺寸弹窗</p>
+<p><strong>改完立即作用于画布，但要点保存才落库。</strong>输入宽高并应用后，画布当场按新尺寸缩放，此时仍是本地改动；点工具条「保存」才写入该版本。放弃改动退出编辑，画布回到原尺寸。</p>
+<p><strong>取值范围 200 ~ 20000。</strong>下限防止把画布缩到失去意义，上限防止误输入造成渲染卡死。宽高都不能小于现有图元范围——弹窗内会提示当前尺寸，点位坐标超过画布就会跑到可视范围外。</p>
+<p><strong>按版本独立。</strong>画布尺寸是版本属性，不是全局设置。换到另一个版本会加载那个版本自己的宽高；切换版本后保存，只影响当前版本。</p>
+<h2 id="section-5-8">（八）快捷键</h2>
+<p>Ctrl+S 保存，Ctrl+Z 撤销，Ctrl+Shift+Z 或 Ctrl+Y 重做，Delete 删除当前选中对象，方向键按 1 px 微调选中点位（按住 Shift 为 10 px），数字键 1/2/3 依次切换到落点、连线、画区模式，F1 打开快捷键说明。</p>
+
+<h1 id="section-6">六、实时监控、消息与统计</h1>
+<h2 id="section-6-1">（一）刷新机制</h2>
+<p>页面按 20 s 周期轮询总览接口，刷新机器人位姿与状态、告警列表与统计数字。轮询在两种情况下暂停：处于编辑态，或存在未保存改动，避免服务端数据覆盖本地编辑。刷新只更新机器人与告警，不重绘点位与线边，因此不会打断当前选中对象。</p>
+<h2 id="section-6-2">（二）消息面板</h2>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/map-msg.png" alt="图 8　消息与告警面板" width="420"></p>
+<p class="fig-cap">图 8　消息与告警面板</p>
+<p>消息面板按六类归集：任务异常、设备故障、电量告警、路径交通、人工操作、其他，另有「全部」。分类按钮上显示该类总数，未读数以角标单独标注；已读状态按浏览器本地留存，刷新后保持。底部提供全部已读、上一条、下一条，用于逐条巡检。</p>
+<p>点击一条消息会按告警携带的对象定位：带机器人编码的选中该机器人并居中，带任务号的选中对应任务所在机器人；定位后消息标记为已读，未读角标同步减一。</p>
+<h2 id="section-6-3">（三）全场急停与恢复</h2>
+<p>浮动工具列中的红色 S 按钮为全场急停，二合一设计：正常态点击下发全场急停，所有机器人立即停止动作，任务与点位占用保持不释放；急停态再点一次为全场恢复，机器人按原任务续接。单台急停与恢复在机器人抽屉内执行，两者互不替代。</p>
+<h2 id="section-6-4">（四）统计面板</h2>
+<p>机器人状态统计按运行态汇总台数，用于快速判断可用运力；今日任务统计按待分车、已分车待执行、执行中、执行完成、异常五种状态给出数量与占比，数据取自当日的机器人任务。两个面板均为只读，不提供操作入口。</p>
+<h2 id="section-6-5">（五）图标对照</h2>
+<p>图标对照面板集中列出点位形状、点位角标、机器人底色与符号的含义，供现场人员核对图元语义，避免把占用、锁定、异常与急停混淆。</p>
+
+<h1 id="section-7">七、校验与提示</h1>
+<table>
+<caption>表 9　主要校验与提示</caption>
+<thead><tr><th style="width:26%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>未选地图版本</td><td>请先选择地图版本</td></tr>
+<tr><td>历史版本点编辑</td><td>仅当前生效的地图版本可编辑，切换到的历史版本只支持预览</td></tr>
+<tr><td>未保存退出</td><td>有未保存的改动，退出编辑后这些改动将丢弃，确认退出？</td></tr>
+<tr><td>未选点位操作偏移</td><td>请先选中一个点位</td></tr>
+<tr><td>偏移量为零</td><td>请输入偏移量 dX / dY</td></tr>
+<tr><td>比例非法</td><td>地图比例必须大于 0</td></tr>
+<tr><td>重复连线</td><td>线边 A → B 已存在，如需反方向请单独新建或在线边详情里反转</td></tr>
+<tr><td>区域过小</td><td>区域太小，已取消</td></tr>
+<tr><td>删除已绑定库位的点位</td><td>点位 A-01 已被 3 个库位绑定，请先在「作业点绑定」解绑</td></tr>
+<tr><td>手动调度未选目标</td><td>请先选择目标点位</td></tr>
+<tr><td>机器人离线下发</td><td>机器人离线，无法下发</td></tr>
+<tr><td>下发成功</td><td>已下发 RTK-0042：RBT-01 → A 区 3 排停靠点</td></tr>
+<tr><td>路径不可达</td><td>目标点位不可达，已取消下发</td></tr>
+<tr><td>急停确认</td><td>确认对 RBT-01 下发急停？本体全部动作立即停止，任务与点位占用保持不释放。</td></tr>
+<tr><td>结束任务确认</td><td>确认结束 RBT-01 的当前任务并释放本体？任务终态（完成 / 取消）请到「机器人任务」中处理。</td></tr>
+</tbody>
+</table>
+
+</section>
+</body>
+</html>

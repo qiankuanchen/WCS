@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 登录 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">登录</p>
+  <p class="cover-meta">文档编号：PRD-00　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：系统入口 › 登录</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a></li>
+    <li><a href="#section-2">二、字段</a></li>
+    <li><a href="#section-3">三、逻辑</a><ol><li><a href="#section-3-1">（一）提交顺序</a></li><li><a href="#section-3-4">（二）令牌与会话</a></li><li><a href="#section-3-7">（三）跳转</a></li><li><a href="#section-3-9">（四）记住账号</a></li><li><a href="#section-3-11">（五）认证失败</a></li></ol></li>
+    <li><a href="#section-4">四、校验与提示</a></li>
+    <li><a href="#section-5">五、边界</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<p>登录页是系统唯一入口，只做一件事：校验账号口令，换取令牌，建立会话，然后跳转到目标页或默认仪表盘。页面不做注册、不找回密码、不选择仓库——仓库与组织在登录后由顶栏与会话决定。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/login.png" alt="图 1　登录页" width="440"></p>
+<p class="fig-cap">图 1　登录页</p>
+<table>
+<caption>表 1　区域说明</caption>
+<thead><tr><th style="width:18%">区域</th><th style="width:42%">内容</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>背景</td><td>官网启动视频循环播放</td><td>视频未就绪或加载失败时用深色动画兜底，不影响登录</td></tr>
+<tr><td>登录面板</td><td>标题、账号、密码、记住账号、错误提示、登录按钮</td><td>居中偏右，单列布局</td></tr>
+<tr><td>页脚</td><td>版权与英文保留声明</td><td>固定在页面底部，不随内容滚动</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 2　登录字段</caption>
+<thead><tr><th style="width:18%">字段</th><th style="width:16%">控件</th><th style="width:8%">必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>账号</td><td>输入框</td><td>是</td><td>岗位分配的登录账号；提交前去除首尾空格。</td></tr>
+<tr><td>密码</td><td>密码框</td><td>是</td><td>密文输入，不可复制明文。</td></tr>
+<tr><td>记住账号</td><td>复选框</td><td>否</td><td>勾选后仅记住账号，不记住密码；记忆存在本机浏览器。</td></tr>
+<tr><td>错误提示</td><td>行内文本（条件显示）</td><td>—</td><td>仅在校验失败或认证失败时出现，重新提交前清空。</td></tr>
+<tr><td>登录</td><td>按钮</td><td>—</td><td>提交中显示加载态并禁用，防止重复提交。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、逻辑</h1>
+<h2 id="section-3-1">（一）提交顺序</h2>
+<p>点击登录后按固定顺序执行，任一步失败即中止，不发起后续请求：</p>
+<ul>
+<li>账号为空 → 行内提示「请输入账号」，不发请求；</li>
+<li>密码为空 → 行内提示「请输入密码」，不发请求；</li>
+<li>调用登录接口，携带账号与密码；</li>
+<li>接口成功 → 先写入令牌与有效期，再写入会话（账号、姓名、角色编码与名称、部门、可见仓库、手机号、最近登录）；</li>
+<li>按「记住账号」写入或清除本地账号记忆；</li>
+<li>顶部提示「欢迎回来，姓名」，跳转到 redirect 指定页，未指定则到运营仪表盘。</li>
+</ul>
+<h2 id="section-3-2">（二）令牌与会话</h2>
+<p>令牌与会话分两步落地：先存令牌（含有效期），再生效会话。顺序不能颠倒——后续所有请求靠令牌过鉴权，若先写会话后写令牌，首屏请求可能因无令牌被拒。令牌过期时由请求层统一清理会话并跳回登录页。</p>
+<table>
+<caption>表 3　会话内容</caption>
+<thead><tr><th style="width:22%">字段</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>账号 / 姓名</td><td>顶栏显示与操作人留痕。</td></tr>
+<tr><td>角色编码 / 角色名称</td><td>菜单与按钮权限判定。</td></tr>
+<tr><td>部门</td><td>组织口径展示。</td></tr>
+<tr><td>可见仓库</td><td>顶栏仓库下拉的可选项，与角色数据范围取交集。</td></tr>
+<tr><td>手机号 / 最近登录</td><td>个人中心展示。</td></tr>
+</tbody>
+</table>
+<h2 id="section-3-3">（三）跳转</h2>
+<p>若地址带有 redirect 参数（如被拦截后跳转登录时附带原路径），登录成功回到原路径；否则进入运营仪表盘。使用替换式跳转，登录页不留在浏览器历史里，避免返回键回到已登录状态的登录页。</p>
+<h2 id="section-3-4">（四）记住账号</h2>
+<p>勾选时把账号写入本机存储，下次打开自动回填；取消勾选则清除。密码永不记忆。换浏览器或清缓存后需重新勾选。</p>
+<h2 id="section-3-5">（五）认证失败</h2>
+<p>账号或密码错误时，行内显示「账号或密码不正确」，不区分「账号不存在」与「密码错误」，避免账号枚举。连续失败锁定、账号停用、有效期过期由服务端判定，前端只展示服务端返回的提示，不在本地累计次数。</p>
+
+<h1 id="section-4">四、校验与提示</h1>
+<table>
+<caption>表 4　提示文案</caption>
+<thead><tr><th style="width:26%">场景</th><th>提示</th></tr></thead>
+<tbody>
+<tr><td>账号为空</td><td>请输入账号（行内红字，不发请求）</td></tr>
+<tr><td>密码为空</td><td>请输入密码（行内红字，不发请求）</td></tr>
+<tr><td>认证失败</td><td>账号或密码不正确</td></tr>
+<tr><td>账号停用</td><td>服务端返回的停用提示，原样展示</td></tr>
+<tr><td>账号过期</td><td>服务端返回的有效期提示，原样展示</td></tr>
+<tr><td>登录成功</td><td>欢迎回来，{姓名}</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-5">五、边界</h1>
+<ul>
+<li>不提供注册与找回密码：账号由管理员在「用户维护」创建与重置。</li>
+<li>不提供仓库选择：登录后由顶栏切换，且受可见仓库限制。</li>
+<li>不做前端失败计数与锁定：锁定策略在服务端，前端不缓存失败次数，换浏览器不能绕过。</li>
+<li>不记忆密码，也不提供自动登录开关；令牌有效期由服务端下发。</li>
+</ul>
+
+</section>
+</body>
+</html>

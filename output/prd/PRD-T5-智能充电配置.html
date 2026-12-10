@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 智能充电配置 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">智能充电配置</p>
+  <p class="cover-meta">文档编号：PRD-T5　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS机器人调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：策略配置库 › 智能充电配置</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与接口</a></li>
+    <li><a href="#section-2">二、字段</a><ol><li><a href="#section-2-2">（一）适用范围</a></li><li><a href="#section-2-4">（二）基础充电</a></li><li><a href="#section-2-6">（三）闲时充电</a></li><li><a href="#section-2-10">（四）低电量强制回充</a></li><li><a href="#section-2-13">（五）紧急交换充电</a></li><li><a href="#section-2-16">（六）其它</a></li></ol></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与接口</h1>
+<p>充电策略按**机器人**维护：一个机型下可以有多条规则，但同一台机器人同时只能命中一条启用中的规则。这个口径比早期「按机型一条」更细，允许同一机型的不同车走不同参数（例如新车的触发线更高）。</p>
+<p>规则的生效优先级分三层：**指定机器人的规则 > 具体机型规则 > 全部机型兜底**。前一层命中后，后一层对它不再生效。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/policy-charge-list.png" alt="图 1　智能充电配置列表页" width="440"></p>
+<p class="fig-cap">图 1　智能充电配置列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/policy-charge-dlg.png" alt="图 2　新增充电策略弹窗" width="430"></p>
+<p class="fig-cap">图 2　新增充电策略弹窗</p>
+<p>系统预置三条规则：CHG-RUL-001（QC-A 标准）、CHG-RUL-002（QC-B 快充）、CHG-RUL-007（全部机型兜底）。三条的基线统一为：触发 40%、目标 95%、最低接单 30%、时长上限 200 min、闲时触发电量 60%、回充重试 3 次。</p>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 1　列表字段</caption>
+<thead><tr><th style="width:18%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>规则编码</td><td>形如 CHG-RUL-0xx。可自定义（字母 / 数字 / - / _，2~32 位），留空自动生成；同仓库内不可重复。</td></tr>
+<tr><td>规则名称</td><td>业务称谓，超长省略。</td></tr>
+<tr><td>适用机型</td><td>机型编码；「全部机型」为兜底规则。</td></tr>
+<tr><td>适用机器人</td><td>该规则作用的机器人编号。为空时显示「该机型全部机器人」。</td></tr>
+<tr><td>触发 → 目标</td><td>合写展示，如 ≤40% → 95%。</td></tr>
+<tr><td>最低接单</td><td>低于该电量不再接新任务。</td></tr>
+<tr><td>闲时充电</td><td>合写展示开关状态与参数，如「60% · 空闲 30 min」。</td></tr>
+<tr><td>强制回充</td><td>低电量强制回充的电量阈值，如 ≤20%。</td></tr>
+<tr><td>紧急交换充电</td><td>合写展示两个阈值，如「<10% 且对方高 10%」。</td></tr>
+<tr><td>充电前卸货</td><td>开启 / 关闭。</td></tr>
+<tr><td>生效时段</td><td>全天、12:00–13:30、22:00–06:00、08:00–20:00。</td></tr>
+<tr><td>状态 / 更新时间 / 操作</td><td>启用停用、最近修改时刻；行内提供编辑、启用（停用）、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-1">（一）适用范围</h2>
+<table>
+<caption>表 2　适用范围字段</caption>
+<thead><tr><th style="width:20%">字段</th><th style="width:14%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>规则编码</td><td>输入框</td><td>留空自动生成 CHG-RUL-0xx。</td></tr>
+<tr><td>规则名称</td><td>输入框（必填）</td><td>如「QC-A 标准充电策略」。</td></tr>
+<tr><td>适用机型</td><td>下拉（必选）</td><td>机型或「全部机型」。</td></tr>
+<tr><td>适用机器人</td><td>多选下拉</td><td>默认全选该机型下的全部机器人，可只挑几台。这是本期新增的口径。</td></tr>
+<tr><td>状态</td><td>单选组</td><td>启用 / 停用。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）基础充电</h2>
+<table>
+<caption>表 3　基础充电字段</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:12%">默认</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>触发充电电量</td><td>40</td><td>电量降到该值及以下时派桩。</td></tr>
+<tr><td>目标充电电量</td><td>95</td><td>回充目标，必须高于触发电量。</td></tr>
+<tr><td>最低接单电量</td><td>30</td><td>低于该值不再派新任务，避免接了活跑不完。</td></tr>
+<tr><td>充电时长上限</td><td>200 min</td><td>单次超过该时长仍未达目标则停止并回落到待命。</td></tr>
+<tr><td>生效时段</td><td>全天</td><td>不在时段内不触发自动回充。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-3">（三）闲时充电</h2>
+<p>闲时充电解决的是「车闲着但电量不够高」的场景：不必等电量掉到触发线，只要车连续空闲够久就补电。三个参数构成完整条件，缺一不触发。</p>
+<table>
+<caption>表 4　闲时充电参数</caption>
+<thead><tr><th style="width:26%">字段</th><th style="width:12%">默认</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>开启闲时充电</td><td>关闭</td><td>总开关。关闭时后两个参数不生效。</td></tr>
+<tr><td>闲时充电触发电量</td><td>60</td><td>电量低于该值才考虑闲时充电。填 0 等同于关闭。</td></tr>
+<tr><td>闲时等待时长</td><td>30 min</td><td>机器人连续空闲达到该时长才执行，避免刚闲下来就跑去充电。</td></tr>
+</tbody>
+</table>
+<p>满足条件时按**当前电量从低到高**派桩，电量最低的先充。这个排序是刻意的：闲时补电的机会有限，优先拉高最危险的那台。</p>
+<h2 id="section-2-4">（四）低电量强制回充</h2>
+<p>由早期的一个开关改为单一电量阈值。低于该值不再等任务空档，直接回充。默认 20%，填 0 表示不强制。</p>
+<p>改为阈值的原因是开关式只能表达「强制 / 不强制」，无法表达「低到什么程度才强制」；现场常见诉求是「低于 15% 才允许打断任务」，开关表达不了。</p>
+<h2 id="section-2-5">（五）紧急交换充电</h2>
+<p>用于两台车之间的电量交接：当前车电量过低且另一台车明显更满时，把任务换给后者，前者去充电，避免低电车带着任务跑。</p>
+<table>
+<caption>表 5　交换充电参数</caption>
+<thead><tr><th style="width:30%">字段</th><th style="width:12%">默认</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>当前机器人电量低于</td><td>10%</td><td>低于该值的车才进入交换判定。</td></tr>
+<tr><td>被交换机器人电量高出</td><td>10%</td><td>对方电量需比它高出该幅度才成立，防止两台都低时来回换。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-6">（六）其它</h2>
+<table>
+<caption>表 6　其它字段</caption>
+<thead><tr><th style="width:24%">字段</th><th style="width:14%">默认</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>充电前放下带载物</td><td>开启</td><td>先去把手上货物放下再充，避免带载长时间停在桩位。关闭则让车带载充电。</td></tr>
+<tr><td>充电中是否接单</td><td>是</td><td>开启后可在充电中接新任务并中断充电。</td></tr>
+<tr><td>抢占规则</td><td>不抢占</td><td>桩位被占时的处理方式。</td></tr>
+<tr><td>满电后动作</td><td>释放充电桩并归巢待命</td><td>充满后是否让出桩位。</td></tr>
+<tr><td>回充重试次数 / 间隔</td><td>3 次 / 30 min</td><td>回充失败后的重试上限与等待时长。</td></tr>
+<tr><td>备注</td><td>空</td><td>选填。</td></tr>
+</tbody>
+</table>
+
+</section>
+</body>
+</html>

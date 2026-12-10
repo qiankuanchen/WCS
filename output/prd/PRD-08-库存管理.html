@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 库存管理 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">库存管理</p>
+  <p class="cover-meta">文档编号：PRD-08　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：库位与货架 › 库存管理</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a></li>
+    <li><a href="#section-2">二、字段</a></li>
+    <li><a href="#section-3">三、逻辑</a></li>
+    <li><a href="#section-4">四、字段关联</a></li>
+    <li><a href="#section-5">五、校验与提示</a></li>
+    <li><a href="#section-6">六、边界</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<p>库存页展示每个库位上当前存放的载具、物料与件数，数据由任务执行结果回写。与早期「纯只读」不同，本页提供**人工盘盈盘亏**，用于处理账实差异，但所有调整必须留备注，便于事后追溯。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/stock-list.png" alt="图 1　库存管理列表页" width="440"></p>
+<p class="fig-cap">图 1　库存管理列表页</p>
+<table>
+<caption>表 1　区域说明</caption>
+<thead><tr><th style="width:18%">区域</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>筛选区</td><td>关键字、库存状态、载具类型、库区四项。</td></tr>
+<tr><td>工具栏</td><td>人工调整、导出实时数据。</td></tr>
+<tr><td>表格</td><td>12 列，末列为「调整」。</td></tr>
+<tr><td>调整弹窗</td><td>选库位、看当前箱数、选盘盈/盘亏、填调整数量、预览调整后、填备注。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 2　列表字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>库位编码</td><td>库存所在库位。</td></tr>
+<tr><td>仓库 / 库区</td><td>归属信息，由库位带出。</td></tr>
+<tr><td>载具编号 / 载具类型</td><td>当前占用该库位的载具与其类型。</td></tr>
+<tr><td>物料编码</td><td>箱内 SKU。</td></tr>
+<tr><td>箱数</td><td>该库位当前存放件数；整托场景按托计。</td></tr>
+<tr><td>入库时间</td><td>最近一次入位时间。</td></tr>
+<tr><td>库存状态</td><td>在库 / 锁定 / 待出。</td></tr>
+<tr><td>入库来源</td><td>来源单据或任务号。</td></tr>
+<tr><td>最后变动</td><td>最近一次库存变更时间。</td></tr>
+<tr><td>操作</td><td>调整（打开盘盈盘亏弹窗）。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 3　调整表单</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>库位编码</td><td>可搜索下拉（必选）</td><td>选择要调整的库位，选中后显示当前箱数。</td></tr>
+<tr><td>当前箱数</td><td>只读</td><td>调整前的账面数量。</td></tr>
+<tr><td>调整类型</td><td>单选（必选）</td><td>盘盈 / 盘亏。</td></tr>
+<tr><td>调整箱数</td><td>输入框（必填）</td><td>正整数；盘亏不得大于当前箱数。</td></tr>
+<tr><td>调整后</td><td>只读预览</td><td>盘盈为当前 + 调整，盘亏为当前 − 调整，实时计算。</td></tr>
+<tr><td>备注</td><td>输入框</td><td>选填，建议填写盘点原因与单据号。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、逻辑</h1>
+<p><strong>调整不改搬运任务。</strong>盘盈盘亏只改账面数量，不生成取放任务、不驱动机器人。因此调整前必须确认实物已就位或已移走，否则会造成新的账实不符。</p>
+<p><strong>结果提示。</strong>提交后返回调整前后的数量对比，如「盘盈完成：LOC-A01-01-01 3 → 5 箱」，便于当场核对。</p>
+<p><strong>与快照的区别。</strong>「导出实时数据」导出当前时点全部库存，不落库留存；按日留存的历史快照在「日志管理 › 库存快照记录」中生成与下载。需要回答「某天库存是多少」时查快照，不能查本页导出的文件。</p>
+<p><strong>与任务的关系。</strong>库存随任务执行回写：取箱后数量减少，放箱后数量增加。人工调整与任务回写共用同一账面，因此同一库位在任务执行中被调整会产生覆盖风险，现场应避免在搬运过程中做调整。</p>
+
+<h1 id="section-4">四、字段关联</h1>
+<table>
+<caption>表 4　关联关系</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:32%">关联到</th><th>影响</th></tr></thead>
+<tbody>
+<tr><td>库位编码</td><td>库位管理 / 作业点绑定</td><td>未绑定作业点的库位虽有库存，但无法被派车取放。</td></tr>
+<tr><td>载具编号</td><td>载具维护</td><td>载具删除前需清空库存，否则拒绝删除。</td></tr>
+<tr><td>箱数</td><td>任务件数 / 库存快照</td><td>任务执行与人工调整都会改变该值。</td></tr>
+<tr><td>库存状态</td><td>调度取放判定</td><td>锁定与待出状态影响是否可被新任务占用。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-5">五、校验与提示</h1>
+<table>
+<caption>表 5　主要提示</caption>
+<thead><tr><th style="width:28%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>未选库位</td><td>请选择要调整的库位</td></tr>
+<tr><td>调整数量为空</td><td>请输入调整箱数</td></tr>
+<tr><td>盘亏超量</td><td>盘亏数量不得大于当前箱数</td></tr>
+<tr><td>调整成功</td><td>盘盈完成：LOC-A01-01-01 3 → 5 箱</td></tr>
+<tr><td>导出成功</td><td>已导出当前实时库存 N 条</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-6">六、边界</h1>
+<ul>
+<li>不做入库上架与出库下架：搬运由任务驱动，本页只改账面。</li>
+<li>不做库存流水查询：调整记录不单独成页，需要追溯时以快照与作业日志对照。</li>
+<li>不做多仓汇总：本页只显示顶栏当前仓库的库存。</li>
+</ul>
+
+</section>
+</body>
+</html>

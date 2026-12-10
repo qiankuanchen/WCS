@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 系统维护 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">系统维护</p>
+  <p class="cover-meta">文档编号：PRD-25　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：系统维护 › 用户维护 / 角色维护 / 权限维护</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位</a></li>
+    <li><a href="#section-2">二、用户维护</a><ol><li><a href="#section-2-4">（一）列表字段</a></li><li><a href="#section-2-6">（二）新增与编辑表单</a></li><li><a href="#section-2-8">（三）三个状态的含义</a></li><li><a href="#section-2-11">（四）口令与重置</a></li><li><a href="#section-2-14">（五）删除与内置账号</a></li></ol></li>
+    <li><a href="#section-3">三、角色维护</a><ol><li><a href="#section-3-3">（一）列表字段</a></li><li><a href="#section-3-5">（二）数据范围的实际作用</a></li><li><a href="#section-3-8">（三）删除守卫</a></li></ol></li>
+    <li><a href="#section-4">四、权限维护</a><ol><li><a href="#section-4-3">（一）两级授权的含义</a></li><li><a href="#section-4-6">（二）操作方式</a></li><li><a href="#section-4-9">（三）内置角色的例外</a></li></ol></li>
+    <li><a href="#section-5">五、校验与提示</a></li>
+    <li><a href="#section-6">六、边界说明</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位</h1>
+<p>系统维护由三个页面组成，是一条链上的三段：用户挂角色，角色挂权限点。任何一个人的可见范围与可操作范围，最终由「用户 → 角色 → 权限点」这条链决定，中间任何一环配错，人就会看到不该看的或点不动该点的。</p>
+<table>
+<caption>表 1　三页分工</caption>
+<thead><tr><th style="width:20%">页面</th><th style="width:36%">维护什么</th><th>关键约束</th></tr></thead>
+<tbody>
+<tr><td>用户维护</td><td>账号、姓名、所属角色、部门、手机号、有效期、状态</td><td>内置账号 admin 不可停用或删除</td></tr>
+<tr><td>角色维护</td><td>角色编码、名称、数据范围、可访问菜单与按钮的数量</td><td>角色下有用户时不能删除</td></tr>
+<tr><td>权限维护</td><td>按角色勾选菜单与按钮</td><td>ROLE-ADMIN 权限固定全量，不可改</td></tr>
+</tbody>
+</table>
+<p class="note">原先的「部门维护」页已取消。部门降为用户的一个属性，取值是固定的仓储行业枚举（仓储运营部、收货入库部、上架存储部、拣选作业部、复核打包部、出库发运部等），只用于分组统计，不参与数据范围判定。</p>
+
+<h1 id="section-2">二、用户维护</h1>
+<p>用户维护管账号本身。页头说明实时显示当前统计：共多少个账号、其中启用多少个、锁定多少个。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/system-user-list.png" alt="图 1　用户维护列表" width="420"></p>
+<p class="fig-cap">图 1　用户维护列表</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/system-user-dlg.png" alt="图 2　新增用户弹窗" width="400"></p>
+<p class="fig-cap">图 2　新增用户弹窗</p>
+<h2 id="section-2-1">（一）列表字段</h2>
+<table>
+<caption>表 2　用户列表字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>复选框</td><td>用于批量删除。</td></tr>
+<tr><td>登录账号</td><td>登录用的账号名，创建后可改但会影响本人下次登录，一般不改。</td></tr>
+<tr><td>姓名</td><td>真实姓名，用于流程与日志里的操作人显示。</td></tr>
+<tr><td>角色</td><td>该用户挂的角色名称。一个用户只挂一个角色。</td></tr>
+<tr><td>部门</td><td>仓储部门枚举，仅用于分组统计。</td></tr>
+<tr><td>手机号</td><td>11 位手机号，用于联系方式，不参与登录。</td></tr>
+<tr><td>有效期</td><td>账号可用到最后一天。留空表示长期有效。</td></tr>
+<tr><td>最近登录</td><td>最近一次成功登录的时间。</td></tr>
+<tr><td>登录次数</td><td>累计成功登录次数。</td></tr>
+<tr><td>状态</td><td>三态：启用、停用、锁定。启用绿点、锁定橙点、停用灰点。</td></tr>
+<tr><td>更新时间</td><td>账号信息最近一次被修改的时刻。</td></tr>
+<tr><td>操作</td><td>编辑、重置密码、启用或停用、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）新增与编辑表单</h2>
+<table>
+<caption>表 3　用户表单字段</caption>
+<thead><tr><th style="width:20%">字段</th><th style="width:16%">类型</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>登录账号</td><td>输入</td><td>必填，新建后作为唯一标识。</td></tr>
+<tr><td>姓名</td><td>输入</td><td>必填。</td></tr>
+<tr><td>所属角色</td><td>下拉</td><td>必填，取角色维护里的角色列表。</td></tr>
+<tr><td>账号状态</td><td>下拉</td><td>三选一：启用、停用、锁定。新建默认启用。</td></tr>
+<tr><td>所属部门</td><td>下拉可搜索</td><td>选填，仓储部门枚举。</td></tr>
+<tr><td>手机号</td><td>输入</td><td>选填，11 位。</td></tr>
+<tr><td>账号有效期</td><td>日期</td><td>选填，占位提示「不填则长期有效」。</td></tr>
+<tr><td>初始密码</td><td>只读</td><td>固定为 quic@2025，不可在表单里改。</td></tr>
+<tr><td>备注</td><td>多行文本</td><td>选填，用于记岗位变动或停用原因。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-3">（三）三个状态的含义</h2>
+<p><strong>启用</strong>指账号可以正常登录。<strong>停用</strong>是管理员主动关掉的账号，通常是人员离职或调岗，需要管理员在列表里改回启用才能恢复。<strong>锁定</strong>是登录失败次数超限后系统自动置的状态，同样需要管理员在列表里改为启用才能恢复登录——系统不会自动解锁，也不按时间自动解锁。</p>
+<p>停用与锁定在权限上都表现为「不能登录」，区别只在成因：停用是人决定的，锁定是系统判定的。排查「某人说登不上」时，先看状态列是哪一个。</p>
+<h2 id="section-2-4">（四）口令与重置</h2>
+<p>新建用户与重置密码的初始口令都是 quic@2025，且不可自定义。用户首次登录后可在页面右上角自行修改。管理员忘记某人密码时用列表的「重置密码」，把口令打回初始值，再线下告知本人。</p>
+<p>这个设计牺牲了「一人一口令」的强度，换来的是运维简单：现场人员流动频繁，统一初始口令加本人自改比逐个分配更可执行。代价是初始口令必须线下传递，不能在系统里查看。</p>
+<h2 id="section-2-5">（五）删除与内置账号</h2>
+<p>内置账号 admin 不可停用、不可删除，后端返回 2092 拦截。其余账号可单条删除或勾选后批量删除，均需二次确认。删除用户不会删除其历史操作日志——日志里的操作人保留当时的账号名。</p>
+
+<h1 id="section-3">三、角色维护</h1>
+<p>角色是菜单与按钮授权的集合。这里不直接勾权限，只维护角色本身与它的数据范围，具体勾选在权限维护里做。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/system-role-list.png" alt="图 3　角色维护列表" width="420"></p>
+<p class="fig-cap">图 3　角色维护列表</p>
+<h2 id="section-3-1">（一）列表字段</h2>
+<table>
+<caption>表 4　角色列表字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>角色编码</td><td>形如 ROLE-ADMIN，创建后可改，但改动会使已挂该角色的用户失效，一般不改。</td></tr>
+<tr><td>角色名称</td><td>中文名称，显示在用户维护的角色列。</td></tr>
+<tr><td>数据范围</td><td>四选一：全部数据、本仓、本巷道、本人。</td></tr>
+<tr><td>用户数</td><td>挂在该角色下的用户数量。</td></tr>
+<tr><td>可访问菜单</td><td>该角色已授权的菜单数量，由权限维护汇总而来，此处只读。</td></tr>
+<tr><td>可操作按钮</td><td>该角色已授权的按钮数量，同样只读。</td></tr>
+<tr><td>角色说明</td><td>文字说明，建议写清这个角色给谁用。</td></tr>
+<tr><td>状态</td><td>启用 / 停用。</td></tr>
+<tr><td>操作</td><td>编辑、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-3-2">（二）数据范围的实际作用</h2>
+<p>「数据范围」在角色上设置，但实际生效的过滤口径主要由用户维护的可见仓库决定。两者的关系是：角色给的是范围档位（全部 / 本仓 / 本巷道 / 本人），用户给的是具体哪些仓库。真正落到查询上的收敛，是这两个条件的交集。</p>
+<p>因此会出现「角色设了全部数据但仍看不到别的仓」的情况——那是用户的可见仓库没放开。反过来「可见仓库选了三个仓但只看得到一个」——那是角色的范围档位限制在本仓。排查数据看不到时，两边都要看。</p>
+<h2 id="section-3-3">（三）删除守卫</h2>
+<p>角色下还有用户时拒绝删除，后端返回 2097，前端提示需先把这些用户改挂到其他角色。这是为了防止出现「用户挂着一个不存在的角色」导致权限判定为空、登录后什么都看不到。</p>
+<p>ROLE-ADMIN 为系统内置角色，不可停用、不可删除。</p>
+
+<h1 id="section-4">四、权限维护</h1>
+<p>权限维护是这套体系里唯一的授权入口。左侧是角色列表（按用户数排序，便于先处理人多的角色），右侧是该角色的菜单与按钮勾选面板。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/system-permission-list.png" alt="图 4　权限维护（按角色配置）" width="440"></p>
+<p class="fig-cap">图 4　权限维护（按角色配置）</p>
+<h2 id="section-4-1">（一）两级授权的含义</h2>
+<table>
+<caption>表 5　菜单与按钮的分工</caption>
+<thead><tr><th style="width:18%">层级</th><th style="width:30%">决定什么</th><th>未授权时的表现</th></tr></thead>
+<tbody>
+<tr><td>菜单</td><td>能不能看到这一页</td><td>侧边栏不出现该菜单，直接输地址也会被拦</td></tr>
+<tr><td>按钮</td><td>能不能在这一页里做某个动作</td><td>按钮置灰或隐藏</td></tr>
+</tbody>
+</table>
+<p>两级是包含关系：没有菜单授权，按钮授权的勾选没有意义。因此取消某页的「查看」会级联清空该页下所有按钮的授权，这是系统的联动，不是手工操作的结果。</p>
+<h2 id="section-4-2">（二）操作方式</h2>
+<p>选中左侧某个角色 → 右侧勾选菜单与按钮 → 点「保存权限」。另有两个快捷动作：「全选」与「清空」，作用于当前角色全部分页；「还原」把面板恢复到上次保存的状态，用于放弃本次未保存的改动，不会写库。</p>
+<p><strong>保存后不是立即生效。</strong>权限变更保存后，对该角色下全部用户「下次登录」生效；已登录的会话不会被即时踢出，仍按旧权限运行到退出为止。这一点在应急收回权限时很关键：要立刻拦住某人，得同时把他的账号停用，仅改权限不够。</p>
+<h2 id="section-4-3">（三）内置角色的例外</h2>
+<p>ROLE-ADMIN 的权限固定为全量，面板上的勾选、全选、清空、保存、还原按钮全部置灰。这保证了任何误操作都不会把管理员自己锁在系统外。</p>
+
+<h1 id="section-5">五、校验与提示</h1>
+<table>
+<caption>表 6　校验与提示</caption>
+<thead><tr><th style="width:28%">场景</th><th>处理</th></tr></thead>
+<tbody>
+<tr><td>登录账号重复</td><td>后端拒绝，提示账号已存在。</td></tr>
+<tr><td>必填项为空（账号 / 姓名 / 角色）</td><td>表单校验拦截。</td></tr>
+<tr><td>停用或删除 admin</td><td>后端 2092 拦截，提示内置账号不可操作。</td></tr>
+<tr><td>删除仍有用户的角色</td><td>后端 2097 拦截，提示先转移该角色下的用户。</td></tr>
+<tr><td>修改 ROLE-ADMIN 权限</td><td>各按钮置灰，无法提交。</td></tr>
+<tr><td>重置密码</td><td>二次确认后口令回到 quic@2025，提示线下告知本人。</td></tr>
+<tr><td>账号已过期仍登录</td><td>登录被拒，需管理员延长有效期。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-6">六、边界说明</h1>
+<p><strong>「可见仓库」当前没有录入入口。</strong>用户维护的说明文字写明数据范围由「可见仓库」决定，但新增与编辑表单里只有 9 项，没有可见仓库字段。也就是说该口径在当前实现里尚未落到界面上，实际生效的数据收敛以角色的数据范围档位为准。这一点需要研发确认后再决定是补表单字段还是改说明文字。</p>
+<p><strong>一个用户只能挂一个角色。</strong>需要「既是仓管又能看报表」这类组合权限时，只能新建一个合并了两个角色权限的新角色，不能给同一人挂两个角色。</p>
+<p><strong>权限变更不写入操作日志。</strong>权限维护的保存动作只提示成功，不在日志管理里留痕。多人共用管理员账号时，无法从系统判断是谁改的权限。</p>
+<p><strong>角色编码可改但要谨慎。</strong>编码是用户表里的外键，改动编码理论上会断开已有用户与该角色的关联。虽然界面允许编辑，实际操作中应视为不可改。</p>
+
+</section>
+</body>
+</html>

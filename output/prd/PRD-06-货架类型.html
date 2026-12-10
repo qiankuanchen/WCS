@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 货架类型 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">货架类型</p>
+  <p class="cover-meta">文档编号：PRD-06　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：库位与货架 › 货架类型</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a></li>
+    <li><a href="#section-2">二、字段</a></li>
+    <li><a href="#section-3">三、逻辑</a></li>
+    <li><a href="#section-4">四、校验与提示</a></li>
+    <li><a href="#section-5">五、边界</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<p>货架类型是层高体系的模板：定义默认层数、列数、首层距地与每层实际高度，货架按类型落成并据此铺设库位。类型**全局共享、不区分仓库**，同一类型下所有货架的层高一致。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/shelf-model-list.png" alt="图 1　货架类型列表页" width="440"></p>
+<p class="fig-cap">图 1　货架类型列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/shelf-model-dlg.png" alt="图 2　新增货架类型弹窗" width="420"></p>
+<p class="fig-cap">图 2　新增货架类型弹窗</p>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 1　列表字段</caption>
+<thead><tr><th style="width:20%">字段</th><th style="width:14%">类型</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>类型编码</td><td>文本（16）</td><td>主键，仅字母、数字、短横线，如 SH-A；新增可录入，编辑只读。</td></tr>
+<tr><td>类型名称</td><td>文本（64）</td><td>必填，如「料箱式四层货架」。</td></tr>
+<tr><td>默认层 × 列</td><td>文本</td><td>两数字乘积决定单架库位数。</td></tr>
+<tr><td>首层距地(mm)</td><td>整数</td><td>第一层底面距地高度。</td></tr>
+<tr><td>每层实际高度(mm)</td><td>整数</td><td>层间净距，库位作业高度取其值。</td></tr>
+<tr><td>每层可用高度(mm)</td><td>整数</td><td>扣除横梁后的净空，用于箱规校验。</td></tr>
+<tr><td>在用货架</td><td>整数</td><td>使用该类型的货架数量，用于判断能否删除。</td></tr>
+<tr><td>单层承重(kg)</td><td>整数</td><td>该层允许的最大载重。</td></tr>
+<tr><td>单位容量</td><td>文本</td><td>按箱规换算的单层可放件数。</td></tr>
+<tr><td>状态 / 操作人 / 更新时间</td><td>枚举 / 文本 / 时间</td><td>审计字段。</td></tr>
+<tr><td>操作</td><td>按钮组</td><td>编辑、删除。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 2　表单字段</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>类型编码</td><td>输入框</td><td>必填；仅字母/数字/短横线，最长 16 位；编辑态禁用。</td></tr>
+<tr><td>类型名称</td><td>输入框</td><td>必填，最长 64 位。</td></tr>
+<tr><td>默认层数 / 默认列数</td><td>数字框</td><td>决定单架库位容量。</td></tr>
+<tr><td>第一层距地高度</td><td>数字框</td><td>单位 mm。</td></tr>
+<tr><td>每层实际高度 / 每层可用高度</td><td>数字框</td><td>单位 mm；实际高度用于作业高度，可用高度用于净空校验。</td></tr>
+<tr><td>承重(kg)</td><td>数字框</td><td>单层承重上限。</td></tr>
+<tr><td>状态</td><td>单选组</td><td>启用 / 停用。</td></tr>
+<tr><td>层高累计预览</td><td>只读</td><td>首层距地 + 层数 × 每层实际高度，实时计算。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、逻辑</h1>
+<p><strong>层高累计。</strong>表单内实时预览总高 = 首层距地 + 默认层数 × 每层实际高度，用于核对是否超出厂房净空。该值不落库，仅作录入辅助。</p>
+<p><strong>与货架的关系。</strong>货架新增时选择类型，层数、列数、每层高度自动带出并用于铺设库位；类型后续修改不会回溯已生成库位的作业高度，新增货架才使用新值。</p>
+<p><strong>删除守卫。</strong>已有货架使用该类型时拒绝删除，服务端返回货架数量（业务码 2032）；需先删除货架。</p>
+<p><strong>编辑限制。</strong>编码不可改；层数与层高可改，但改后与存量货架不一致，需人工核对是否需要重铺库位。</p>
+
+<h1 id="section-4">四、校验与提示</h1>
+<table>
+<caption>表 3　主要提示</caption>
+<thead><tr><th style="width:28%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>编码未填</td><td>请输入类型编码</td></tr>
+<tr><td>编码非法字符</td><td>类型编码只能包含字母 / 数字 / 短横线，不能有其它特殊字符</td></tr>
+<tr><td>编码过长</td><td>类型编码最多 16 位</td></tr>
+<tr><td>名称未填</td><td>请输入类型名称</td></tr>
+<tr><td>名称过长</td><td>类型名称最多 64 位</td></tr>
+<tr><td>层数/列数未填</td><td>请输入默认层数 / 请输入默认列数</td></tr>
+<tr><td>距地高度未填</td><td>请输入第一层距地高度</td></tr>
+<tr><td>每层高度未填</td><td>请输入每层实际高度</td></tr>
+<tr><td>删除被拒</td><td>已有货架使用该类型，不允许删除</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-5">五、边界</h1>
+<ul>
+<li>不生成库位：类型只提供参数，生成动作在货架管理。</li>
+<li>不区分仓库：类型全局共享，跨仓可用同一类型。</li>
+<li>不校验结构与承重的物理可行性，仅做数值校验。</li>
+</ul>
+
+</section>
+</body>
+</html>

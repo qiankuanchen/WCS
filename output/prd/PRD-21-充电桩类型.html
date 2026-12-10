@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 充电桩类型 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">充电桩类型</p>
+  <p class="cover-meta">文档编号：PRD-21　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS机器人调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：设备管理 › 充电桩类型</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a></li>
+    <li><a href="#section-2">二、字段</a></li>
+    <li><a href="#section-3">三、逻辑</a></li>
+    <li><a href="#section-4">四、校验与提示</a></li>
+    <li><a href="#section-5">五、边界</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<p>充电桩类型只保留三项关键属性：充电方式、是否需要通讯、充电位数。电气参数（功率、电压、电流）不在类型上维护，避免与现场实际不符；需要时由桩上报或人工登记。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/device-pile-type-list.png" alt="图 1　充电桩类型列表页" width="440"></p>
+<p class="fig-cap">图 1　充电桩类型列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/device-pile-type-dlg.png" alt="图 2　新增充电桩类型弹窗" width="400"></p>
+<p class="fig-cap">图 2　新增充电桩类型弹窗</p>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 1　列表字段</caption>
+<thead><tr><th style="width:22%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>型号编码 / 名称</td><td>编码形如 PT-S1，新增可录入、编辑只读。</td></tr>
+<tr><td>充电方式</td><td>接触式、自动对接等，决定机器人到位后的充电动作。</td></tr>
+<tr><td>需要通讯</td><td>是 / 否。走协议对接的桩选「是」，可上报在线与电气参数；纯物理桩选「否」，系统只能人工登记状态。</td></tr>
+<tr><td>充电位数</td><td>单桩可同时充电的机器人数。</td></tr>
+<tr><td>在用桩数</td><td>使用该型号的桩数量，用于判断能否删除。</td></tr>
+<tr><td>状态 / 操作人 / 更新时间</td><td>审计字段。</td></tr>
+<tr><td>操作</td><td>编辑、删除。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 2　表单字段</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:16%">控件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>型号编码</td><td>输入框</td><td>必填；新增可填，编辑只读。</td></tr>
+<tr><td>型号名称</td><td>输入框</td><td>必填，如「单枪 3kW 接触式充电桩」。</td></tr>
+<tr><td>充电方式</td><td>下拉</td><td>接触式 / 自动对接。</td></tr>
+<tr><td>是否需要通讯</td><td>开关</td><td>开：可上报在线与电气参数；关：只能人工登记。</td></tr>
+<tr><td>充电位数</td><td>数字框</td><td>默认 1。</td></tr>
+<tr><td>状态</td><td>单选</td><td>启用 / 停用。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、逻辑</h1>
+<p><strong>通讯属性的影响。</strong>「需要通讯」决定这类桩能否上报在线/离线与电气参数。系统对无通讯桩不做心跳判定，其「离线」状态不适用；有通讯桩超过心跳时长未上报即判离线。</p>
+<p><strong>删除守卫。</strong>已有充电桩使用该型号时拒绝删除（业务码 2032），需先删除或改绑桩。</p>
+<p><strong>与选桩的关系。</strong>类型本身不直接参与选桩，选桩看的是桩的状态与型号范围；但型号范围筛选在充电策略中配置，实际匹配的是桩所属类型。</p>
+
+<h1 id="section-4">四、校验与提示</h1>
+<table>
+<caption>表 3　主要提示</caption>
+<thead><tr><th style="width:28%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>编码未填</td><td>请输入型号编码</td></tr>
+<tr><td>编码格式错误</td><td>格式为 PT-大写字母数字，如 PT-S1</td></tr>
+<tr><td>名称未填</td><td>请输入型号名称</td></tr>
+<tr><td>删除确认</td><td>确认删除充电桩类型「PT-S1」？已有充电桩使用该类型时会被拒绝（后端 2032）。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-5">五、边界</h1>
+<ul>
+<li>不维护电气参数：功率/电压/电流在桩台账展示，由上报或人工登记。</li>
+<li>不维护桩实例：编号、点位、状态在「充电桩管理」。</li>
+<li>不配置充电策略：何时充、充到多少在「智能充电配置」。</li>
+</ul>
+
+</section>
+</body>
+</html>

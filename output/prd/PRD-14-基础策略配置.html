@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 基础策略配置 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">基础策略配置</p>
+  <p class="cover-meta">文档编号：PRD-14　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS机器人调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：策略配置库 › 基础策略配置</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a></li>
+    <li><a href="#section-2">二、WCS 调度策略（41 项）</a></li>
+    <li><a href="#section-3">三、Basic 基础校验（9 项）</a></li>
+    <li><a href="#section-4">四、上位机策略（28 项）</a></li>
+    <li><a href="#section-5">五、保存与下发</a></li>
+    <li><a href="#section-6">六、字段关联</a></li>
+    <li><a href="#section-7">七、校验与提示</a></li>
+    <li><a href="#section-8">八、边界</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<p>本页是调度引擎的参数面板，共三个页签、78 项参数：WCS 调度策略（41 项）、Basic 基础校验（9 项）、上位机策略（28 项）。参数按组折叠展示，组标题右侧给出该组的判定摘要，标注圆点的为关键项。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/policy-dispatch-list.png" alt="图 1　基础策略配置页（WCS 调度策略）" width="440"></p>
+<p class="fig-cap">图 1　基础策略配置页（WCS 调度策略）</p>
+<table>
+<caption>表 1　区域说明</caption>
+<thead><tr><th style="width:18%">区域</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>页头</td><td>标题、最近保存时间与操作人、全部展开/收起。</td></tr>
+<tr><td>页签</td><td>WCS 调度策略、Basic、上位机策略；有未保存改动时页签带标记。</td></tr>
+<tr><td>参数区</td><td>按组折叠，每组显示项数与摘要；参数控件为数字、开关、下拉、文本框。</td></tr>
+<tr><td>底部</td><td>参数状态提示（一致 / 有 N 项改动）、恢复基线值、仅下发上位机策略、保存并下发。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-2">二、WCS 调度策略（41 项）</h1>
+<table>
+<caption>表 2　分组与关键参数</caption>
+<thead><tr><th style="width:8%">分组</th><th style="width:6%">项数</th><th>参数与基线</th></tr></thead>
+<tbody>
+<tr><td>任务生成与合单</td><td>5</td><td>调度周期 15 s（只读）；同巷道合单 开启；单机最大合单数 3；超限 拆分至下一台；跨巷道合单 关闭。</td></tr>
+<tr><td>任务分配</td><td>4</td><td>分配策略 就近优先；单机最大并行 1；低电量剔除 开启；异常/离线剔除 开启（硬约束）。</td></tr>
+<tr><td>机器人分车规则</td><td>8</td><td>候选范围 符合作业对象；分车 就近优先；就近口径 路径距离；同库区 编码相同；并列 电量高者；原车续接 开启；跨仓 关闭（硬约束）；指派留痕 固定。</td></tr>
+<tr><td>空闲调度</td><td>10</td><td>启用 开启；停放方式 就近空巷道；空闲点 等待点；单巷道最大 2 台；巷道规则 无作业优先；待命超时 10 min；超时动作 集中调度；停放区 HOMER-01；批次上限 6 台；归巢断电 关闭。</td></tr>
+<tr><td>超时与提级</td><td>5</td><td>普通超时 30 min；超时动作 提级并重分配；deadline 强制 开启；临近预警 5 min；两类同命中 deadline 优先。</td></tr>
+<tr><td>交通管控</td><td>5</td><td>前方预占 5 点；巷道单入口 开启；侵占判定 包络+车头（不可改）；死锁 低优先级让行；让行上限 60 s。</td></tr>
+<tr><td>失败与重试</td><td>4</td><td>最大重试 3 次；间隔 60 s；用尽 挂起并转人工；失败原因回传 开启。</td></tr>
+</tbody>
+</table>
+<p>分车规则只做两件事：筛掉不具备作业能力的机器人，再按空间关系排序取第一台。距离、负载、电量、优先级均不参与加权评分，因此同一候选集在相同参数下的分车结果可复现。距离口径可选直线距离，但会低估绕行成本。</p>
+<p>两个 30 min 阈值语义不同：普通超时针对「迟迟未派车」，deadline 针对「要求完成时间临近」；同时命中时按裁决顺序只升一次优先级，不叠加。</p>
+
+<h1 id="section-3">三、Basic 基础校验（9 项）</h1>
+<table>
+<caption>表 3　校验环节与失败处理</caption>
+<thead><tr><th style="width:10%">分组</th><th style="width:6%">项数</th><th>参数与基线</th></tr></thead>
+<tbody>
+<tr><td>校验环节</td><td>5</td><td>库位码校验 开启；箱码校验 开启；SKU 校验 开启；顺序 库位→箱码→SKU；无扫码能力机型 阻断下发。</td></tr>
+<tr><td>校验失败处理</td><td>3</td><td>失败动作 拒绝取放并挂起；读码重试 3 次；重试间隔 5 s。</td></tr>
+<tr><td>载具来源校验</td><td>1</td><td>载具是否系统生成，默认关闭。</td></tr>
+</tbody>
+</table>
+<p><strong>载具来源校验是本期新增的关键开关。</strong>开启后，任务下发时若上游原箱未带载具编号，系统自动创建一条载具记录并绑定作业库位，出库完成后自动删除该记录；关闭时，任务下发即校验载具编号必须已存在，不存在则任务接收失败，需上游补齐后重新下发。</p>
+<p>两种模式对应不同的上游集成度：上游能保证带载具号时关闭本开关，数据更干净；上游只给箱与库位、不给载具时开启，由 WCS 兜底补齐。开关切换会影响任务接收成功率，切换前需与上游确认。</p>
+<p>三段校验按顺序执行，前一段不通过即中止，不进入下一段。关闭某一段后该段不做比对，仅记录日志——等于放弃该环节的防错。</p>
+
+<h1 id="section-4">四、上位机策略（28 项）</h1>
+<table>
+<caption>表 4　分组与基线</caption>
+<thead><tr><th style="width:10%">分组</th><th style="width:6%">项数</th><th>参数与基线</th></tr></thead>
+<tbody>
+<tr><td>运动与速度</td><td>9</td><td>空载 1.5 m/s；带载 1.0；现场限速 1.6；加速度 0.5；减速度 0.8；弯道降速 60%；角速度 45°/s；停靠缓冲 1.5 s；到位容差 30 mm。</td></tr>
+<tr><td>取放作业</td><td>3</td><td>取箱超时 45 s；放箱超时 45 s；取放重试 3 次。</td></tr>
+<tr><td>电量与充电</td><td>8</td><td>低电阈值 20%；自动回充 开启；选桩 就近空闲；排队上限 3 台；充满阈值 90%；满电 释放归巢；充电中接单 开启；回充失败 转人工。</td></tr>
+<tr><td>通讯与安全</td><td>5</td><td>心跳 2 s；断连判定 10 s；指令应答 5 s；急停 立即停车（不可改）；断连任务 转异常。</td></tr>
+<tr><td>状态上报</td><td>3</td><td>频率 1 s；内容 位置+电量+任务状态+告警码；离线补传 开启。</td></tr>
+</tbody>
+</table>
+<p>电量类参数（低电阈值、充满阈值等）统一限定 0–100 的取值区间，超范围在提交时被前端拦截，不会下发到上位机。这条限制针对的是「把 90 填成 900」这类手误——上位机收到越界值会按默认值执行，现场表现为设了不生效。</p>
+<p>「充电中接单」的基线已调整为开启。原基线为关闭，等于充电期间车辆不接新任务；改为开启后，任务紧张时可中断充电去接活，回到低电阈值以下再触发回充。</p>
+<p>本页签参数经能力接口下发至 Robot OS，WCS 不参与实时闭环控制。避障、对位精度与读码失败的现场处置由上位机自主执行，WCS 只负责下发参数、接收结果。实际限速取档位值与现场限速中的较小者。</p>
+
+<h1 id="section-5">五、保存与下发</h1>
+<table>
+<caption>表 5　三个动作</caption>
+<thead><tr><th style="width:20%">动作</th><th style="width:34%">作用范围</th><th>行为</th></tr></thead>
+<tbody>
+<tr><td>保存并下发</td><td>三个页签的全部变更项</td><td>按参数键写库，提示「已保存并下发 N 项参数，下一调度周期生效」；无变更时提示参数没有变更，不发请求。</td></tr>
+<tr><td>仅下发上位机策略</td><td>上位机页签的 28 项</td><td>二次确认后只推送至 Robot OS，WCS 侧参数不动；用于只调车辆行为、不改调度口径。</td></tr>
+<tr><td>恢复基线值</td><td>当前仓库的自定义参数</td><td>二次确认后清空本仓自定义值，全部回落系统基线；不删除参数定义。</td></tr>
+</tbody>
+</table>
+<p>参数按仓库维度存储：切换顶栏仓库后，本页显示该仓的已保存值；未保存过则显示基线值。因此不同仓库可以有不同调度口径，互不影响。</p>
+<p>生效时机为「下一个调度周期」，不是立即生效。调整分车或交通参数后，正在执行的任务按原参数走完，新任务才用新值——这避免了执行中途规则突变。</p>
+
+<h1 id="section-6">六、字段关联</h1>
+<table>
+<caption>表 6　参数对业务的影响</caption>
+<thead><tr><th style="width:20%">页面</th><th style="width:32%">受影响行为</th><th>关联参数</th></tr></thead>
+<tbody>
+<tr><td>任务池 / 机器人任务</td><td>拆单批次大小、超限分流</td><td>合单开关、单机最大合单数、超限处理</td></tr>
+<tr><td>机器人任务</td><td>挂起点、重试次数、终态口径</td><td>最大重试、重试用尽动作</td></tr>
+<tr><td>中控地图</td><td>预占点位、让行、路径不可达判定</td><td>前方预占、单入口、侵占依据、让行上限</td></tr>
+<tr><td>设备管理</td><td>可接单电量门槛</td><td>低电量剔除 + 充电策略最低接单电量</td></tr>
+<tr><td>调度引擎</td><td>候选集与最终选车</td><td>候选范围、分车规则、就近口径、并列规则</td></tr>
+<tr><td>手动建单 / 接口</td><td>任务能否被接收</td><td>载具来源校验（系统生成或必须已存在）</td></tr>
+</tbody>
+</table>
+<p>一处容易误解：本页「低电量剔除」只决定低于门槛的机器人不进入候选池，真正的门槛值在「智能充电配置」的「最低接单电量」，两边需配合设置。</p>
+
+<h1 id="section-7">七、校验与提示</h1>
+<table>
+<caption>表 7　主要提示</caption>
+<thead><tr><th style="width:30%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>必填项为空</td><td>「调度周期」不能为空</td></tr>
+<tr><td>无变更</td><td>参数没有变更</td></tr>
+<tr><td>保存成功</td><td>已保存并下发 N 项参数，下一调度周期生效</td></tr>
+<tr><td>仅下发确认</td><td>将把「上位机策略」当前 28 项参数下发至 Robot OS，WCS 侧参数不改动。</td></tr>
+<tr><td>仅下发成功</td><td>上位机策略已下发，WCS 侧参数未改动</td></tr>
+<tr><td>恢复基线确认</td><td>恢复后本仓自定义的调度参数将被清除，全部回落到系统基线值，是否继续？</td></tr>
+<tr><td>恢复成功</td><td>已恢复基线值</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-8">八、边界</h1>
+<ul>
+<li>不做多套策略方案切换：一个仓库一套参数，没有「方案 A/B」概念。</li>
+<li>不配置避障：避障由上位机自主执行，本页只下发速度与加减速等运动参数。</li>
+<li>不校验参数的物理合理性（如速度超出机型能力），只做必填与数值校验。</li>
+<li>不提供参数变更审计：只显示最近一次保存的时间与操作人，历史变更需查日志。</li>
+</ul>
+
+</section>
+</body>
+</html>

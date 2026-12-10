@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 自身库配置 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">自身库配置</p>
+  <p class="cover-meta">文档编号：PRD-18　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：设备管理 › 自身库配置</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与结构</a></li>
+    <li><a href="#section-2">二、字段</a></li>
+    <li><a href="#section-3">三、逻辑</a></li>
+    <li><a href="#section-4">四、字段关联</a></li>
+    <li><a href="#section-5">五、校验与提示</a></li>
+    <li><a href="#section-6">六、边界</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与结构</h1>
+<p>自身库是机器人本体的载货位，**按台维护**。同型号多台机器人是各自独立的物理机构，格位必须按台区分；型号只决定布局模板（层 × 每层行 × 每层列）。这一点与早期「按型号配置」的做法不同。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/device-self-slot-list.png" alt="图 1　自身库配置列表页" width="440"></p>
+<p class="fig-cap">图 1　自身库配置列表页</p>
+<table>
+<caption>表 1　区域说明</caption>
+<thead><tr><th style="width:18%">区域</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>筛选区</td><td>型号（仅用于筛选候选机器人）、机器人、关键字。</td></tr>
+<tr><td>工具栏</td><td>批量生成载货位、批量删除。</td></tr>
+<tr><td>表格</td><td>按载货位逐行展示，含机器人、型号、层与层内位置。</td></tr>
+<tr><td>生成弹窗</td><td>选机器人（可多选或 ALL）、填层/行/列、预览生成数量。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 2　列表字段</caption>
+<thead><tr><th style="width:20%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>载货位编码</td><td>规则为「机器人编码-层-行-列」，如 RBT-01-2-1-3。</td></tr>
+<tr><td>机器人 / 型号</td><td>归属机器人与其型号；同一机器人内「层 + 行 + 列」唯一。</td></tr>
+<tr><td>层 / 层内位置</td><td>层号与层内行列，决定取放顺序与臂展可达性。</td></tr>
+<tr><td>锁定规则</td><td>不锁定、取放箱时锁定、常驻锁定。</td></tr>
+<tr><td>备注 / 操作人 / 更新时间</td><td>审计信息。</td></tr>
+<tr><td>操作</td><td>编辑、删除。</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 3　批量生成与新增单个</caption>
+<thead><tr><th style="width:24%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>机器人型号</td><td>筛选候选机器人，不直接参与生成。</td></tr>
+<tr><td>机器人</td><td>可多选；提供 ALL（全部）表示按型号筛选后的全部机器人。</td></tr>
+<tr><td>层数 / 每层行数 / 每层列数</td><td>决定单台的格位布局，三项相乘为每台生成数。</td></tr>
+<tr><td>锁定规则</td><td>整批共用。</td></tr>
+<tr><td>生成预览</td><td>显示将生成的机器人数与总格位数。</td></tr>
+<tr><td>新增单个</td><td>补录单格：机器人、层、层内行、层内列、锁定规则。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、逻辑</h1>
+<p><strong>批量铺满。</strong>为选中的每台机器人各生成一套格位：按层、层内行、层内列三层循环，编码按「机器人-层-行-列」拼接。已存在的相同位置自动跳过，因此可重复执行补齐。</p>
+<p><strong>ALL 的含义。</strong>选 ALL 表示对按型号筛选后的全部机器人一次铺满，不是全仓所有机器人。因此先用型号缩小范围，再点 ALL，是「给某机型所有车配格位」的标准操作。</p>
+<p><strong>清空。</strong>按机器人整体清空，需二次确认。清空前应确保该机器人无在手任务，否则派车容量会临时归零。</p>
+<p><strong>容量口径。</strong>派车时单趟任务上限按该车实际载货位数计算；未配置自身库的车按调度策略基线兜底。因此漏配不会导致派不出去，但会按兜底值算容量。</p>
+<p><strong>锁定规则。</strong>不锁定表示随时可被任务占用；取放箱时锁定表示取放动作期间禁止其他任务占用；常驻锁定表示该位不参与自动分配。</p>
+
+<h1 id="section-4">四、字段关联</h1>
+<table>
+<caption>表 4　关联关系</caption>
+<thead><tr><th style="width:22%">字段</th><th style="width:32%">关联到</th><th>影响</th></tr></thead>
+<tbody>
+<tr><td>机器人编码</td><td>机器人管理（主键关联）</td><td>机器人删除前需确认其格位处理方式。</td></tr>
+<tr><td>型号</td><td>机器人型号（布局模板）</td><td>型号决定层行列的合理取值，不直接生成格位。</td></tr>
+<tr><td>载货位编码</td><td>任务装载与占用判定</td><td>同一机器人内位置唯一，重复会被跳过。</td></tr>
+<tr><td>锁定规则</td><td>调度占用判定</td><td>常驻锁定位不参与分配，降低可用容量。</td></tr>
+<tr><td>层/行/列</td><td>机械臂可达性</td><td>影响取放顺序与是否与上装范围冲突。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-5">五、校验与提示</h1>
+<table>
+<caption>表 5　主要提示</caption>
+<thead><tr><th style="width:30%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>未选机器人</td><td>请至少选择一台机器人，或选 ALL</td></tr>
+<tr><td>层数未填</td><td>请输入层</td></tr>
+<tr><td>行列未填</td><td>请输入层内行 / 请输入层内列</td></tr>
+<tr><td>未选规则</td><td>请选择锁定规则</td></tr>
+<tr><td>生成成功</td><td>已为 N 台生成 M 个载货位</td></tr>
+<tr><td>无新增</td><td>没有新增：K 个位置已存在</td></tr>
+<tr><td>清空确认</td><td>确认清空机器人 RBT-01 的全部载货位？清空后可重新按「层 × 每层分格」批量生成。</td></tr>
+<tr><td>删除确认</td><td>确认删除载货位「RBT-01-2-1-3」？</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-6">六、边界</h1>
+<ul>
+<li>不按型号批量配置：必须选机器人，ALL 也需先经型号筛选。</li>
+<li>不校验格位与机型尺寸的物理匹配，只校验位置唯一。</li>
+<li>不提供格位占用实时视图：占用状态在任务执行中体现，本页只看配置。</li>
+</ul>
+
+</section>
+</body>
+</html>

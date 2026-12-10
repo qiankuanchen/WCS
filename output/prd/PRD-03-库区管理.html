@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 库区管理 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">库区管理</p>
+  <p class="cover-meta">文档编号：PRD-03　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS 轮臂式机器人多机调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：仓库管理 › 库区管理</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面概览</a></li>
+    <li><a href="#section-2">二、字段</a><ol><li><a href="#section-2-1">（一）列表字段</a></li><li><a href="#section-2-4">（二）筛选</a></li><li><a href="#section-2-6">（三）新增 / 编辑表单</a></li></ol></li>
+    <li><a href="#section-3">三、逻辑</a></li>
+    <li><a href="#section-4">四、校验与提示</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面概览</h1>
+<p>库区是仓库与货架之间的中间层，承担库位归属与作业范围划分两项职责。一个仓库下可建多个库区，货架与库位必须挂在库区上，因此库区是建仓流程中继仓库之后的第二个必填节点。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/zone-list.png" alt="图 1　库区管理列表页" width="440"></p>
+<p class="fig-cap">图 1　库区管理列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/zone-dlg.png" alt="图 2　新增库区弹窗" width="400"></p>
+<p class="fig-cap">图 2　新增库区弹窗</p>
+<p>页面标题旁提供帮助入口，说明四条与数据口径相关的规则，见表 1。</p>
+<table>
+<caption>表 1　页面说明</caption>
+<thead><tr><th style="width:22%">项</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>关联链</td><td>仓库 → 库区 → 货架 → 库位，列表中的货架数与库位数为该库区的下挂统计。</td></tr>
+<tr><td>编码规则</td><td>库区编码由人工录入，仅允许字母、数字、短横线与下划线，最长 32 位；新建后不可修改。</td></tr>
+<tr><td>停用与删除守卫</td><td>库区下仍有货架或库位时不允许删除；所属仓库停用后库区随之失效。</td></tr>
+<tr><td>数据范围</td><td>本页只显示顶栏当前仓库下的库区，仓库上下文由顶栏切换。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-2">二、字段</h1>
+<h2 id="section-2-1">（一）列表字段</h2>
+<p>列表共 10 列（不含首列复选框），默认每页 10 条，列顺序与内容见表 2。</p>
+<table>
+<caption>表 2　列表字段</caption>
+<thead><tr><th style="width:15%">字段</th><th style="width:14%">类型</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>库区编码</td><td>文本（32）</td><td>主键，手工录入；编辑时只读。</td></tr>
+<tr><td>库区名称</td><td>文本（64）</td><td>必填，用于业务识别，如「A 区 · 拣选作业区」。</td></tr>
+<tr><td>所属仓库</td><td>文本</td><td>带出所属仓库编码与名称，随顶栏仓库上下文确定。</td></tr>
+<tr><td>货架数</td><td>整数</td><td>该库区下货架总数，右对齐。</td></tr>
+<tr><td>库位数</td><td>整数</td><td>该库区下库位总数，右对齐。</td></tr>
+<tr><td>状态</td><td>枚举</td><td>启用显示绿点，停用显示灰点。</td></tr>
+<tr><td>备注</td><td>文本（255）</td><td>选填，单行省略。</td></tr>
+<tr><td>操作人</td><td>文本</td><td>最后一次操作的操作人。</td></tr>
+<tr><td>更新时间</td><td>时间</td><td>格式 yyyy-MM-dd HH:mm:ss。</td></tr>
+<tr><td>操作</td><td>按钮组</td><td>编辑、启用（停用）、删除三个文字按钮。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-2">（二）筛选</h2>
+<p>筛选区提供状态下拉与关键字输入框两项条件，关键字对库区编码与库区名称做模糊匹配；点击查询回到第 1 页并重新请求，点击重置清空两项条件。</p>
+<h2 id="section-2-3">（三）新增 / 编辑表单</h2>
+<p>表单为单列布局，共 5 个字段，见表 3。编辑态下库区编码与所属仓库均为只读，其余字段与新增一致。</p>
+<table>
+<caption>表 3　新增 / 编辑表单字段</caption>
+<thead><tr><th style="width:16%">字段</th><th style="width:11%">控件</th><th style="width:8%">必填</th><th style="width:16%">默认值</th><th>校验与说明</th></tr></thead>
+<tbody>
+<tr><td>库区编码</td><td>输入框</td><td>是</td><td>空</td><td>仅允许字母、数字、短横线、下划线，最多 32 位，如 ZONE-A01；编辑时禁用。</td></tr>
+<tr><td>库区名称</td><td>输入框</td><td>是</td><td>空</td><td>不超过 64 字，服务端复核。</td></tr>
+<tr><td>所属仓库</td><td>输入框（只读）</td><td>是</td><td>当前仓库</td><td>随顶栏仓库上下文带出，编辑时不可变更。</td></tr>
+<tr><td>状态</td><td>单选组</td><td>是</td><td>启用</td><td>启用 / 停用两项。</td></tr>
+<tr><td>备注</td><td>输入框</td><td>否</td><td>空</td><td>不超过 255 字。</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-3">三、逻辑</h1>
+<p><strong>查询与排序。</strong>两项筛选条件按与关系组合，进入页面默认加载第 1 页、每页 10 条；排序为创建时间倒序，创建时间相同时按库区编码倒序，因此新建库区始终排在最前。</p>
+<p><strong>新增。</strong>库区编码为必填项，由人工录入，服务端校验字符集、长度与唯一性；编码重复时返回业务错误。所属仓库随顶栏上下文带出，不需要选择。提交成功后关闭弹窗、提示「库区已创建」并刷新列表，新记录出现在首行。</p>
+<p><strong>编辑。</strong>库区编码与所属仓库不可修改，可改名称、状态与备注。若在表单内把状态改为停用，服务端仍执行与行内停用相同的守卫。</p>
+<p><strong>启用与停用。</strong>走行内按钮。停用前弹出二次确认；若所属仓库已停用，服务端拒绝并提示「所属仓库已停用，无需单独停用库区」；状态未发生变化时不发起请求。</p>
+<p><strong>删除。</strong>二次确认后调用删除接口，服务端按两级顺序校验：先查该库区下货架数，大于零时提示「库区 X 下仍有 N 个货架，禁止删除」；再查库位数，大于零时提示「库区 X 下仍有 N 个库位，禁止删除」。两级均通过才物理删除，删除当前页最后一条时自动回退一页。</p>
+<p><strong>与上下游的关系。</strong>本页不提供跳转货架或库位的入口，货架维护在「库位与货架 › 货架管理」，库位维护在「库位与货架 › 库位管理」；删除库区前须先清空两者的下挂数据。</p>
+
+<h1 id="section-4">四、校验与提示</h1>
+<p>前端拦截库区编码与名称两项必填，字符集与长度由前端先行校验、服务端复核；主要提示文案见表 4。</p>
+<table>
+<caption>表 4　校验与提示</caption>
+<thead><tr><th style="width:26%">场景</th><th>提示文案</th></tr></thead>
+<tbody>
+<tr><td>编码为空</td><td>请输入库区编码</td></tr>
+<tr><td>编码格式错误</td><td>编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位</td></tr>
+<tr><td>名称为空</td><td>请输入库区名称</td></tr>
+<tr><td>名称过长</td><td>库区名称最多 64 位</td></tr>
+<tr><td>编码重复</td><td>库区编码 ZONE-A01 已存在</td></tr>
+<tr><td>所属仓库不存在</td><td>仓库 WH-04 不存在</td></tr>
+<tr><td>停用被拒</td><td>所属仓库已停用，无需单独停用库区</td></tr>
+<tr><td>删除被拒（有货架）</td><td>该库区下仍有 N 个货架、N 个库位，请先清空后再删除</td></tr>
+<tr><td>删除被拒（有库位）</td><td>库区 ZONE-A01 下仍有 N 个库位，禁止删除</td></tr>
+<tr><td>删除确认</td><td>确认删除库区「A 区 · 拣选作业区」？</td></tr>
+</tbody>
+</table>
+
+</section>
+</body>
+</html>

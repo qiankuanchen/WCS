@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>产品需求文档 · 智能充电配置 V1.0</title>
+<style>
+:root{
+  --fs-cover-title:30pt; --fs-cover-sub:15pt; --fs-h1:17pt; --fs-h2:14pt; --fs-h3:12.5pt;
+  --fs-body:12pt; --fs-table:10.5pt; --fs-caption:10pt;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-body:"SimSun","宋体",serif;
+  --lh-body:1.75; --lh-heading:1.4; --fw-bold:700; --fw-normal:400;
+  --color-primary:#1E5EFF; --color-text:#1D2129; --color-muted:#5C6570;
+  --color-border:#C9D2DE; --color-th:#EEF3FC; --color-callout-bg:#F2F5FF;
+  --spacing-paragraph:0.55em; --spacing-section:1.8em; --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+}
+@page{ margin:2.4cm 2.2cm; @bottom-center{ content: counter(page); } }
+@page cover{ @bottom-center{ content: none; } }
+section[role="cover"]{ page: cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto;
+  font-family:var(--ff-body); font-size:var(--fs-body); color:var(--color-text); line-height:var(--lh-body); }
+p{ text-indent:2em; margin:var(--spacing-paragraph) 0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); line-height:var(--lh-heading); margin:var(--spacing-section) 0 var(--spacing-block) 0; text-indent:0; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+h3{ font-family:var(--ff-heading); font-size:var(--fs-h3); font-weight:var(--fw-bold); color:var(--color-text); line-height:var(--lh-heading); margin:var(--spacing-block) 0 var(--spacing-paragraph) 0; text-indent:0; }
+table{ width:100%; border-collapse:collapse; margin:var(--spacing-block) 0; font-family:var(--ff-body); font-size:var(--fs-table); }
+th{ background:var(--color-th); border:0.5pt solid var(--color-border); padding:5pt 6pt; text-align:left; font-weight:var(--fw-bold); color:var(--color-text); }
+td{ border:0.5pt solid var(--color-border); padding:5pt 6pt; vertical-align:top; color:var(--color-text); }
+caption{ caption-side:top; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); padding-bottom:3pt; }
+ul,ol{ margin:var(--spacing-paragraph) 0; padding-left:1.6em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:2pt 0; }
+.cover-title{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); line-height:1.3; margin:0 0 6pt 0; }
+.cover-sub{ text-indent:0; text-align:left; font-family:var(--ff-heading); font-size:var(--fs-cover-sub); color:var(--color-text); margin:0 0 18pt 0; }
+.cover-meta{ text-indent:0; text-align:left; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); margin:2pt 0; }
+.toc-title{ text-indent:0; font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-text); margin:0 0 12pt 0; }
+.toc-list, .toc-list ol, .toc-list ul{ list-style:none; padding-left:0; margin:0; }
+.toc-list li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:2; }
+.toc-list ol{ padding-left:1.6em; }
+.fig-cap{ text-indent:0; text-align:center; font-family:var(--ff-heading); font-size:var(--fs-caption); color:var(--color-muted); margin:2pt 0 10pt 0; }
+.fig{ text-indent:0; text-align:center; margin:8pt 0 2pt 0; }
+.note{ text-indent:0; font-family:var(--ff-body); font-size:var(--fs-table); color:var(--color-muted); }
+</style>
+</head>
+<body>
+<section role="cover">
+  <p class="cover-sub">产品需求文档</p>
+  <p class="cover-title">智能充电配置</p>
+  <p class="cover-meta">文档编号：PRD-U1　　版本：V1.0</p>
+  <p class="cover-meta">所属产品：WCS机器人调度系统</p>
+  <p class="cover-meta">编制：陈钱宽　　日期：2026-12-09</p>
+  <p class="cover-meta">适用范围：策略配置库 › 智能充电配置</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">一、页面定位与接口</a></li>
+    <li><a href="#section-2">二、字段</a><ol><li><a href="#section-2-2">（一）适用范围</a></li></ol></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、页面定位与接口</h1>
+<p>充电策略按**机器人**维护：一个机型下可以有多条规则，但同一台机器人同时只能命中一条启用中的规则。这个口径比早期「按机型一条」更细，允许同一机型的不同车走不同参数（例如新车的触发线更高）。</p>
+<p>规则的生效优先级分三层：**指定机器人的规则 > 具体机型规则 > 全部机型兜底**。前一层命中后，后一层对它不再生效。</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/policy-charge-list.png" alt="图 1　智能充电配置列表页" width="440"></p>
+<p class="fig-cap">图 1　智能充电配置列表页</p>
+<p class="fig"><img src="D:/WorkBuddy生成文件/spaces/2026_11_24_15-14-27/交付包/PRD-V1.0-陈钱宽/img/policy-charge-dlg.png" alt="图 2　新增充电策略弹窗" width="430"></p>
+<p class="fig-cap">图 2　新增充电策略弹窗</p>
+<p>系统预置三条规则：CHG-RUL-001（QC-A 标准）、CHG-RUL-002（QC-B 快充）、CHG-RUL-007（全部机型兜底）。三条的基线统一为：触发 40%、目标 95%、最低接单 30%、时长上限 200 min、闲时触发电量 60%、回充重试 3 次。</p>
+
+<h1 id="section-2">二、字段</h1>
+<table>
+<caption>表 1　列表字段</caption>
+<thead><tr><th style="width:18%">字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>规则编码</td><td>形如 CHG-RUL-0xx。可自定义（字母 / 数字 / - / _，2~32 位），留空自动生成；同仓库内不可重复。</td></tr>
+<tr><td>规则名称</td><td>业务称谓，超长省略。</td></tr>
+<tr><td>适用机型</td><td>机型编码；「全部机型」为兜底规则。</td></tr>
+<tr><td>适用机器人</td><td>该规则作用的机器人编号。为空时显示「该机型全部机器人」。</td></tr>
+<tr><td>触发 → 目标</td><td>合写展示，如 ≤40% → 95%。</td></tr>
+<tr><td>最低接单</td><td>低于该电量不再接新任务。</td></tr>
+<tr><td>闲时充电</td><td>合写展示开关状态与参数，如「60% · 空闲 30 min」。</td></tr>
+<tr><td>强制回充</td><td>低电量强制回充的电量阈值，如 ≤20%。</td></tr>
+<tr><td>紧急交换充电</td><td>合写展示两个阈值，如「<10% 且对方高 10%」。</td></tr>
+<tr><td>充电前卸货</td><td>开启 / 关闭。</td></tr>
+<tr><td>生效时段</td><td>全天、12:00–13:30、22:00–06:00、08:00–20:00。</td></tr>
+<tr><td>状态 / 更新时间 / 操作</td><td>启用停用、最近修改时刻；行内提供编辑、启用（停用）、删除。</td></tr>
+</tbody>
+</table>
+<h2 id="section-2-1">（一）适用范围</h2>
+
+</section>
+</body>
+</html>
