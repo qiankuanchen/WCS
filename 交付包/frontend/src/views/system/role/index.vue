@@ -155,8 +155,8 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-button @click="load">查询</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openCreate">新增角色</el-button>
-          <el-button type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
+          <el-button v-perm="'BTN:P19:CREATE'" type="primary" @click="openCreate">新增角色</el-button>
+          <el-button v-perm="'BTN:P19:DELETE'" type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
             批量删除{{ selectedCount ? `（${selectedCount}）` : '' }}
           </el-button>
         </div>
@@ -195,9 +195,9 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         </el-table-column>
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <span class="op-link" @click="openEdit(row)">编辑</span>
+            <span class="op-link" v-perm="'BTN:P19:EDIT'" @click="openEdit(row)">编辑</span>
             <span class="op-divider">|</span>
-            <span class="op-link" @click="remove(row)">删除</span>
+            <span class="op-link" v-perm="'BTN:P19:DELETE'" @click="remove(row)">删除</span>
           </template>
         </el-table-column>
       </el-table>

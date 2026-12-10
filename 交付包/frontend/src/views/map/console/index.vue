@@ -10,6 +10,7 @@ import { modelsToText, textToModels, useMapEditor } from './useMapEditor'
 import { mapConsoleApi } from '@/api/map'
 import { robotApi } from '@/api/robot'
 import { robotModelApi } from '@/api/robotModel'
+import { pileTypeApi } from '@/api/model'
 import brandLogo from '@/assets/brand-logo.png'
 import { taskStatsApi } from '@/api/task'
 import { MAP_LINE_HEADINGS, MAP_POINT_TYPES, MAP_POINT_TYPE_DESC, MAP_ZONE_TYPES } from '@/types/domain'
@@ -41,7 +42,7 @@ const {
   onPointClick, onLineClick, onZoneClick,
   submitPoint, submitZone, removePoint, removeLine, removeZone, save,
   addReverseLine, reverseLine, openBatchLines, submitBatchLines, applyBatchAttrs,
-  removeSelectedPoints, clearMulti, closeCtx
+  removeSelectedPoints, duplicatePoints, movePoints, clearMulti, closeCtx
 } = useMapEditor({
   layout,
   dirty,
@@ -69,7 +70,13 @@ const {
   },
   closePanel: () => {
     panel.value = null
-  }
+  },
+  clearFocus: () => {
+    const had = !!focus.value
+    focus.value = null
+    return had
+  },
+  hasSelection: () => !!selection.value
 })
 
 /* ---------------- 画布尺寸换算（父级拿原生元素） ---------------- */
@@ -230,15 +237,111 @@ async function exitEdit() {
   mode.value = 'select'
 }
 
-const newPointType = ref<string>(MAP_POINT_TYPES[0])
-const newZoneType = ref<string>(MAP_ZONE_TYPES[0])
 const offset = reactive({ dx: 0, dy: 0 })
 const shortcutVisible = ref(false)
 
+/** 图层词条点击形成的高亮焦点，与「勾选是否显示」是两件事：显示照旧，高亮只做视觉强调 */
+const focus = ref<{ kind: 'zone' | 'pointType' | 'lineDir'; key: string } | null>(null)
+function toggleFocus(kind: 'zone' | 'pointType' | 'lineDir', key: string) {
+  focus.value = focus.value?.kind === kind && focus.value.key === key ? null : { kind, key }
+}
+const isFocused = (kind: string, key: string) => focus.value?.kind === kind && focus.value?.key === key
+
+/* ---------------- 充电桩类型（基础数据） ----------------
+   新增 / 编辑充电桩点位时必选；数据来自 t_pile_type，不在这里维护。 */
+const pileTypes = ref<{ code: string; name: string }[]>([])
+async function loadPileTypes() {
+  try {
+    const list = await pileTypeApi.list({ status: '启用' })
+    pileTypes.value = (list || []).map((p) => ({ code: p.code, name: p.name || p.code }))
+  } catch {
+    pileTypes.value = []
+  }
+}
+
+/** 工具条只切模式：再点一次当前按钮即退出回到选择态（工具栏不放「选择」按钮，保持干净） */
 function switchMode(key: (typeof modes)[number]['key']) {
-  setMode(key, pan)
-  if (key === 'point') pointDialog.pointType = newPointType.value
-  if (key === 'zone') zoneDialog.zoneType = newZoneType.value
+  setMode(mode.value === key ? 'select' : key, pan)
+}
+
+/** 「更多」菜单：偏移 / 比例 / 快捷键，低频工具收进弹窗，工具条保持精简 */
+const toolDialog = reactive({ visible: false, kind: 'offset' as 'offset' | 'scale' | 'canvas' })
+
+/** 框选后批量移动：与单点偏移共用一套 dX / dY 输入 */
+const moveDialog = reactive({ visible: false, dx: 0, dy: 0, count: 0 })
+
+function openMoveDialog() {
+  if (!multiPoints.value.length) {
+    ElMessage.warning('请先框选要移动的点位')
+    return
+  }
+  moveDialog.dx = 0
+  moveDialog.dy = 0
+  moveDialog.count = multiPoints.value.length
+  moveDialog.visible = true
+  closeCtx()
+}
+
+function submitMove() {
+  const dx = Number(moveDialog.dx) || 0
+  const dy = Number(moveDialog.dy) || 0
+  if (!dx && !dy) {
+    ElMessage.info('请输入偏移量 dX / dY')
+    return
+  }
+  movePoints([...multiPoints.value], dx, dy)
+  moveDialog.visible = false
+}
+
+function onToolCommand(cmd: string) {
+  if (cmd === 'offset') {
+    if (!selPoint.value) {
+      ElMessage.info('请先选中一个点位')
+      return
+    }
+    offset.dx = 0
+    offset.dy = 0
+    toolDialog.kind = 'offset'
+    toolDialog.visible = true
+    return
+  }
+  if (cmd === 'scale') {
+    toolDialog.kind = 'scale'
+    toolDialog.visible = true
+    return
+  }
+  if (cmd === 'canvas') {
+    canvasDialog.w = canvasW.value
+    canvasDialog.h = canvasH.value
+    toolDialog.kind = 'canvas'
+    toolDialog.visible = true
+    return
+  }
+  shortcutVisible.value = true
+}
+
+/** 画布尺寸设置：改完立刻作用于画布，点「保存」才落库 */
+const canvasDialog = reactive({ w: 1100, h: 780 })
+
+function applyCanvasSize() {
+  const w = Math.round(Number(canvasDialog.w) || 0)
+  const h = Math.round(Number(canvasDialog.h) || 0)
+  if (w < 200 || w > 20000 || h < 200 || h > 20000) {
+    ElMessage.warning('画布宽高需在 200 ~ 20000 之间')
+    return
+  }
+  // 收窄时不能把已有图元裁到画布外：至少要容纳现有内容
+  const maxX = Math.max(0, ...layout.zones.map((z) => z.x + z.w), ...layout.points.map((p) => p.x))
+  const maxY = Math.max(0, ...layout.zones.map((z) => z.y + z.h), ...layout.points.map((p) => p.y))
+  if (w < maxX || h < maxY) {
+    ElMessage.warning(`画布不能小于现有内容范围（至少 ${Math.ceil(maxX)} × ${Math.ceil(maxY)}），请先移开超出的图元`)
+    return
+  }
+  canvasW.value = w
+  canvasH.value = h
+  dirty.value = true
+  toolDialog.visible = false
+  ElMessage.success(`画布已调整为 ${w} × ${h}，保存后生效`)
 }
 
 /** 原型「选区 · 偏移」：对选中点位按 dX / dY 平移 */
@@ -263,48 +366,12 @@ function applyOffset() {
   ElMessage.success(`点位 ${p.code} 已偏移 ${dx}, ${dy}`)
 }
 
-/** 原型「选区 · 复制」：复制选中点位 */
-function duplicateSelected() {
-  const p = selPoint.value
-  if (!p) {
-    ElMessage.info('请先选中一个点位')
-    return
-  }
-  const used = new Set(layout.points.map((x) => x.code))
-  let code = 'p' + Math.random().toString(36).slice(2, 6)
-  while (used.has(code)) code = 'p' + Math.random().toString(36).slice(2, 6)
-  pushHistory()
-  layout.points.push({
-    ...p,
-    id: undefined,
-    code,
-    x: Math.min(canvasW.value, p.x + 24),
-    y: Math.min(canvasH.value, p.y + 24),
-    boundLocCode: undefined,
-    boundLocCount: 0,
-    taskNo: undefined
-  })
-  dirty.value = true
-  ElMessage.success('点位已复制，保存后生效')
-}
-
-/** 原型「选区 · 删除」：按当前选中类型删 */
+/** 删除当前选中对象：用于 Delete 快捷键（工具条不再放删除按钮，批量删除走框选菜单） */
 function deleteSelected() {
   if (selPoint.value) return void removePoint(selPoint.value)
   if (selLine.value) return void removeLine(selLine.value)
   if (selZone.value) return void removeZone(selZone.value)
   ElMessage.info('请先选中点位 / 线边 / 区域')
-}
-
-/** 原型「按选区连线」：把选中点位当作线边起点 */
-function linkFromSelection() {
-  if (!selPoint.value) {
-    ElMessage.info('请先选中作为起点的点位')
-    return
-  }
-  linkFrom.value = selPoint.value.code
-  setMode('line', pan)
-  ElMessage.info(`已选起点 ${selPoint.value.code}，请点击终点点位`)
 }
 
 async function handleSave() {
@@ -374,10 +441,12 @@ const robotStats = computed(() => {
   ]
 })
 /** 图层分组展开态：区域 / 点位两组默认收起，进图层先看汇总数 */
-const groupOpen = reactive({ zone: false, point: false })
+const groupOpen = reactive({ zone: false, point: false, line: false })
 const zoneGroupOpen = reactive<Record<string, boolean>>({})
 const hiddenZones = ref<string[]>([])
 const hiddenPointTypes = ref<string[]>([])
+/** 线边按方向筛掉的类别：双向 / 单向 / 禁行 */
+const hiddenLineDirs = ref<string[]>([])
 
 const zoneTree = computed(() =>
   MAP_ZONE_TYPES.map((t) => ({ type: t as string, items: layout.zones.filter((z) => z.zoneType === t) })).filter(
@@ -421,6 +490,27 @@ function togglePointType(type: string) {
   hiddenPointTypes.value = isTypeOn(type)
     ? [...hiddenPointTypes.value, type]
     : hiddenPointTypes.value.filter((t) => t !== type)
+}
+
+/* ---------------- 线边按方向筛选 ----------------
+   双向 = forwardOn 且 backwardOn；单向 = 只通一个方向；禁行 = 两个方向都关。
+   与图层其它项一致：勾选控制显示，点词条只看该类的高亮。 */
+const lineDirRows = computed(() => {
+  const lines = layout.lines
+  const both = lines.filter((l) => l.forwardOn && l.backwardOn).length
+  const single = lines.filter((l) => !!l.forwardOn !== !!l.backwardOn).length
+  const blocked = lines.filter((l) => !l.forwardOn && !l.backwardOn).length
+  return [
+    { key: '双向', n: both, cls: 'lg-double' },
+    { key: '单向', n: single, cls: 'lg-single' },
+    { key: '禁行', n: blocked, cls: 'lg-blocked' }
+  ].filter((r) => r.n > 0)
+})
+const isDirOn = (dir: string) => !hiddenLineDirs.value.includes(dir)
+function toggleLineDir(dir: string) {
+  hiddenLineDirs.value = isDirOn(dir)
+    ? [...hiddenLineDirs.value, dir]
+    : hiddenLineDirs.value.filter((d) => d !== dir)
 }
 
 /* 分组总开关：直接读原生 checkbox 的选中态 */
@@ -479,19 +569,15 @@ watch(selection, () => {
   pickTarget.value = false
 })
 
-/** 线边图例：只列出当前布局中实际存在的通行类型（含各自条数），无数据的类型不显示 */
-const lineLegend = computed(() => {
-  const lines = layout.lines
-  const both = lines.filter((l) => l.forwardOn && l.backwardOn).length
-  const single = lines.filter((l) => !!l.forwardOn !== !!l.backwardOn).length
-  const blocked = lines.filter((l) => !l.forwardOn && !l.backwardOn).length
-  const all = [
-    { key: 'double', label: '双向', n: both, cls: 'lg-double' },
-    { key: 'single', label: '单向', n: single, cls: 'lg-single' },
-    { key: 'blocked', label: '禁行', n: blocked, cls: 'lg-blocked' }
-  ]
-  return all.filter((g) => g.n > 0)
-})
+/** 线边图例：与图层面板的方向统计同源，只列出当前布局中实际存在的通行类型 */
+const lineLegend = computed(() =>
+  lineDirRows.value.map((r) => ({
+    key: r.key,
+    label: r.key,
+    n: r.n,
+    cls: r.cls === 'lg-double' ? 'lg-double' : r.cls === 'lg-single' ? 'lg-single' : 'lg-blocked'
+  }))
+)
 
 /** 线边通行方向文案（有向边，用真实点位编码标注方向） */
 function lineDirText(l: MapConsoleLine) {
@@ -833,15 +919,6 @@ async function submitDispatch() {
   }
 }
 
-/** 编辑工具条「选区」显示 */
-const selLabel = computed(() => {
-  if (selPoint.value) return `点位 ${selPoint.value.code}`
-  if (selLine.value) return `线边 ${selLine.value.lineCode}`
-  if (selZone.value) return `区域 ${selZone.value.code}`
-  if (selRobot.value) return `机器人 ${selRobot.value.code}`
-  return '未选中'
-})
-
 /** 编辑工具条右侧操作提示，随模式变化 */
 const editHint = computed(() => {
   if (mode.value === 'point') return '点击地图空白处落点'
@@ -900,6 +977,44 @@ async function onPileOnlineChange(v: string | number | boolean) {
   } finally {
     pileSwitching.value = false
   }
+}
+
+/** 充电桩类型：编辑态下直接改，跟其它布局字段一样需要保存布局才落库 */
+function setPointPileType(p: MapConsolePoint, code: string) {
+  if (!editing.value) {
+    ElMessage.info('进入编辑态后才能修改充电桩类型')
+    return
+  }
+  pushHistory()
+  p.pileType = code
+  const hit = pileTypes.value.find((t) => t.code === code)
+  p.pileTypeName = hit?.name
+  dirty.value = true
+}
+
+/** 点位名称：编辑态可直接改；留空则回落到点位编码（编码由系统生成，名称可自定义） */
+function setPointName(p: MapConsolePoint, name: string) {
+  if (!editing.value) {
+    ElMessage.info('进入编辑态后才能修改点位名称')
+    return
+  }
+  p.name = name.trim() ? name.trim() : p.code
+  dirty.value = true
+}
+
+/** 点位类型：编辑态可切换；改成非充电桩时清掉充电桩类型，避免留下不适用的值 */
+function setPointType(p: MapConsolePoint, type: string) {
+  if (!editing.value) {
+    ElMessage.info('进入编辑态后才能修改点位类型')
+    return
+  }
+  if (p.pointType === type) return
+  p.pointType = type
+  if (type !== '充电桩') {
+    p.pileType = undefined
+    p.pileTypeName = undefined
+  }
+  dirty.value = true
 }
 
 /** 机器人任务状态配色：完成=绿，执行/搬运=蓝，异常/挂起=红，其余=灰 */
@@ -1042,12 +1157,22 @@ function onKeydown(ev: KeyboardEvent) {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
 
   if (ev.key === 'Escape') {
-    panel.value = null
+    // Esc 逐层退：先退出放点 / 连线 / 画区模式，再清高亮与选区，最后收面板
+    if (mode.value !== 'select') {
+      setMode('select', pan)
+      return
+    }
+    const hadFocus = !!focus.value
+    focus.value = null
     searchOpen.value = false
     cancelLink()
     closeCtx()
+    const hadMulti = multiPoints.value.length > 0
     multiPoints.value = []
+    const hadSel = !!selection.value
     clearSelection()
+    if (hadFocus || hadMulti || hadSel) return
+    panel.value = null
     return
   }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
@@ -1075,6 +1200,7 @@ function onKeydown(ev: KeyboardEvent) {
 onMounted(async () => {
   const qMap = route.query.map
 
+  loadPileTypes()
   await load()
 
   if (qMap) {
@@ -1146,69 +1272,41 @@ onUnmounted(() => {
     </div>
 
     <div class="card mc-card">
-      <!-- 编辑工具条：默认不出现，点右侧「编辑」后才展示 -->
+      <!-- 编辑工具条：默认不出现，点右侧「编辑」后才展示。
+           只保留功能按钮，类型等参数一律在弹窗里选，工具栏保持干净；
+           复制、移动、删除、连线、建区域等批量动作统一走右键框选菜单。 -->
       <div v-if="editing" class="edtbar">
         <span class="eg">
-          <span class="elab">新增</span>
-          <select v-model="newPointType" class="ein-sel" @change="pointDialog.pointType = newPointType">
-            <option v-for="t in MAP_POINT_TYPES" :key="t" :value="t">{{ t }}</option>
-          </select>
           <button class="eb" :class="{ on: mode === 'point' }" @click="switchMode('point')">＋ 点位</button>
-          <select v-model="linkDir" class="ein-sel" title="手动连线的方向：顺向=起点→终点，反向=终点→起点">
-            <option value="双向">连线：双向</option>
-            <option value="顺向">连线：顺向（起点→终点）</option>
-            <option value="反向">连线：反向（终点→起点）</option>
-          </select>
           <button class="eb" :class="{ on: mode === 'line' }" @click="switchMode('line')">＋ 线边</button>
-          <select v-model="newZoneType" class="ein-sel" @change="zoneDialog.zoneType = newZoneType">
-            <option v-for="t in MAP_ZONE_TYPES" :key="t" :value="t">{{ t }}</option>
-          </select>
           <button class="eb" :class="{ on: mode === 'zone' }" @click="switchMode('zone')">＋ 区域</button>
-          <button class="eb danger" :disabled="!selZone" @click="selZone && removeZone(selZone)">－ 区域</button>
         </span>
 
         <span class="esep" />
 
         <span class="eg">
-          <span class="elab">选区</span>
-          <span class="ehint sel" :class="{ mono: !!selection }">{{ selLabel }}</span>
-          <span class="elab">偏移</span>
-          <input v-model.number="offset.dx" class="ein" placeholder="dX" />
-          <input v-model.number="offset.dy" class="ein" placeholder="dY" />
-          <button class="eb" :disabled="!selPoint" @click="applyOffset">应用</button>
-        </span>
-
-        <span class="esep" />
-
-        <span class="eg">
-          <span class="elab">比例</span>
-          <input v-model.number="scaleInput" class="ein" style="width: 66px" placeholder="px/m" />
-          <span class="ehint">px/m</span>
-          <button class="eb" :disabled="scaleSaving || !scaleInput" @click="saveScale">应用</button>
-        </span>
-
-        <span class="esep" />
-
-        <span class="eg">
-          <span class="ehint">右键拖拽框选点位 → 就地弹出功能菜单</span>
-        </span>
-
-        <span class="esep" />
-
-        <span class="eg">
-          <button class="eb" :disabled="!selPoint" @click="duplicateSelected">复制</button>
-          <button class="eb danger" :disabled="!selection" @click="deleteSelected">删除</button>
-          <button class="eb" :disabled="!selPoint" @click="linkFromSelection">按选区连线</button>
-          <span class="esep" />
           <button class="eb" :disabled="!history.stack.length" @click="undo">撤销</button>
           <button class="eb" :disabled="!history.redo.length" @click="redo">重做</button>
+          <el-dropdown trigger="click" @command="onToolCommand">
+            <button class="eb">更多 ▾</button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item v-perm="'BTN:P14:EDIT'" command="canvas">地图尺寸（{{ canvasW }} × {{ canvasH }}）…</el-dropdown-item>
+                <el-dropdown-item v-perm="'BTN:P14:EDIT'" command="scale">地图比例（px/m）…</el-dropdown-item>
+                <el-dropdown-item v-perm="'BTN:P14:EDIT'" command="offset">偏移选中点位…</el-dropdown-item>
+                <el-dropdown-item command="shortcut" divided>快捷键说明</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </span>
 
         <span class="egrow" />
 
+        <span class="ehint">
+          <template v-if="mode === 'select'">右键拖拽框选点位 → 就地弹出批量操作</template>
+          <template v-else>{{ editHint }}</template>
+        </span>
         <span v-if="dirty" class="ehint warn">有未保存改动</span>
-        <span class="ehint">{{ editHint }}</span>
-        <button class="eb help" title="快捷键" @click="shortcutVisible = true">?</button>
         <button class="eb primary" :disabled="!dirty || saving" @click="handleSave">保存</button>
       </div>
 
@@ -1227,6 +1325,8 @@ onUnmounted(() => {
             :layers="layers"
             :hidden-zones="hiddenZones"
             :hidden-point-types="hiddenPointTypes"
+            :hidden-line-dirs="hiddenLineDirs"
+            :focus="focus"
             :selection="selection"
             :multi-points="multiPoints"
             :zoom="zoom"
@@ -1299,6 +1399,16 @@ onUnmounted(() => {
               <span class="ci-ico">⚙</span>
               批量设置线边参数
               <em>{{ ctxMenu.lineCodes.length ? `${ctxMenu.lineCodes.length} 条` : '无线边' }}</em>
+            </button>
+            <button class="ctx-i" :disabled="!multiPoints.length" @click="duplicatePoints(multiPoints)">
+              <span class="ci-ico">⧉</span>
+              复制选区内点位
+              <em>{{ multiPoints.length ? `${multiPoints.length} 个` : '未选中' }}</em>
+            </button>
+            <button class="ctx-i" :disabled="!multiPoints.length" @click="openMoveDialog">
+              <span class="ci-ico">✥</span>
+              移动选区内点位
+              <em>{{ multiPoints.length ? `${multiPoints.length} 个` : '未选中' }}</em>
             </button>
             <i class="ctx-sep" />
             <button class="ctx-i danger" :disabled="!multiPoints.length" @click="removeSelectedPoints">
@@ -1500,6 +1610,10 @@ onUnmounted(() => {
               <span class="mp-x" @click="panel = null">×</span>
             </div>
             <div class="mp-bd">
+              <div v-if="focus" class="lg-hint">
+                已高亮：<b>{{ focus.key }}</b>
+                <span class="lg-hint-tip">点击画布空白处恢复</span>
+              </div>
               <div class="lg">
                 <div class="lg-hd" @click="groupOpen.zone = !groupOpen.zone">
                   <i class="cv" :class="{ open: groupOpen.zone }" />
@@ -1523,21 +1637,43 @@ onUnmounted(() => {
                       <span class="cn">{{ zoneGroupState(g.type).on }}/{{ g.items.length }}</span>
                     </div>
                     <div v-show="zoneGroupOpen[g.type] === true" class="lg-bd">
-                      <label v-for="z in g.items" :key="z.code" class="li">
+                      <label
+                        v-for="z in g.items" :key="z.code"
+                        class="li li-focus"
+                        :class="{ on: isFocused('zone', z.code) }"
+                      >
                         <input type="checkbox" :checked="!hiddenZones.includes(z.code)" @change="toggleZone(z.code)" />
-                        <span class="nm">{{ z.code }} · {{ z.name }}</span>
+                        <span class="nm" @click.prevent="toggleFocus('zone', z.code)">{{ z.code }} · {{ z.name }}</span>
                       </label>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <label class="lg-hd">
-                <span class="cv placeholder" />
-                <input type="checkbox" :checked="layers.line" @change="onLineAll" />
-                <span class="nm">线边 / 巷道中心线</span>
-                <span class="cn">{{ layout.lines.length }}</span>
-              </label>
+              <div class="lg">
+                <div class="lg-hd" @click="groupOpen.line = !groupOpen.line">
+                  <i class="cv" :class="{ open: groupOpen.line }" />
+                  <input type="checkbox" :checked="layers.line" @change="onLineAll" @click.stop />
+                  <span class="nm">线边 / 巷道中心线</span>
+                  <span class="cn">{{ layout.lines.length }}</span>
+                </div>
+                <div v-show="groupOpen.line" class="lg-bd">
+                  <div v-for="d in lineDirRows" :key="d.key" class="li li-focus" :class="{ on: isFocused('lineDir', d.key) }">
+                    <input
+                      type="checkbox"
+                      :checked="isDirOn(d.key)"
+                      :disabled="!layers.line"
+                      @change="toggleLineDir(d.key)"
+                      @click.stop
+                    />
+                    <svg viewBox="0 0 34 8" width="26" height="8" class="li-ic">
+                      <line x1="1" y1="4" x2="33" y2="4" :class="d.cls" />
+                    </svg>
+                    <span class="nm" @click.prevent="toggleFocus('lineDir', d.key)">{{ d.key }}</span>
+                    <span class="cn">{{ d.n }}</span>
+                  </div>
+                </div>
+              </div>
 
               <div class="lg">
                 <div class="lg-hd" @click="groupOpen.point = !groupOpen.point">
@@ -1547,7 +1683,11 @@ onUnmounted(() => {
                   <span class="cn">{{ pointVisible }}/{{ layout.points.length }}</span>
                 </div>
                 <div v-show="groupOpen.point" class="lg-bd">
-                  <label v-for="g in pointTree" :key="g.type" class="li">
+                  <label
+                    v-for="g in pointTree" :key="g.type"
+                    class="li li-focus"
+                    :class="{ on: isFocused('pointType', g.type) }"
+                  >
                     <input
                       type="checkbox"
                       :checked="!hiddenPointTypes.includes(g.type)"
@@ -1557,7 +1697,7 @@ onUnmounted(() => {
                     <svg width="14" height="14" viewBox="-11 -11 22 22" class="li-ic">
                       <PointGlyph :type="g.type" />
                     </svg>
-                    <span class="nm">{{ g.type }}</span>
+                    <span class="nm" @click.prevent="toggleFocus('pointType', g.type)">{{ g.type }}</span>
                     <span class="cn">{{ g.items.length }}</span>
                   </label>
                 </div>
@@ -1652,9 +1792,46 @@ onUnmounted(() => {
           <el-descriptions :column="1" border size="small">
             <el-descriptions-item label="点位编码">
               <span class="mono">{{ selPoint.code }}</span>
+              <span class="sub" style="margin-left: 6px">系统生成</span>
             </el-descriptions-item>
-            <el-descriptions-item label="名称">{{ selPoint.name || '—' }}</el-descriptions-item>
-            <el-descriptions-item label="类型">{{ selPoint.pointType }}</el-descriptions-item>
+            <el-descriptions-item label="名称">
+              <!-- 名称默认与编码一致，可直接改；清空即回落到编码 -->
+              <el-input
+                v-if="editing"
+                :model-value="selPoint.name"
+                size="small"
+                maxlength="64"
+                placeholder="留空则与点位编码一致"
+                @update:model-value="(v: string) => setPointName(selPoint!, v)"
+              />
+              <span v-else>{{ selPoint.name || selPoint.code }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="类型">
+              <!-- 类型可在编辑态切换；切到非充电桩会清空充电桩类型 -->
+              <el-select
+                v-if="editing"
+                :model-value="selPoint.pointType"
+                size="small"
+                style="width: 100%"
+                @update:model-value="(v: string) => setPointType(selPoint!, v)"
+              >
+                <el-option v-for="t in MAP_POINT_TYPES" :key="t" :label="t" :value="t" />
+              </el-select>
+              <span v-else>{{ selPoint.pointType }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item v-if="selPoint.pointType === '充电桩'" label="充电桩类型">
+              <el-select
+                v-if="editing"
+                :model-value="selPoint.pileType || ''"
+                placeholder="请选择"
+                size="small"
+                style="width: 100%"
+                @update:model-value="(v: string) => setPointPileType(selPoint!, v)"
+              >
+                <el-option v-for="p in pileTypes" :key="p.code" :label="`${p.name}（${p.code}）`" :value="p.code" />
+              </el-select>
+              <span v-else>{{ selPoint.pileTypeName || selPoint.pileType || '未设置' }}</span>
+            </el-descriptions-item>
             <el-descriptions-item label="坐标">{{ selPoint.x }} , {{ selPoint.y }}</el-descriptions-item>
             <el-descriptions-item label="所属区域">{{ selPoint.zone || '—' }}</el-descriptions-item>
             <el-descriptions-item label="占用状态">
@@ -1766,7 +1943,7 @@ onUnmounted(() => {
             <el-button size="small" :disabled="!selRobot.pointCode" @click="focusRobotPoint(selRobot)">
               所在点位
             </el-button>
-            <el-button size="small" type="primary" plain @click="activeTab = 'dispatch'">手动调度</el-button>
+            <el-button v-perm="'BTN:P14:EDIT'" size="small" type="primary" plain @click="activeTab = 'dispatch'">手动调度</el-button>
           </div>
 
           <div class="dr-ops dr-ops-cmd">
@@ -1891,6 +2068,7 @@ onUnmounted(() => {
           </div>
 
           <el-button
+            v-perm="'BTN:P14:EDIT'"
             type="primary"
             size="small"
             style="width: 100%; margin-top: 8px"
@@ -2001,8 +2179,8 @@ onUnmounted(() => {
 
           <div class="dr-opt">
             <span class="dr-opt-k">反方向</span>
-            <el-button size="small" :disabled="!editing" @click="reverseLine(selLine)">反转方向</el-button>
-            <el-button size="small" :disabled="!editing" @click="addReverseLine(selLine)">生成反向线边</el-button>
+            <el-button v-perm="'BTN:P14:EDIT'" size="small" :disabled="!editing" @click="reverseLine(selLine)">反转方向</el-button>
+            <el-button v-perm="'BTN:P14:EDIT'" size="small" :disabled="!editing" @click="addReverseLine(selLine)">生成反向线边</el-button>
           </div>
           <p class="dr-tip">
             线边编码与起点/终点由建边时确定，不可在此修改；其余参数（通行方向、正/反向车头朝向、正/反向允许机型）均可改，
@@ -2039,7 +2217,7 @@ onUnmounted(() => {
               inactive-text="正常"
               @change="onDisabledChange"
             />
-            <el-button type="danger" plain size="small" :disabled="!editing" @click="removePoint(selPoint)">
+            <el-button v-perm="'BTN:P14:EDIT'" type="danger" plain size="small" :disabled="!editing" @click="removePoint(selPoint)">
               删除点位
             </el-button>
           </template>
@@ -2047,7 +2225,7 @@ onUnmounted(() => {
           <template v-else-if="selLine">
             <span class="dr-foot-tip">通行方向在编辑态可改</span>
             <span class="dr-foot-gap" />
-            <el-button type="danger" plain size="small" :disabled="!editing" @click="removeLine(selLine)">
+            <el-button v-perm="'BTN:P14:EDIT'" type="danger" plain size="small" :disabled="!editing" @click="removeLine(selLine)">
               删除线边
             </el-button>
           </template>
@@ -2058,6 +2236,7 @@ onUnmounted(() => {
             </el-button>
             <span class="dr-foot-gap" />
             <el-button
+              v-perm="'BTN:P14:EDIT'"
               type="danger"
               plain
               size="small"
@@ -2071,16 +2250,23 @@ onUnmounted(() => {
       </template>
     </el-drawer>
 
-    <!-- 新增点位 -->
+    <!-- 新增点位：类型在弹窗里选，工具条只负责进入放点模式 -->
     <el-dialog v-model="pointDialog.visible" title="新增点位" width="420px" destroy-on-close>
       <el-form label-width="90px">
-        <el-form-item label="名称" required>
-          <el-input v-model="pointDialog.name" placeholder="如 拣选位 A-12" />
-        </el-form-item>
-        <el-form-item label="类型">
+        <el-form-item label="类型" required>
           <el-select v-model="pointDialog.pointType" style="width: 100%">
-            <el-option v-for="t in ['库位点', '充电桩', '等待点', '交接点', '工作站', '电梯口', '禁行点', '路径点']" :key="t" :label="t" :value="t" />
+            <el-option v-for="t in MAP_POINT_TYPES" :key="t" :label="t" :value="t" />
           </el-select>
+        </el-form-item>
+        <el-form-item label="名称">
+          <el-input v-model="pointDialog.name" placeholder="留空则与点位编码一致，之后可改" maxlength="64" />
+        </el-form-item>
+        <!-- 充电桩类型：仅「充电桩」点位需要，取值来自基础数据，这里只做选择 -->
+        <el-form-item v-if="pointDialog.pointType === '充电桩'" label="充电桩类型" required>
+          <el-select v-model="pointDialog.pileType" placeholder="请选择充电桩类型" style="width: 100%">
+            <el-option v-for="p in pileTypes" :key="p.code" :label="`${p.name}（${p.code}）`" :value="p.code" />
+          </el-select>
+          <div class="dlg-hint">取自「基础数据 → 充电桩类型」，需新增类型请到该页面维护。</div>
         </el-form-item>
         <el-form-item label="所属区域">
           <el-input v-model="pointDialog.zone" placeholder="可留空" />
@@ -2091,7 +2277,7 @@ onUnmounted(() => {
       </el-form>
       <template #footer>
         <el-button @click="pointDialog.visible = false">取消</el-button>
-        <el-button type="primary" @click="submitPoint">添加</el-button>
+        <el-button v-perm="'BTN:P14:EDIT'" type="primary" @click="submitPoint">添加</el-button>
       </template>
     </el-dialog>
 
@@ -2117,7 +2303,7 @@ onUnmounted(() => {
       </el-form>
       <template #footer>
         <el-button @click="zoneDialog.visible = false">取消</el-button>
-        <el-button type="primary" @click="submitZone">添加</el-button>
+        <el-button v-perm="'BTN:P14:EDIT'" type="primary" @click="submitZone">添加</el-button>
       </template>
     </el-dialog>
 
@@ -2206,7 +2392,7 @@ onUnmounted(() => {
       </el-form>
       <template #footer>
         <el-button @click="batchDialog.visible = false">取消</el-button>
-        <el-button type="primary" @click="submitBatchLines">生成线边</el-button>
+        <el-button v-perm="'BTN:P14:EDIT'" type="primary" @click="submitBatchLines">生成线边</el-button>
       </template>
     </el-dialog>
 
@@ -2269,7 +2455,103 @@ onUnmounted(() => {
       </el-form>
       <template #footer>
         <el-button @click="attrDialog.visible = false">取消</el-button>
-        <el-button type="primary" @click="submitAttrs">应用</el-button>
+        <el-button v-perm="'BTN:P14:EDIT'" type="primary" @click="submitAttrs">应用</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 工具条「更多」：地图尺寸 / 比例 / 偏移，低频参数收进弹窗 -->
+    <el-dialog
+      v-model="toolDialog.visible"
+      :title="
+        toolDialog.kind === 'offset' ? '偏移选中点位' : toolDialog.kind === 'canvas' ? '地图尺寸' : '地图比例'
+      "
+      width="380px"
+      destroy-on-close
+    >
+      <el-form v-if="toolDialog.kind === 'canvas'" label-width="80px">
+        <el-form-item label="画布宽">
+          <div class="num-row">
+            <el-input v-model.number="canvasDialog.w" placeholder="宽" />
+            <span class="unit">px</span>
+          </div>
+        </el-form-item>
+        <el-form-item label="画布高">
+          <div class="num-row">
+            <el-input v-model.number="canvasDialog.h" placeholder="高" />
+            <span class="unit">px</span>
+          </div>
+        </el-form-item>
+        <div class="dlg-hint" style="padding-left: 80px">
+          当前 {{ canvasW }} × {{ canvasH }}。点位坐标超过画布就会跑到可视范围外，可按需放大；
+          不能小于现有图元范围（宽高需 200 ~ 20000）。
+        </div>
+      </el-form>
+      <el-form v-else-if="toolDialog.kind === 'offset'" label-width="80px">
+        <el-form-item label="偏移量">
+          <div class="num-row">
+            <el-input v-model.number="offset.dx" placeholder="dX" />
+            <span class="unit">px</span>
+            <el-input v-model.number="offset.dy" placeholder="dY" />
+            <span class="unit">px</span>
+          </div>
+        </el-form-item>
+        <div class="dlg-hint" style="padding-left: 80px">
+          当前点位 <span class="mono">{{ selPoint?.code || '—' }}</span>，正数向右 / 向下。
+        </div>
+      </el-form>
+      <el-form v-else label-width="80px">
+        <el-form-item label="比例">
+          <div class="num-row">
+            <el-input v-model.number="scaleInput" placeholder="px/m" />
+            <span class="unit">px/m</span>
+          </div>
+        </el-form-item>
+        <div class="dlg-hint" style="padding-left: 80px">地图画布上 1 米对应的像素数，影响距离与路径长度的换算。</div>
+      </el-form>
+      <template #footer>
+        <el-button @click="toolDialog.visible = false">取消</el-button>
+        <el-button
+          v-perm="'BTN:P14:EDIT'"
+          type="primary"
+          :loading="toolDialog.kind === 'scale' && scaleSaving"
+          :disabled="
+            toolDialog.kind === 'canvas'
+              ? !canvasDialog.w || !canvasDialog.h
+              : toolDialog.kind === 'scale'
+                ? scaleSaving || !scaleInput
+                : !selPoint
+          "
+          @click="
+            toolDialog.kind === 'canvas'
+              ? applyCanvasSize()
+              : toolDialog.kind === 'offset'
+                ? applyOffset()
+                : saveScale()
+          "
+        >
+          应用
+        </el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 批量移动选区内点位 -->
+    <el-dialog v-model="moveDialog.visible" title="移动选区内点位" width="380px" destroy-on-close>
+      <el-form label-width="80px">
+        <el-form-item label="偏移量">
+          <div class="num-row">
+            <el-input v-model.number="moveDialog.dx" placeholder="dX" />
+            <span class="unit">px</span>
+            <el-input v-model.number="moveDialog.dy" placeholder="dY" />
+            <span class="unit">px</span>
+          </div>
+        </el-form-item>
+        <div class="dlg-hint" style="padding-left: 80px">
+          本次将移动 <b>{{ moveDialog.count }}</b> 个点位，正数向右 / 向下；超界会自动夹在画布内。
+        </div>
+      </el-form>
+      <template #footer>
+        <el-button @click="moveDialog.visible = false">取消</el-button>
+        <el-button v-perm="'BTN:P14:EDIT'" type="primary" @click="submitMove">应用</el-button>
       </template>
     </el-dialog>
 
@@ -2506,13 +2788,13 @@ onUnmounted(() => {
 .mc-rail-btn:hover { background: #f2f6ff; color: #1e5eff; }
 .mc-rail-btn.on { background: #e8f0ff; color: #1e5eff; }
 
-/* 汇总浮层 */
+/* 汇总浮层：底部预留缩放条的高度，展开较多分组时自身滚动，不压到左下角功能栏 */
 .mc-panel {
   position: absolute;
   left: 54px;
   top: 10px;
   width: 246px;
-  max-height: calc(100% - 20px);
+  max-height: calc(100% - 72px);
   display: flex;
   flex-direction: column;
   background: #fff;
@@ -2520,6 +2802,7 @@ onUnmounted(() => {
   border-radius: 8px;
   box-shadow: 0 6px 20px rgba(15, 30, 60, 0.12);
   z-index: 5;
+  overflow: hidden;
 }
 .mp-hd {
   flex: none;
@@ -2625,6 +2908,26 @@ onUnmounted(() => {
 .li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .li .cn { font-size: 11px; color: #a9b0bc; }
 .li-ic { flex: none; }
+/* 词条高亮态：与「勾选显示」互不影响，点词条只做视觉聚焦 */
+.li-focus.on { background: #fff7e8; }
+.li-focus.on .nm { color: #d25f00; font-weight: 600; }
+.li-focus .nm:hover { color: #1e5eff; text-decoration: underline; }
+.lg-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #fff7e8;
+  font-size: 11.5px;
+  color: #b25c00;
+}
+.lg-hint-tip {
+  margin-left: auto;
+  font-size: 11px;
+  color: #c78b4a;
+}
 
 /* 图标对照 */
 .mc-panel-icon { width: 262px; }
@@ -2825,6 +3128,12 @@ onUnmounted(() => {
 .ehint { font-size: 11.5px; color: #86909c; }
 .ehint.sel { color: #1d2129; }
 .ehint.warn { color: #ff7d00; }
+/* 工具条「更多」：按钮贴着下拉触发器，保持与其它工具按钮同一尺寸口径 */
+.eg :deep(.el-dropdown) { line-height: 1; }
+/* 弹窗内「数值 + 单位」一行 */
+.num-row { display: flex; align-items: center; gap: 6px; width: 100%; }
+.num-row :deep(.el-input) { flex: 1; min-width: 0; }
+.unit { flex: none; font-size: 12px; color: #86909c; white-space: nowrap; }
 
 /* 画布容器：吃掉卡片剩余高度，不再用视口高度硬算 */
 .canvas-wrap {
@@ -2838,7 +3147,7 @@ onUnmounted(() => {
 .mrail { position: absolute; left: 12px; top: 12px; z-index: 14; display: flex; flex-direction: column; gap: 6px; }
 /* 编辑态左上被「编辑中」浮条占用，操作条与面板整体下移 */
 .canvas-wrap.editing .mrail { top: 52px; }
-.canvas-wrap.editing .mc-panel { top: 52px; max-height: calc(100% - 66px); }
+.canvas-wrap.editing .mc-panel { top: 52px; max-height: calc(100% - 114px); }
 .rb {
   position: relative; width: 34px; height: 34px;
   display: flex; align-items: center; justify-content: center;
@@ -2982,9 +3291,9 @@ onUnmounted(() => {
 }
 .editbadge .ea:hover { background: rgba(255, 255, 255, 0.35); }
 
-/* 缩放条 */
+/* 缩放条：层级高于左侧浮层，任何情况下都不会被图层 / 消息面板盖住 */
 .zoombar {
-  position: absolute; left: 12px; bottom: 12px; z-index: 13;
+  position: absolute; left: 12px; bottom: 12px; z-index: 20;
   display: flex; align-items: center; gap: 2px; padding: 2px;
   border: 1px solid #e5e6eb; border-radius: 6px; background: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);

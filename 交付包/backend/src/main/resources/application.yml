@@ -28,6 +28,9 @@ spring:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: Asia/Shanghai
     default-property-inclusion: non_null
+    deserialization:
+      # 整数型参数收到小数直接报错，不做静默截断（如电量 40.5 不能变成 40）
+      accept-float-as-int: false
   servlet:
     multipart:
       # 地图文件导入：与弹窗提示「单文件不超过 50 MB」一致
@@ -47,7 +50,9 @@ spring:
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 走 slf4j 而不是直接 StdOut：SQL 日志受 logging.level 控制，
+    # 否则 1 秒轮询会把每条查询连参数带结果打进 stdout，日志一天涨到 GB 级
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
   global-config:
     db-config:
       id-type: auto
@@ -55,6 +60,9 @@ mybatis-plus:
 logging:
   level:
     com.qingcang.wcs: DEBUG
+    # 逐条 SQL 与会话日志只在排查时临时开，常态关闭避免刷盘
+    com.qingcang.wcs.mapper: WARN
+    org.mybatis: WARN
 
 # ---------- 业务配置 ----------
 wcs:

@@ -17,7 +17,7 @@ public class ApiLog {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
     private LocalDateTime apiTime;
-    /** 下发（WCS→上游）/ 上报（上游→WCS） */
+    /** 上报（WCS→上游，如任务回报）/ 下发（上游→WCS，如任务下发指令） */
     private String direction;
     /** 接口类型：任务回报 / 任务下发 / 状态上报 */
     private String apiType;

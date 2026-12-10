@@ -307,8 +307,8 @@ onMounted(async () => {
     <div class="card">
       <div class="entry-bar">
         <div class="entry-left">
-          <el-button type="primary" @click="openImport">Excel 导入生成任务</el-button>
-          <el-button @click="openSingle">手工逐条建单</el-button>
+          <el-button v-perm="'BTN:P02:IMPORT'" type="primary" @click="openImport">Excel 导入生成任务</el-button>
+          <el-button v-perm="'BTN:P02:CREATE'" @click="openSingle">手工逐条建单</el-button>
         </div>
         <span class="sub">导入会生成建单批次；手工建单直接入池，不产生批次</span>
       </div>
@@ -372,8 +372,8 @@ onMounted(async () => {
           <template v-if="imported?.batchNo">已生成批次 <span class="mono">{{ imported.batchNo }}</span></template>
         </span>
         <el-button @click="importDialog = false">取消</el-button>
-        <el-button :loading="checking" @click="checkImport">提交校验</el-button>
-        <el-button type="primary" :loading="importing" :disabled="!validated" @click="confirmImport">
+        <el-button v-perm="'BTN:P02:CREATE'" :loading="checking" @click="checkImport">提交校验</el-button>
+        <el-button v-perm="'BTN:P02:CREATE'" type="primary" :loading="importing" :disabled="!validated" @click="confirmImport">
           生成任务
         </el-button>
       </template>
@@ -474,7 +474,7 @@ onMounted(async () => {
       </div>
       <template #footer>
         <el-button @click="singleDialog = false">取消</el-button>
-        <el-button type="primary" :loading="singleBusy" @click="createSingle">生成任务</el-button>
+        <el-button v-perm="'BTN:P02:CREATE'" type="primary" :loading="singleBusy" @click="createSingle">生成任务</el-button>
       </template>
     </el-dialog>
 

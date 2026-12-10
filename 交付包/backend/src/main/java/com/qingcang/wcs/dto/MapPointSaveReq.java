@@ -11,9 +11,11 @@ public class MapPointSaveReq {
     @NotNull(message = "所属地图版本不能为空")
     private Long mapVersionId;
 
-    /** 6 位字母数字码，绑定点位时以该编码为准 */
-    @NotBlank(message = "点位编码不能为空")
-    @Pattern(regexp = "^[A-Za-z0-9_-]{1,32}$", message = "点位编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位")
+    /**
+     * 点位编码：由系统生成，调用方不必填。
+     * 留空时新建会自动生成 6 位随机码，编辑则沿用原编码。
+     */
+    @Pattern(regexp = "^([A-Za-z0-9_-]{1,32})?$", message = "点位编码只能包含字母 / 数字 / 短横线 / 下划线，最多 32 位")
     private String code;
 
     @Size(max = 64, message = "点位名称不超过 64 字")
@@ -33,4 +35,8 @@ public class MapPointSaveReq {
 
     private Boolean offline;
     private Boolean fault;
+
+    /** 仅充电桩：充电桩类型编码 → t_pile_type.code；留空 = 未设置 */
+    @Size(max = 32, message = "充电桩类型编码不超过 32 字")
+    private String pileType;
 }

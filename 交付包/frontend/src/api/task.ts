@@ -70,10 +70,10 @@ export const importBatchApi = {
 export const robotTaskApi = {
   page: (q: RobotTaskQuery) => http.get<PageResult<RobotTaskVO>>('/robot-tasks', { ...q }),
 
-  /** 状态动作：挂起 / 恢复 / 重派（带 robotCode）/ 人工完成 / 取消 / 异常 */
+  /** 状态动作：挂起 / 恢复 / 重派（带 robotCode）/ 人工完成 / 人工取消 / 异常；人工收尾需先挂起 */
   act: (id: number, body: RobotTaskActionReq) => http.patch<void>(`/robot-tasks/${id}`, body),
 
-  /** 批量动作：挂起 / 恢复 / 人工完成 / 人工取消，逐条独立处理 */
+  /** 批量动作：挂起 / 恢复 / 人工完成 / 人工取消（两者仅对已挂起生效），逐条独立处理 */
   batchAct: (body: { ids: number[]; status: string; remark?: string }) =>
     http.post<{
       total: number

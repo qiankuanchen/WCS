@@ -71,6 +71,10 @@ public class MapConsoleVO {
         private Boolean offline;
         /** 仅充电桩：人工标记故障 */
         private Boolean fault;
+        /** 仅充电桩：充电桩类型编码 → t_pile_type.code，空 = 未设置 */
+        private String pileType;
+        /** 仅充电桩：充电桩类型名称，便于详情直接展示 */
+        private String pileTypeName;
         /** 绑定库位（一个点位可被多个库位共用，这里给首个） */
         private String boundLocCode;
         private Integer boundLocCount;

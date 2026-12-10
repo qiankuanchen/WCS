@@ -154,8 +154,8 @@ onMounted(async () => {
         <span class="cfg-label">保留天数</span>
         <el-input v-model.number="config.keepDays" maxlength="4" style="width: 90px" :disabled="!config.enabled" />
         <span class="sub">天（0 表示不清理）</span>
-        <el-button type="primary" :loading="savingConfig" @click="saveConfig">保存配置</el-button>
-        <el-button :loading="generating" @click="generateNow">立即生成</el-button>
+        <el-button v-perm="'BTN:P32:EDIT'" type="primary" :loading="savingConfig" @click="saveConfig">保存配置</el-button>
+        <el-button v-perm="'BTN:P32:CREATE'" :loading="generating" @click="generateNow">立即生成</el-button>
       </div>
       <div class="cfg-tip sub">
         当前：{{ config.enabled ? `每天 ${config.generateTime} 自动生成一份` : '未启用自动生成，仅支持手动生成' }}
@@ -198,9 +198,9 @@ onMounted(async () => {
         <el-table-column prop="operator" label="操作人" width="110" />
         <el-table-column label="操作" width="140" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="download(row)">下载</el-button>
+            <el-button v-perm="'BTN:P32:EXPORT'" link type="primary" @click="download(row)">下载</el-button>
             <span class="op-divider">|</span>
-            <el-button link type="danger" @click="remove(row)">删除</el-button>
+            <el-button v-perm="'BTN:P32:DELETE'" link type="danger" @click="remove(row)">删除</el-button>
           </template>
         </el-table-column>
         <template #empty>

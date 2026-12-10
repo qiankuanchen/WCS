@@ -11,17 +11,21 @@ import com.qingcang.wcs.dto.MapPointVO;
 import com.qingcang.wcs.entity.Location;
 import com.qingcang.wcs.entity.MapPoint;
 import com.qingcang.wcs.entity.MapVersion;
+import com.qingcang.wcs.entity.PileType;
 import com.qingcang.wcs.mapper.LocationMapper;
 import com.qingcang.wcs.mapper.MapPointMapper;
 import com.qingcang.wcs.mapper.MapVersionMapper;
+import com.qingcang.wcs.mapper.PileTypeMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,6 +35,7 @@ public class MapPointService {
     private final MapPointMapper mapPointMapper;
     private final MapVersionMapper mapVersionMapper;
     private final LocationMapper locationMapper;
+    private final PileTypeMapper pileTypeMapper;
 
     public PageResult<MapPointVO> page(String warehouseCode, Long versionId, String pointType, String state,
                                        String keyword, long page, long size) {
@@ -110,6 +115,7 @@ public class MapPointService {
             vo.setDisabled(mp.getDisabled());
             vo.setOffline(mp.getOffline());
             vo.setFault(mp.getFault());
+            vo.setPileType(mp.getPileType());
             MapVersion v = versionMap.get(mp.getMapVersionId());
             if (v != null) {
                 vo.setWarehouseCode(v.getWarehouseCode());
@@ -130,16 +136,19 @@ public class MapPointService {
         if (v == null) {
             throw BizException.of(ErrCode.MAP_VERSION_NOT_FOUND, "地图版本 " + req.getMapVersionId() + " 不存在");
         }
+        // 点位编码由系统生成：调用方带了就用（兼容导入），没带就自动生成，不对用户暴露填写
+        String code = StringUtils.hasText(req.getCode()) ? req.getCode().trim()
+                : generatePointCode(req.getMapVersionId());
         Long dup = mapPointMapper.selectCount(new LambdaQueryWrapper<MapPoint>()
                 .eq(MapPoint::getMapVersionId, req.getMapVersionId())
-                .eq(MapPoint::getCode, req.getCode()));
+                .eq(MapPoint::getCode, code));
         if (dup != null && dup > 0) {
             throw BizException.of(ErrCode.POINT_CODE_EXISTS,
-                    "版本 " + v.getVersionNo() + " 下点位 " + req.getCode() + " 已存在");
+                    "版本 " + v.getVersionNo() + " 下点位 " + code + " 已存在");
         }
         MapPoint mp = new MapPoint();
         mp.setMapVersionId(req.getMapVersionId());
-        mp.setCode(req.getCode().trim());
+        mp.setCode(code);
         mp.setName(req.getName());
         mp.setPointType(req.getPointType());
         mp.setX(req.getX());
@@ -149,8 +158,52 @@ public class MapPointService {
         mp.setDisabled(!"启用".equals(mp.getState()));
         mp.setOffline(req.getOffline() == null ? Boolean.FALSE : req.getOffline());
         mp.setFault(req.getFault() == null ? Boolean.FALSE : req.getFault());
+        mp.setPileType(checkPileType(req.getPointType(), req.getPileType()));
         mapPointMapper.insert(mp);
         return detail(mp.getId());
+    }
+
+    /**
+     * 点位编码自动生成：6 位字母数字随机码，与中控地图放点口径一致。
+     * 同版本内保证不重复，最多重试 500 次，兜底用时间戳。
+     */
+    private String generatePointCode(Long versionId) {
+        Set<String> used = mapPointMapper.selectList(new LambdaQueryWrapper<MapPoint>()
+                        .eq(MapPoint::getMapVersionId, versionId)
+                        .select(MapPoint::getCode))
+                .stream().map(MapPoint::getCode).collect(Collectors.toSet());
+        String alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
+        java.util.Random rnd = new java.util.Random();
+        for (int i = 0; i < 500; i++) {
+            StringBuilder sb = new StringBuilder("p");
+            for (int j = 0; j < 5; j++) {
+                sb.append(alphabet.charAt(rnd.nextInt(alphabet.length())));
+            }
+            String code = sb.toString();
+            if (!used.contains(code)) {
+                return code;
+            }
+        }
+        return "p" + Long.toString(System.currentTimeMillis(), 36);
+    }
+
+    /**
+     * 充电桩类型校验：只有「充电桩」点位才允许填，且必须填。
+     * 其余点位类型一律置空，避免脏数据；类型编码必须存在于基础数据的充电桩类型里。
+     */
+    private String checkPileType(String pointType, String pileType) {
+        if (!"充电桩".equals(pointType)) {
+            return null;
+        }
+        if (!StringUtils.hasText(pileType)) {
+            throw BizException.of(ErrCode.PARAM_INVALID, "充电桩点位必须选择充电桩类型");
+        }
+        String code = pileType.trim();
+        PileType pt = pileTypeMapper.selectById(code);
+        if (pt == null) {
+            throw BizException.of(ErrCode.PARAM_INVALID, "充电桩类型 " + code + " 不存在，请到基础数据维护");
+        }
+        return code;
     }
 
     @Transactional
@@ -159,30 +212,34 @@ public class MapPointService {
         if (mapVersionMapper.selectById(req.getMapVersionId()) == null) {
             throw BizException.of(ErrCode.MAP_VERSION_NOT_FOUND, "地图版本 " + req.getMapVersionId() + " 不存在");
         }
+        // 编码由系统维护：请求没带就沿用原值，避免编辑时被清空
+        String code = StringUtils.hasText(req.getCode()) ? req.getCode().trim() : mp.getCode();
         Long dup = mapPointMapper.selectCount(new LambdaQueryWrapper<MapPoint>()
                 .eq(MapPoint::getMapVersionId, req.getMapVersionId())
-                .eq(MapPoint::getCode, req.getCode())
+                .eq(MapPoint::getCode, code)
                 .ne(MapPoint::getId, id));
         if (dup != null && dup > 0) {
-            throw BizException.of(ErrCode.POINT_CODE_EXISTS, "同版本下点位编码 " + req.getCode() + " 已存在");
+            throw BizException.of(ErrCode.POINT_CODE_EXISTS, "同版本下点位编码 " + code + " 已存在");
         }
         boolean wasBound = locationMapper.selectCount(new LambdaQueryWrapper<Location>()
                 .eq(Location::getPointCode, mp.getCode())) > 0;
-        if (wasBound && !mp.getCode().equals(req.getCode())) {
+        if (wasBound && !mp.getCode().equals(code)) {
             throw BizException.of(ErrCode.PARAM_INVALID, "点位已绑定库位，编码不可修改");
         }
 
         mapPointMapper.update(null, new LambdaUpdateWrapper<MapPoint>()
                 .eq(MapPoint::getId, id)
                 .set(MapPoint::getMapVersionId, req.getMapVersionId())
-                .set(MapPoint::getCode, req.getCode().trim())
+                .set(MapPoint::getCode, code)
                 .set(MapPoint::getName, req.getName())
                 .set(MapPoint::getPointType, req.getPointType())
                 .set(MapPoint::getX, req.getX())
                 .set(MapPoint::getY, req.getY())
                 .set(MapPoint::getZone, req.getZone())
-                .set(MapPoint::getOffline, req.getOffline())
-                .set(MapPoint::getFault, req.getFault())
+                .set(MapPoint::getPileType, checkPileType(req.getPointType(), req.getPileType()))
+                // offline / fault 是非空列：请求没带就保持原值，不能直接写 null
+                .set(req.getOffline() != null, MapPoint::getOffline, req.getOffline())
+                .set(req.getFault() != null, MapPoint::getFault, req.getFault())
                 .set(req.getState() != null, MapPoint::getState, req.getState())
                 .set(req.getState() != null, MapPoint::getDisabled, !"启用".equals(req.getState())));
         return detail(id);
@@ -228,6 +285,7 @@ public class MapPointService {
         vo.setDisabled(mp.getDisabled());
         vo.setOffline(mp.getOffline());
         vo.setFault(mp.getFault());
+        vo.setPileType(mp.getPileType());
         MapVersion v = mapVersionMapper.selectById(mp.getMapVersionId());
         if (v != null) {
             vo.setWarehouseCode(v.getWarehouseCode());

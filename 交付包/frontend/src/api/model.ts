@@ -2,7 +2,7 @@ import { http } from './http'
 import type { BatchDeleteResult } from '@/composables/useBatchDelete'
 import type { PileType, PileTypeSaveReq, ShelfModel, ShelfModelSaveReq } from '@/types/domain'
 
-/** 型号配置：货架型号是货架层/列/层高的默认值来源；充电桩型号是桩规格的来源 */
+/** 型号配置：货架型号是货架层/列/层高的默认值来源；充电桩类型是桩规格的来源 */
 export const shelfModelApi = {
   list: (params?: { keyword?: string; status?: string }) => http.get<ShelfModel[]>('/shelf-models', params),
   create: (body: ShelfModelSaveReq) => http.post<ShelfModel>('/shelf-models', body),

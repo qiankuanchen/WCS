@@ -25,6 +25,8 @@ public class MapPoint {
     private Boolean offline;
     /** 仅充电桩：人工标记故障 */
     private Boolean fault;
+    /** 仅充电桩：充电桩类型编码 → t_pile_type.code，空 = 未设置 */
+    private String pileType;
     private String attrsJson;
 
     /** 展示坐标（原点左下，Y 向上）；非表字段，避免 MyBatis-Plus 当列映射 */

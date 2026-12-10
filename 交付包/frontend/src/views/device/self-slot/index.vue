@@ -332,8 +332,8 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-button @click="reset">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openGenerate">批量生成载货位</el-button>
-          <el-button type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
+          <el-button v-perm="'BTN:P05:CREATE'" type="primary" @click="openGenerate">批量生成载货位</el-button>
+          <el-button v-perm="'BTN:P05:DELETE'" type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
             批量删除{{ selectedCount ? `（${selectedCount}）` : '' }}
           </el-button>
         </div>
@@ -377,9 +377,9 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         </el-table-column>
         <el-table-column label="操作" width="130" fixed="right">
           <template #default="{ row }">
-            <span class="op-link" @click="openEdit(row)">编辑</span>
+            <span class="op-link" v-perm="'BTN:P05:EDIT'" @click="openEdit(row)">编辑</span>
             <span class="op-divider">|</span>
-            <span class="op-link danger" @click="remove(row)">删除</span>
+            <span class="op-link danger" v-perm="'BTN:P05:DELETE'" @click="remove(row)">删除</span>
           </template>
         </el-table-column>
       </el-table>
@@ -478,7 +478,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
       </div>
       <template #footer>
         <el-button @click="genDialog.visible = false">取消</el-button>
-        <el-button type="primary" :loading="genSaving" :disabled="!genForm.robotCodes.length" @click="submitGenerate">
+        <el-button v-perm="'BTN:P05:CREATE'" type="primary" :loading="genSaving" :disabled="!genForm.robotCodes.length" @click="submitGenerate">
           开始生成
         </el-button>
       </template>

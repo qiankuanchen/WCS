@@ -245,8 +245,8 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-button @click="reset">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openGenerate">批量生成载具</el-button>
-          <el-button type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
+          <el-button v-perm="'BTN:P07:CREATE'" type="primary" @click="openGenerate">批量生成载具</el-button>
+          <el-button v-perm="'BTN:P07:DELETE'" type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
             批量删除{{ selectedCount ? `（${selectedCount}）` : '' }}
           </el-button>
         </div>
@@ -285,11 +285,11 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         </el-table-column>
         <el-table-column label="操作" width="170" fixed="right">
           <template #default="{ row }">
-            <a class="op-link" @click="openEdit(row)">编辑</a>
+            <a class="op-link" v-perm="'BTN:P07:EDIT'" @click="openEdit(row)">编辑</a>
             <span class="op-divider">|</span>
-            <a class="op-link" @click="toggleEnabled(row)">{{ row.enabled === '启用' ? '停用' : '启用' }}</a>
+            <a class="op-link" v-perm="'BTN:P07:TOGGLE'" @click="toggleEnabled(row)">{{ row.enabled === '启用' ? '停用' : '启用' }}</a>
             <span class="op-divider">|</span>
-            <a class="op-link danger" @click="remove(row)">删除</a>
+            <a class="op-link danger" v-perm="'BTN:P07:DELETE'" @click="remove(row)">删除</a>
           </template>
         </el-table-column>
       </el-table>
@@ -353,7 +353,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
 
       <template #footer>
         <el-button @click="genDialog.visible = false">取消</el-button>
-        <el-button type="primary" :loading="genSaving" :disabled="seqOverflow" @click="submitGenerate">
+        <el-button v-perm="'BTN:P07:CREATE'" type="primary" :loading="genSaving" :disabled="seqOverflow" @click="submitGenerate">
           开始生成
         </el-button>
       </template>

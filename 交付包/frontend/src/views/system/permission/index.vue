@@ -257,7 +257,7 @@ onMounted(load)
               当前角色：{{ activeRole?.name }}（{{ activeRole?.code }}）· 菜单 {{ menuCount }} 项 · 按钮 {{ btnCount }} 项
             </span>
             <el-button :disabled="isBuiltin" @click="reset">还原</el-button>
-            <el-button type="primary" :disabled="isBuiltin" :loading="saving" @click="save">保存权限</el-button>
+            <el-button v-perm="'BTN:P20:EDIT'" type="primary" :disabled="isBuiltin" :loading="saving" @click="save">保存权限</el-button>
           </div>
         </section>
       </div>

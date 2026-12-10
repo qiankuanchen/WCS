@@ -20,6 +20,10 @@ interface EditorCtx {
   closeDrawer: () => void
   /** 点击画布空白处时顺带收起左侧浮层（消息 / 图层 / 图标 / 机器人 / 任务） */
   closePanel?: () => void
+  /** 清除图层词条高亮；返回清理前是否确实有高亮 */
+  clearFocus?: () => boolean
+  /** 当前是否选中了点位 / 线边 / 区域 / 机器人 */
+  hasSelection?: () => boolean
 }
 
 /** 批量建线边：可抽成标准参数的都放这里，单条差异参数（如个别线边的车头）生成后再单改 */
@@ -55,11 +59,15 @@ export function useMapEditor(ctx: EditorCtx) {
   const { layout, dirty, editing, mode, canvasW, canvasH, toMap, pushHistory } = ctx
 
   const pointDialog = reactive({
-    visible: false, x: 0, y: 0, name: '', pointType: '路径点', zone: ''
+    visible: false, x: 0, y: 0, name: '', pointType: '路径点', zone: '', pileType: ''
   })
+  /** 记住上一次落点的类型，连续放同类点位时少点一次 */
+  const lastPointType = ref('路径点')
   const zoneDialog = reactive({
     visible: false, x: 0, y: 0, w: 0, h: 0, name: '', zoneType: '巷道'
   })
+  /** 记住上一次画的区域类型 */
+  const lastZoneType = ref('巷道')
   const linkFrom = ref<string | null>(null)
   const zoneDraft = reactive({ visible: false, x: 0, y: 0, w: 0, h: 0 })
 
@@ -214,13 +222,16 @@ export function useMapEditor(ctx: EditorCtx) {
       return
     }
     zoneDraft.visible = false
+    // 单击（没真的拖出矩形）只是误触，静默忽略；拖出了但太小才提示
+    const dragged = zoneDraft.w > 2 || zoneDraft.h > 2
+    if (!dragged) return
     if (zoneDraft.w < 24 || zoneDraft.h < 24) {
       ElMessage.info('区域太小，已取消')
       return
     }
     Object.assign(zoneDialog, {
       visible: true, x: zoneDraft.x, y: zoneDraft.y, w: zoneDraft.w, h: zoneDraft.h,
-      name: '', zoneType: '巷道'
+      name: '', zoneType: lastZoneType.value || '巷道'
     })
   }
 
@@ -271,13 +282,20 @@ export function useMapEditor(ctx: EditorCtx) {
     if (isPanning()) return
     if (mode.value === 'point' && editing.value) {
       const p = toMap(evt)
-      Object.assign(pointDialog, { visible: true, x: p.x, y: p.y, name: '', pointType: '路径点', zone: '' })
+      // 类型以工具条当前选择为准，弹窗只补名称等差异字段
+      const type = lastPointType.value || '路径点'
+      Object.assign(pointDialog, { visible: true, x: p.x, y: p.y, name: '', pointType: type, zone: '', pileType: '' })
       return
     }
-    // 点击空白处（点位/线边/区域/机器人均 .stop，不会走到这里）：收起详情、浮层与选区菜单
+    // 点击空白处按「一层一层」退：本次先清图层高亮 / 选区 / 选区菜单，
+    // 已经没什么可清时才收起左侧浮层，避免一次点击把面板和高亮一起干掉。
+    const hadFocus = ctx.clearFocus?.() === true
+    const hadSel = ctx.hasSelection?.() === true
+    const hadMulti = multiPoints.value.length > 0
     closeCtx()
     multiPoints.value = []
     ctx.clearSelection()
+    if (hadFocus || hadSel || hadMulti) return
     ctx.closePanel?.()
   }
 
@@ -291,24 +309,30 @@ export function useMapEditor(ctx: EditorCtx) {
   }
 
   function submitPoint() {
-    if (!pointDialog.name.trim()) {
-      ElMessage.warning('请填写点位名称')
+    // 充电桩类型是充电桩点位的必填项，其它类型不接受该字段
+    const isPile = pointDialog.pointType === '充电桩'
+    if (isPile && !pointDialog.pileType) {
+      ElMessage.warning('请选择充电桩类型')
       return
     }
     pushHistory()
+    const code = genPointCode()
     layout.points.push({
-      code: genPointCode(),
-      name: pointDialog.name.trim(),
+      code,
+      // 名称留空时与点位编码一致，之后可在详情里自定义
+      name: pointDialog.name.trim() || code,
       pointType: pointDialog.pointType,
       x: pointDialog.x,
       y: pointDialog.y,
       zone: pointDialog.zone || undefined,
+      pileType: isPile ? pointDialog.pileType : undefined,
       state: '空闲',
       disabled: false,
       boundLocCount: 0
     })
     dirty.value = true
     pointDialog.visible = false
+    lastPointType.value = pointDialog.pointType
     ElMessage.success('点位已添加，保存后生效')
   }
 
@@ -354,7 +378,7 @@ export function useMapEditor(ctx: EditorCtx) {
     if (mode.value === 'line' && editing.value) {
       if (!linkFrom.value) {
         linkFrom.value = p.code
-        ElMessage.info(`已选起点 ${p.code}，请点击终点（当前方向：${linkDir.value}）`)
+        ElMessage.info(`已选起点 ${p.code}，请点击终点点位（默认双向，可在右侧详情里改方向）`)
         return
       }
       const from = linkFrom.value
@@ -464,6 +488,7 @@ export function useMapEditor(ctx: EditorCtx) {
     })
     dirty.value = true
     zoneDialog.visible = false
+    lastZoneType.value = zoneDialog.zoneType
     closeCtx()
     multiPoints.value = []
     ElMessage.success(`区域「${zoneDialog.name.trim()}」已添加，保存后生效`)
@@ -677,6 +702,65 @@ export function useMapEditor(ctx: EditorCtx) {
     ctx.closeDrawer()
   }
 
+  /**
+   * 批量复制选区内的点位：原样复制属性，整体偏移 24px 避免完全重叠。
+   * 复制件不继承库位绑定与占用任务，编码重新生成。
+   */
+  function duplicatePoints(codes: string[]) {
+    const src = layout.points.filter((p) => codes.includes(p.code))
+    if (!src.length) {
+      ElMessage.warning('选区内没有可复制的点位')
+      return
+    }
+    pushHistory()
+    const used = new Set(layout.points.map((p) => p.code))
+    const nextCode = () => {
+      let code = 'p' + Math.random().toString(36).slice(2, 6)
+      while (used.has(code)) code = 'p' + Math.random().toString(36).slice(2, 6)
+      used.add(code)
+      return code
+    }
+    for (const p of src) {
+      layout.points.push({
+        ...p,
+        id: undefined,
+        code: nextCode(),
+        x: Math.min(canvasW.value, p.x + 24),
+        y: Math.min(canvasH.value, p.y + 24),
+        boundLocCode: undefined,
+        boundLocCount: 0,
+        taskNo: undefined
+      })
+    }
+    dirty.value = true
+    multiPoints.value = []
+    closeCtx()
+    ElMessage.success(`已复制 ${src.length} 个点位，保存后生效`)
+  }
+
+  /**
+   * 批量移动选区内点位：按 dX / dY 整体平移，单点位置夹在画布范围内。
+   * 只改坐标，选区与线边拓扑保持不变。
+   */
+  function movePoints(codes: string[], dx: number, dy: number) {
+    const src = layout.points.filter((p) => codes.includes(p.code))
+    if (!src.length) {
+      ElMessage.warning('选区内没有可移动的点位')
+      return
+    }
+    if (!dx && !dy) {
+      ElMessage.info('请输入偏移量 dX / dY')
+      return
+    }
+    pushHistory()
+    for (const p of src) {
+      p.x = Math.round(Math.min(canvasW.value, Math.max(0, p.x + dx)))
+      p.y = Math.round(Math.min(canvasH.value, Math.max(0, p.y + dy)))
+    }
+    dirty.value = true
+    ElMessage.success(`已移动 ${src.length} 个点位（${dx}, ${dy}），保存后生效`)
+  }
+
   function clearMulti() {
     multiPoints.value = []
     closeCtx()
@@ -690,6 +774,8 @@ export function useMapEditor(ctx: EditorCtx) {
     }))
     return mapConsoleApi.saveLayout({
       versionId,
+      canvasW: canvasW.value,
+      canvasH: canvasH.value,
       zones: layout.zones.map((z) => ({ ...z })),
       points,
       lines: layout.lines.map((l) => ({ ...l }))
@@ -703,6 +789,6 @@ export function useMapEditor(ctx: EditorCtx) {
     onPointClick, onLineClick, onZoneClick,
     submitPoint, submitZone, removePoint, removeLine, removeZone, save,
     addReverseLine, reverseLine, openBatchLines, submitBatchLines, applyBatchAttrs,
-    removeSelectedPoints, clearMulti, closeCtx
+    removeSelectedPoints, duplicatePoints, movePoints, clearMulti, closeCtx
   }
 }

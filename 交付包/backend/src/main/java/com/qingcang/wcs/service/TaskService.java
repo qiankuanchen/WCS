@@ -17,6 +17,7 @@ import com.qingcang.wcs.dto.TaskPoolStatsVO;
 import com.qingcang.wcs.dto.TaskSaveReq;
 import com.qingcang.wcs.dto.TaskStatsVO;
 import com.qingcang.wcs.dto.TaskVO;
+import com.qingcang.wcs.entity.ApiLog;
 import com.qingcang.wcs.entity.ImportBatch;
 import com.qingcang.wcs.entity.JobLog;
 import com.qingcang.wcs.entity.Location;
@@ -66,6 +67,7 @@ public class TaskService {
     private final TaskExcelService taskExcelService;
     private final TaskCarrierService taskCarrierService;
     private final RobotSubtaskWriter robotSubtaskWriter;
+    private final ApiLogService apiLogService;
     private final com.qingcang.wcs.realtime.RealtimePublisher realtimePublisher;
 
     /**
@@ -632,25 +634,59 @@ public class TaskService {
         throw BizException.of(ErrCode.TASK_NO_EXISTS, "当日 " + taskType + " 任务号流水已用尽（99999）");
     }
 
-    /** 取消任务：存在未结束的机器人任务时拒绝 */
+    /**
+     * 取消 WCS 订单：同步取消该订单下未结束的机器人任务（系统取消，「已取消」），
+     * 再把订单取消结果回报上游。已完成 / 已取消的订单拒绝重复取消。
+     */
     @Transactional(rollbackFor = Exception.class)
     public void cancelTask(String taskNo, String operator) {
         Task t = getTask(taskNo);
-        if ("已完成".equals(t.getTaskStatus()) || "已取消".equals(t.getTaskStatus())) {
-            throw BizException.of(ErrCode.TASK_ALREADY_CLOSED, "任务 " + taskNo + " 已结束（" + t.getTaskStatus() + "）");
+        if ("已完成".equals(t.getTaskStatus())) {
+            throw BizException.of(ErrCode.TASK_ALREADY_CLOSED, "任务 " + taskNo + " 已完成，不能取消");
         }
-        Long running = robotTaskMapper.selectCount(new LambdaQueryWrapper<RobotTask>()
+        if ("已取消".equals(t.getTaskStatus())) {
+            throw BizException.of(ErrCode.TASK_ALREADY_CLOSED, "任务 " + taskNo + " 已取消，不能重复取消");
+        }
+
+        // 1) 同步取消未结束的机器人任务：系统取消 →「已取消」，与人工点的「人工取消」区分
+        List<RobotTask> open = robotTaskMapper.selectList(new LambdaQueryWrapper<RobotTask>()
                 .eq(RobotTask::getWcsNo, taskNo)
-                .in(RobotTask::getStatus, "执行中", "已挂起"));
-        if (running != null && running > 0) {
-            throw BizException.of(ErrCode.TASK_ALREADY_CLOSED,
-                    "任务 " + taskNo + " 仍有 " + running + " 条机器人任务未结束，请先取消机器人任务");
+                .in(RobotTask::getStatus, "待分派", "已分派", "执行中", "已挂起", "异常")
+                .orderByAsc(RobotTask::getSeq));
+        LocalDateTime now = LocalDateTime.now();
+        for (RobotTask rt : open) {
+            robotTaskMapper.update(null, new LambdaUpdateWrapper<RobotTask>()
+                    .eq(RobotTask::getId, rt.getId())
+                    .set(RobotTask::getStatus, "已取消")
+                    .set(RobotTask::getRemark, "WCS 订单取消，系统同步取消")
+                    .set(RobotTask::getFinishAt, now)
+                    .set(RobotTask::getOperator, operator));
+            robotSubtaskWriter.finishAll(rt.getId(), "已取消", true, "WCS 订单取消，系统同步取消", operator);
+            appendLog(taskNo, rt.getTaskNo(), rt.getRobotCode(), "任务", "WARN",
+                    "机器人任务 " + rt.getTaskNo() + "（" + rt.getTaskType()
+                            + "）随 WCS 订单取消，状态置为「已取消」（系统取消）",
+                    "WCS", operator);
         }
+
+        // 2) 订单置已取消
         taskMapper.update(null, new LambdaUpdateWrapper<Task>()
                 .eq(Task::getTaskNo, taskNo)
                 .set(Task::getTaskStatus, "已取消")
                 .set(Task::getOperator, operator));
-        appendLog(taskNo, null, "操作", "WARN", "人工取消任务 " + taskNo, "WCS", operator);
+
+        appendLog(taskNo, null, "操作", "WARN",
+                "人工取消任务 " + taskNo
+                        + (open.isEmpty() ? "" : "，同步取消 " + open.size() + " 条未结束的机器人任务"),
+                "WCS", operator);
+
+        // 3) 回报上游：写接口交互记录（失败留痕，可在「日志管理 → 接口交互记录」重试）
+        //    接口记录走独立事务，这里按结果回写订单回报状态，避免新事务争抢同一行锁
+        ApiLog report = apiLogService.reportTaskStatus(taskNo, "已取消", operator);
+        boolean reported = report != null && "成功".equals(report.getStatus());
+        taskMapper.update(null, new LambdaUpdateWrapper<Task>()
+                .eq(Task::getTaskNo, taskNo)
+                .set(Task::getReportStatus, reported ? "已回报" : "回报失败"));
+
         realtimePublisher.taskChanged("cancelled", taskNo, thenView(taskNo));
     }
 
@@ -784,17 +820,32 @@ public class TaskService {
             throw BizException.of(ErrCode.ROBOT_TASK_NOT_FOUND, "机器人任务 " + id + " 不存在");
         }
         boolean terminal = "已完成".equals(rt.getStatus()) || "人工完成".equals(rt.getStatus())
-                || "已取消".equals(rt.getStatus());
+                || "已取消".equals(rt.getStatus()) || "人工取消".equals(rt.getStatus());
         if (terminal) {
             throw BizException.of(ErrCode.ROBOT_TASK_CLOSED,
                     "机器人任务 " + rt.getTaskNo() + " 已结束（" + rt.getStatus() + "），不能再次操作");
         }
         String status = req.getStatus();
+        // 只有真在执行的（含异常停摆）任务需要挂起；待分派 / 已分派直接派发即可
+        if ("已挂起".equals(status) && !"执行中".equals(rt.getStatus()) && !"异常".equals(rt.getStatus())) {
+            throw BizException.of(ErrCode.ROBOT_TASK_CLOSED,
+                    "机器人任务 " + rt.getTaskNo() + " 当前为「" + rt.getStatus() + "」，只有执行中 / 异常的任务可以挂起");
+        }
+        // 人工收尾必须先挂起：避免误点把正在跑的任务直接判死，也保证操作前现场已停车
+        if (("人工完成".equals(status) || "人工取消".equals(status)) && !"已挂起".equals(rt.getStatus())) {
+            throw BizException.of(ErrCode.ROBOT_TASK_CLOSED,
+                    "机器人任务 " + rt.getTaskNo() + " 当前为「" + rt.getStatus() + "」，请先挂起再执行"
+                            + ("人工完成".equals(status) ? "人工完成" : "人工取消"));
+        }
         LambdaUpdateWrapper<RobotTask> u = new LambdaUpdateWrapper<RobotTask>()
                 .eq(RobotTask::getId, id)
                 .set(RobotTask::getStatus, status)
                 .set(RobotTask::getRemark, req.getRemark())
                 .set(RobotTask::getOperator, operator);
+        // 挂起 / 恢复代表任务仍在途，清掉上一次遗留的完成时间
+        if ("已挂起".equals(status) || "执行中".equals(status)) {
+            u.set(RobotTask::getFinishAt, null);
+        }
 
         // 重派会给机器人任务换新号，留痕要与库里最终的任务号一致
         String robotTaskNo = rt.getTaskNo();
@@ -809,8 +860,8 @@ public class TaskService {
                 u.set(RobotTask::getDispatchAt, LocalDateTime.now());
                 u.set(RobotTask::getFinishAt, null);
             }
-        } else if ("已完成".equals(status) || "人工完成".equals(status) || "已取消".equals(status)
-                || "异常".equals(status)) {
+        } else if ("已完成".equals(status) || "人工完成".equals(status) || "人工取消".equals(status)
+                || "已取消".equals(status) || "异常".equals(status)) {
             u.set(RobotTask::getFinishAt, LocalDateTime.now());
         }
         robotTaskMapper.update(null, u);
@@ -822,8 +873,8 @@ public class TaskService {
             robotSubtaskWriter.startFirst(id, operator);
         } else if ("已完成".equals(status) || "人工完成".equals(status)) {
             robotSubtaskWriter.finishAll(id, "已完成", false, null, operator);
-        } else if ("已取消".equals(status)) {
-            robotSubtaskWriter.finishAll(id, "已取消", true, "主任务人工取消", operator);
+        } else if ("人工取消".equals(status) || "已取消".equals(status)) {
+            robotSubtaskWriter.finishAll(id, "已取消", true, "主任务" + status, operator);
         } else if ("异常".equals(status)) {
             robotSubtaskWriter.finishAll(id, "异常", false,
                     StringUtils.hasText(req.getRemark()) ? req.getRemark() : "主任务置为异常", operator);
@@ -848,11 +899,11 @@ public class TaskService {
         result.setTotal(ids.size());
 
         // 目标状态决定合法的来源状态：挂起只能挂执行中，恢复只能恢复已挂起，
-        // 人工完成 / 人工取消可收尾任意未结束任务
+        // 人工完成 / 人工取消必须先挂起（与单条动作同一口径）
         java.util.Set<String> allowedFrom = switch (req.getStatus()) {
-            case "已挂起" -> java.util.Set.of("执行中");
+            case "已挂起" -> java.util.Set.of("执行中", "异常");
             case "执行中" -> java.util.Set.of("已挂起");
-            default -> java.util.Set.of("执行中", "已挂起", "待分派", "已分派", "异常");
+            default -> java.util.Set.of("已挂起");
         };
 
         int ok = 0;

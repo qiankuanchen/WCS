@@ -16,9 +16,10 @@ export const robotApi = {
 
   update: (code: string, body: RobotSaveReq) => http.put<Robot>(`${BASE}/${code}`, body),
 
-  changeRunState: (code: string, runState: string) => http.patch<Robot>(`${BASE}/${code}/run-state`, { runState }),
-
-  /** 本体能力指令：急停 / 恢复 / 清错 / 重试 / 结束任务 / 上线 / 下线 */
+  /**
+   * 本体能力指令：急停 / 恢复 / 清错 / 重试 / 结束任务 / 上线 / 下线。
+   * 台账只允许「上线 / 下线」，其余运行态由机器人上报与任务派发驱动。
+   */
   command: (code: string, action: string) => http.post<Robot>(`${BASE}/${code}/command`, { action }),
 
   /** 全场急停 / 全场恢复：逐台下发，返回成功与跳过明细 */

@@ -351,10 +351,10 @@ onMounted(() => {
         <el-button @click="reset">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="danger" plain :disabled="!selection.length" :loading="deleting" @click="batchDelete">
+          <el-button v-perm="'BTN:P06:DELETE'" type="danger" plain :disabled="!selection.length" :loading="deleting" @click="batchDelete">
             批量删除{{ selection.length ? `（${selection.length}）` : '' }}
           </el-button>
-          <el-button type="primary" @click="openGenerate">新增库位</el-button>
+          <el-button v-perm="'BTN:P06:CREATE'" type="primary" @click="openGenerate">新增库位</el-button>
         </div>
       </div>
 
@@ -400,9 +400,9 @@ onMounted(() => {
         </el-table-column>
         <el-table-column label="操作" width="130" fixed="right">
           <template #default="{ row }">
-            <span class="op-link" @click="openEdit(row)">编辑</span>
+            <span class="op-link" v-perm="'BTN:P06:EDIT'" @click="openEdit(row)">编辑</span>
             <span class="op-divider">|</span>
-            <span class="op-link" @click="remove(row)">删除</span>
+            <span class="op-link" v-perm="'BTN:P06:DELETE'" @click="remove(row)">删除</span>
           </template>
         </el-table-column>
       </el-table>

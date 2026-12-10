@@ -241,8 +241,8 @@ onMounted(async () => {
         <el-button @click="reset">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openAdjust()">人工调整</el-button>
-          <el-button :loading="exporting" @click="exportSnapshot">导出实时数据</el-button>
+          <el-button v-perm="'BTN:P08:EDIT'" type="primary" @click="openAdjust()">人工调整</el-button>
+          <el-button v-perm="'BTN:P08:EXPORT'" :loading="exporting" @click="exportSnapshot">导出实时数据</el-button>
         </div>
       </div>
 
@@ -276,7 +276,7 @@ onMounted(async () => {
         </el-table-column>
         <el-table-column label="操作" width="110" fixed="right">
           <template #default="{ row }">
-            <span class="op-link" @click="openAdjust(row)">人工调整</span>
+            <span class="op-link" v-perm="'BTN:P08:EDIT'" @click="openAdjust(row)">人工调整</span>
           </template>
         </el-table-column>
       </el-table>

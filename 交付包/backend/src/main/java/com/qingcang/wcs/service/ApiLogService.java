@@ -13,7 +13,9 @@ import com.qingcang.wcs.mapper.ApiLogMapper;
 import com.qingcang.wcs.mapper.JobLogMapper;
 import com.qingcang.wcs.mapper.TaskMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
@@ -24,13 +26,15 @@ import java.time.LocalDateTime;
  * <p>
  * 口径：
  * <ul>
+ *   <li>上报 = WCS 发给上游（如任务回报）；下发 = 上游发给 WCS（如任务下发指令）；</li>
  *   <li>只有「失败」的记录允许重试，成功的记录不再重复上报，避免上游收到重复消息；</li>
  *   <li>重试成功时同步把对应 WCS 订单的回报状态改为「已回报」，并写一条作业日志；</li>
  *   <li>重试后不论成败都会累加 retry_count 并记录最后重试时间与操作人，保留重试历史。</li>
  * </ul>
- * 最小版本：真实上游接口尚未接入，重试按「模拟成功」处理，接入后替换 {@link #callUpstream} 即可。
+ * 最小版本：真实上游接口尚未接入，回报按「模拟成功」处理，接入后替换 {@link #callUpstream} 即可。
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class ApiLogService {
 
@@ -98,6 +102,48 @@ public class ApiLogService {
             }
         }
         return apiLogMapper.selectById(id);
+    }
+
+    /**
+     * 订单状态变化后上报上游：只写一条「任务回报」交互记录并返回结果，<b>不改订单表</b>。
+     * <p>
+     * 独立事务（REQUIRES_NEW）：回报失败不能连带回滚订单取消等业务动作，
+     * 记录本身留在接口交互记录里供人工重试。
+     * <p>
+     * 刻意不在本方法里回写 t_task.report_status：调用方通常已持有该订单的行锁，
+     * 新事务再去更新同一行会互相等待导致锁超时。回报状态由调用方在同一事务内回写。
+     *
+     * @param taskNo     WCS 订单号
+     * @param taskStatus 上报给上游的订单状态（如「已取消」）
+     * @param operator   触发本次上报的操作人
+     * @return 新增的接口交互记录（status 为成功 / 失败）
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
+    public ApiLog reportTaskStatus(String taskNo, String taskStatus, String operator) {
+        ApiLog l = new ApiLog();
+        l.setApiTime(LocalDateTime.now());
+        l.setDirection("上报");
+        l.setApiType("任务回报");
+        l.setBizNo(taskNo);
+        l.setEndpoint("POST {WMS}/api/task/status");
+        l.setRequestBody("{\"taskNo\":\"" + taskNo + "\",\"status\":\"" + taskStatus + "\"}");
+
+        boolean ok;
+        try {
+            ok = callUpstream(l);
+        } catch (RuntimeException e) {
+            log.warn("report upstream failed: taskNo={}, status={}", taskNo, taskStatus, e);
+            ok = false;
+        }
+        l.setStatus(ok ? "成功" : "失败");
+        l.setFailReason(ok ? null : "上游接口无响应，可在本页重试");
+        l.setResponseBody(ok
+                ? "{\"code\":0,\"message\":\"OK\"}"
+                : "{\"code\":500,\"message\":\"上游服务无响应\"}");
+        l.setRetryCount(0);
+        l.setOperator(operator);
+        apiLogMapper.insert(l);
+        return l;
     }
 
     /**

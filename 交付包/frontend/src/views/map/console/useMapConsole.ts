@@ -33,8 +33,9 @@ export function useMapConsole() {
   const pan = reactive({ x: 0, y: 0 })
   const layers = reactive({ zone: true, line: true, point: true, robot: true, label: true })
 
-  const canvasW = computed(() => map.value?.canvasW || 1100)
-  const canvasH = computed(() => map.value?.canvasH || 780)
+  // 画布尺寸：从版本带出，可在编辑态「更多 → 地图尺寸」里改，保存时随布局一起提交
+  const canvasW = ref(1100)
+  const canvasH = ref(780)
   const stats = computed(() => map.value?.stats)
   const pointIndex = computed(() => new Map(layout.points.map((p) => [p.code, p])))
 
@@ -117,6 +118,11 @@ export function useMapConsole() {
       layout.zones = data.zones.map((z) => ({ ...z }))
       layout.points = data.points.map((p) => ({ ...p }))
       layout.lines = data.lines.map((l) => ({ ...l }))
+      // 画布尺寸跟随版本；坐标超出时自动撑开，避免既有图元被裁到画布外
+      const maxX = Math.max(0, ...data.zones.map((z) => z.x + z.w), ...data.points.map((p) => p.x))
+      const maxY = Math.max(0, ...data.zones.map((z) => z.y + z.h), ...data.points.map((p) => p.y))
+      canvasW.value = Math.max(data.canvasW || 1100, Math.ceil(maxX) + 40)
+      canvasH.value = Math.max(data.canvasH || 780, Math.ceil(maxY) + 40)
       history.stack = []
       history.redo = []
       dirty.value = false

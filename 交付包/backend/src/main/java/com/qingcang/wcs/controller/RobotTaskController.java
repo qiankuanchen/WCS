@@ -33,7 +33,7 @@ public class RobotTaskController {
         return ApiResult.ok(taskService.pageRobotTasks(keyword, robotCode, taskType, status, wcsNo, page, size));
     }
 
-    /** 状态动作：已挂起（挂起）/ 执行中（恢复或重派，带 robotCode 即重派）/ 人工完成 / 已取消 / 异常 */
+    /** 状态动作：已挂起（挂起）/ 执行中（恢复或重派，带 robotCode 即重派）/ 人工完成 / 人工取消 / 异常 */
     @PatchMapping("/{id}")
     public ApiResult<Void> act(@PathVariable Long id,
                                @RequestBody @Valid RobotTaskActionReq req,

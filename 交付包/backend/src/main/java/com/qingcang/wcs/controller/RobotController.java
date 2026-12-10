@@ -2,6 +2,8 @@ package com.qingcang.wcs.controller;
 
 import com.qingcang.wcs.common.ApiResult;
 import com.qingcang.wcs.common.BatchDeleteRunner;
+import com.qingcang.wcs.common.BizException;
+import com.qingcang.wcs.common.ErrCode;
 import com.qingcang.wcs.common.OperatorHeader;
 import com.qingcang.wcs.common.PageResult;
 import com.qingcang.wcs.dto.BatchDeleteReq;
@@ -59,7 +61,8 @@ public class RobotController {
 
     @PatchMapping("/{code}/run-state")
     public ApiResult<Robot> changeRunState(@PathVariable String code, @RequestBody Map<String, String> body) {
-        return ApiResult.ok(robotService.changeRunState(code, body.get("runState")));
+        throw BizException.of(ErrCode.PARAM_INVALID,
+                "运行态由机器人上报与任务派发驱动，不支持人工修改；上下线请调用 /robots/" + code + "/command");
     }
 
     /** 本体能力指令：急停 / 恢复 / 清错 / 重试 / 结束任务 / 上线 / 下线（中控地图机器人抽屉） */

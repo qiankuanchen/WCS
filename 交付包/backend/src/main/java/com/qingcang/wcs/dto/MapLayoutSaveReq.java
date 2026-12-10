@@ -13,6 +13,11 @@ public class MapLayoutSaveReq {
     @NotNull(message = "缺少地图版本")
     private Long versionId;
 
+    /** 画布宽（px）：不传则沿用版本原值 */
+    private Integer canvasW;
+    /** 画布高（px） */
+    private Integer canvasH;
+
     private List<ZoneItem> zones;
     private List<PointItem> points;
     private List<LineItem> lines;
@@ -47,6 +52,8 @@ public class MapLayoutSaveReq {
         private String zone;
         private String state;
         private Boolean disabled;
+        /** 仅充电桩：充电桩类型编码 → t_pile_type.code，空 = 未设置 */
+        private String pileType;
         private String attrsJson;
     }
 

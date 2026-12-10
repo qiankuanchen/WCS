@@ -84,7 +84,7 @@ const editingSpec = ref<Pile | null>(null)
 
 const rules: FormRules = {
   name: [{ required: true, message: '请输入充电桩名称', trigger: 'blur' }],
-  typeCode: [{ required: true, message: '请选择充电桩型号', trigger: 'change' }]
+  typeCode: [{ required: true, message: '请选择充电桩类型', trigger: 'change' }]
 }
 
 // 停靠点位：只取「充电桩」类型点位（与可绑定类型区分开）
@@ -211,7 +211,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
     <div class="page-head">
       <h1>充电桩管理
         <PageTip>
-          <b>关联链：</b>充电桩型号（t_pile.type_code）→ 充电桩（t_pile.code）→ 停靠点位（t_pile.point_code）；
+          <b>关联链：</b>充电桩类型（t_pile.type_code）→ 充电桩（t_pile.code）→ 停靠点位（t_pile.point_code）；
           充电中会回写充电机器人（t_pile.charging_robot）与电量。一个点位仅允许一台桩（后端 4012）。
 
           充电桩通过<b>停靠点位</b>与地图绑定（点位类型须为「充电桩」）；电气参数（电压 / 电流 / 功率）由上位机实时上报，页面只读展示。
@@ -236,8 +236,8 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-button @click="reset">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openCreate">新增充电桩</el-button>
-          <el-button type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
+          <el-button v-perm="'BTN:P11:CREATE'" type="primary" @click="openCreate">新增充电桩</el-button>
+          <el-button v-perm="'BTN:P11:DELETE'" type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
             批量删除{{ selectedCount ? `（${selectedCount}）` : '' }}
           </el-button>
         </div>
@@ -289,9 +289,9 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-table-column prop="updatedAt" label="更新时间" width="160" />
         <el-table-column label="操作" width="210" fixed="right">
           <template #default="{ row }">
-            <span class="op-link" @click="openEdit(row)">编辑</span>
+            <span class="op-link" v-perm="'BTN:P11:EDIT'" @click="openEdit(row)">编辑</span>
             <span class="op-divider">|</span>
-            <el-dropdown trigger="click" @command="(s: string) => changeState(row, s)">
+            <el-dropdown v-perm="'BTN:P11:TOGGLE'" trigger="click" @command="(s: string) => changeState(row, s)">
               <span class="op-link" :class="{ 'is-disabled': row.status === '充电中' }">改状态</span>
               <template #dropdown>
                 <el-dropdown-menu>
@@ -307,7 +307,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
               </template>
             </el-dropdown>
             <span class="op-divider">|</span>
-            <span class="op-link" @click="remove(row)">删除</span>
+            <span class="op-link" v-perm="'BTN:P11:DELETE'" @click="remove(row)">删除</span>
           </template>
         </el-table-column>
       </el-table>
@@ -338,7 +338,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="如 B 区 07 号桩" />
         </el-form-item>
-        <el-form-item label="充电桩型号" prop="typeCode">
+        <el-form-item label="充电桩类型" prop="typeCode">
           <el-select v-model="form.typeCode" style="width: 100%" placeholder="选择型号">
             <el-option v-for="t in types" :key="t.code" :label="`${t.code} ${t.name}`" :value="t.code" />
           </el-select>

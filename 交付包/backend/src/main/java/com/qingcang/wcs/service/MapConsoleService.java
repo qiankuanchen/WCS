@@ -18,6 +18,7 @@ import com.qingcang.wcs.entity.MapZone;
 import com.qingcang.wcs.entity.Robot;
 import com.qingcang.wcs.entity.RobotTask;
 import com.qingcang.wcs.entity.Pile;
+import com.qingcang.wcs.entity.PileType;
 import com.qingcang.wcs.entity.Stock;
 import com.qingcang.wcs.entity.Task;
 import com.qingcang.wcs.mapper.JobLogMapper;
@@ -26,6 +27,7 @@ import com.qingcang.wcs.mapper.MapLineMapper;
 import com.qingcang.wcs.mapper.MapPointMapper;
 import com.qingcang.wcs.mapper.MapVersionMapper;
 import com.qingcang.wcs.mapper.MapZoneMapper;
+import com.qingcang.wcs.mapper.PileTypeMapper;
 import com.qingcang.wcs.mapper.RobotMapper;
 import com.qingcang.wcs.mapper.RobotTaskMapper;
 import com.qingcang.wcs.mapper.StockMapper;
@@ -79,6 +81,7 @@ public class MapConsoleService {
     private final TaskMapper taskMapper;
     private final JobLogMapper jobLogMapper;
     private final com.qingcang.wcs.mapper.PileMapper pileMapper;
+    private final PileTypeMapper pileTypeMapper;
     private final com.qingcang.wcs.dispatch.RobotSubtaskWriter robotSubtaskWriter;
     private final ObjectMapper json;
 
@@ -96,6 +99,11 @@ public class MapConsoleService {
         List<MapLine> lines = mapLineMapper.selectList(new LambdaQueryWrapper<MapLine>()
                 .eq(MapLine::getMapVersionId, version.getId())
                 .orderByAsc(MapLine::getLineCode));
+
+        // 充电桩类型名称：详情抽屉直接展示中文名，避免前端再查一次基础数据
+        Map<String, String> pileTypeNames = pileTypeMapper.selectList(null).stream()
+                .filter(t -> StringUtils.hasText(t.getCode()))
+                .collect(Collectors.toMap(PileType::getCode, PileType::getName, (a, b) -> a));
 
         Map<String, MapPoint> pointByCode = points.stream()
                 .collect(Collectors.toMap(MapPoint::getCode, Function.identity(), (a, b) -> a));
@@ -143,6 +151,10 @@ public class MapConsoleService {
             vo.setDisabled(Boolean.TRUE.equals(p.getDisabled()));
             vo.setOffline(Boolean.TRUE.equals(p.getOffline()));
             vo.setFault(Boolean.TRUE.equals(p.getFault()));
+            vo.setPileType(p.getPileType());
+            if (StringUtils.hasText(p.getPileType())) {
+                vo.setPileTypeName(pileTypeNames.get(p.getPileType()));
+            }
             if (vo.getDisabled()) {
                 disabledCount++;
             }
@@ -295,6 +307,9 @@ public class MapConsoleService {
         // 比例为空时按 20 px/m 兜底，避免前端拿到 null 后所有长度显示为 0
         vo.setPxPerMeter(version.getPxPerMeter() == null
                 ? new java.math.BigDecimal("20") : version.getPxPerMeter());
+        // 画布尺寸按版本存；为空按 1100×780 兜底，前端据此裁剪可视范围
+        vo.setCanvasW(version.getCanvasW() == null ? 1100 : version.getCanvasW());
+        vo.setCanvasH(version.getCanvasH() == null ? 780 : version.getCanvasH());
         vo.setStats(stats);
         vo.setZones(zoneVOs);
         vo.setPoints(pointVOs);
@@ -408,7 +423,8 @@ public class MapConsoleService {
             MapPoint mp = new MapPoint();
             mp.setMapVersionId(version.getId());
             mp.setCode(p.getCode());
-            mp.setName(p.getName());
+            // 名称留空时与点位编码一致（编码由系统生成，名称可自定义）
+            mp.setName(StringUtils.hasText(p.getName()) ? p.getName().trim() : p.getCode());
             mp.setPointType(p.getPointType());
             mp.setX(p.getX());
             mp.setY(p.getY());
@@ -417,6 +433,7 @@ public class MapConsoleService {
             mp.setDisabled(Boolean.TRUE.equals(p.getDisabled()));
             mp.setOffline(Boolean.FALSE);
             mp.setFault(Boolean.FALSE);
+            mp.setPileType(StringUtils.hasText(p.getPileType()) ? p.getPileType().trim() : null);
             mp.setAttrsJson(StringUtils.hasText(p.getAttrsJson()) ? p.getAttrsJson() : null);
             mapPointMapper.insert(mp);
         }
@@ -448,17 +465,36 @@ public class MapConsoleService {
             mapLineMapper.insert(ml);
         }
 
+        // 画布尺寸：没传就沿用原值；传了就校验范围，避免存出 0 宽或离谱尺寸
+        int canvasW = version.getCanvasW() == null ? 1100 : version.getCanvasW();
+        int canvasH = version.getCanvasH() == null ? 780 : version.getCanvasH();
+        if (req.getCanvasW() != null) {
+            if (req.getCanvasW() < 200 || req.getCanvasW() > 20000) {
+                throw BizException.of(ErrCode.PARAM_INVALID, "画布宽度需在 200 ~ 20000 之间");
+            }
+            canvasW = req.getCanvasW();
+        }
+        if (req.getCanvasH() != null) {
+            if (req.getCanvasH() < 200 || req.getCanvasH() > 20000) {
+                throw BizException.of(ErrCode.PARAM_INVALID, "画布高度需在 200 ~ 20000 之间");
+            }
+            canvasH = req.getCanvasH();
+        }
+
         mapVersionMapper.update(null, new LambdaUpdateWrapper<MapVersion>()
                 .eq(MapVersion::getId, version.getId())
                 .set(MapVersion::getPointCount, inPoints.size())
-                .set(MapVersion::getLineCount, inLines.size()));
+                .set(MapVersion::getLineCount, inLines.size())
+                .set(MapVersion::getCanvasW, canvasW)
+                .set(MapVersion::getCanvasH, canvasH));
 
         JobLog log = new JobLog();
         log.setLogTime(java.time.LocalDateTime.now());
         log.setLogType("操作");
         log.setLevel("INFO");
         log.setContent("保存中控地图 " + version.getVersionNo() + " 布局：点位 " + inPoints.size()
-                + " / 线边 " + inLines.size() + " / 区域 " + inZones.size());
+                + " / 线边 " + inLines.size() + " / 区域 " + inZones.size()
+                + "，画布 " + canvasW + "×" + canvasH);
         log.setSource("WCS");
         log.setOperator(operator);
         jobLogMapper.insert(log);

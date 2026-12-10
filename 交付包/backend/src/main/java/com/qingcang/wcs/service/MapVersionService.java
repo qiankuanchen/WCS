@@ -91,6 +91,9 @@ public class MapVersionService {
         v.setFileSize(req.getFileSize());
         v.setScannedAt(LocalDateTime.now());
         v.setStatus("失效");
+        // 新版本给默认画布，后续可在中控地图「更多 → 地图尺寸」里改
+        v.setCanvasW(1100);
+        v.setCanvasH(780);
         mapVersionMapper.insert(v);
         return v;
     }
@@ -215,6 +218,9 @@ public class MapVersionService {
         v.setFileSize(formatSize(file.getSize()));
         v.setScannedAt(LocalDateTime.now());
         v.setStatus("失效");
+        // 导入的地图同样给默认画布，按实际图元撑开由后续编辑保存处理
+        v.setCanvasW(1100);
+        v.setCanvasH(780);
         try {
             mapVersionMapper.insert(v);
         } catch (RuntimeException e) {

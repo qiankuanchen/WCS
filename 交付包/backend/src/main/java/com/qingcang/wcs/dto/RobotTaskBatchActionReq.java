@@ -17,9 +17,9 @@ public class RobotTaskBatchActionReq {
     @Size(max = 500, message = "单次最多操作 500 条，超出请分片调用")
     private List<Long> ids;
 
-    /** 目标状态：已挂起（挂起）/ 执行中（恢复）/ 人工完成 / 已取消 */
+    /** 目标状态：已挂起（挂起）/ 执行中（恢复）/ 人工完成 / 人工取消（两者都必须先挂起） */
     @NotBlank(message = "请选择操作类型")
-    @Pattern(regexp = "执行中|已挂起|人工完成|已取消",
+    @Pattern(regexp = "执行中|已挂起|人工完成|人工取消",
             message = "批量操作只支持 挂起 / 恢复 / 人工完成 / 人工取消")
     private String status;
 

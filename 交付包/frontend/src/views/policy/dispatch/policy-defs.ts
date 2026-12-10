@@ -16,6 +16,9 @@ export interface PolicyField {
   options?: string[]
   tip?: string
   required?: boolean
+  /** 数值型取值范围；电量类一律 0~100 */
+  min?: number
+  max?: number
   /** 系统基线值，不可在线修改 */
   readonly?: boolean
   /** 硬约束，不可修改 */
@@ -197,13 +200,13 @@ export const POLICY_TABS: PolicyTab[] = [
         title: '电量与充电',
         hint: '本区块为机型级默认值，具体机型策略以「智能充电配置」规则为准',
         fields: [
-          { key: 'low_battery_soc', label: '低电量阈值', type: 'number', def: '20', unit: '%', required: true, tip: '低于该电量不再接新任务并触发回充判定' },
+          { key: 'low_battery_soc', label: '低电量阈值', type: 'number', def: '20', unit: '%', min: 0, max: 100, required: true, tip: '低于该电量不再接新任务并触发回充判定' },
           { key: 'auto_charge', label: '自动回充', type: 'switch', def: '开启', required: true, tip: '是否允许按充电规则自动下发回充任务' },
           { key: 'pile_pick_rule', label: '充电桩选择规则', type: 'select', def: '就近空闲桩优先', options: ['就近空闲桩优先', '同库区空闲桩优先', '排队最短的桩优先'], required: true, rec: true, tip: '多台机器人同时回充时的选桩口径' },
           { key: 'charge_queue_max', label: '回充排队上限', type: 'number', def: '3', unit: '台', required: true, tip: '同一充电区允许排队的机器人数' },
-          { key: 'charge_done_soc', label: '充电完成阈值', type: 'number', def: '90', unit: '%', required: true, tip: '达到该电量即结束充电并释放桩位' },
+          { key: 'charge_done_soc', label: '充电完成阈值', type: 'number', def: '90', unit: '%', min: 0, max: 100, required: true, tip: '达到该电量即结束充电并释放桩位' },
           { key: 'charge_full_action', label: '满电后动作', type: 'select', def: '释放充电桩并归巢待命', options: ['释放充电桩并归巢待命', '保留桩位等待任务', '转入空闲停放区'], required: true, tip: '满电后的处置方式' },
-          { key: 'charge_allow_order', label: '充电中是否接单', type: 'switch', def: '关闭', required: true, tip: '开启后可在充电中接取新任务并中断充电' },
+          { key: 'charge_allow_order', label: '充电中是否接单', type: 'switch', def: '开启', required: true, tip: '开启后可在充电中接取新任务并中断充电' },
           { key: 'charge_fail_action', label: '回充失败动作', type: 'select', def: '转人工并告警', options: ['转人工并告警', '换桩重试', '原地低电待命'], required: true, tip: '回充动作失败后的处置' }
         ]
       },

@@ -145,6 +145,21 @@ public class PermissionService {
         return cleaned.size();
     }
 
+    /** 当前登录人的权限码：管理员全量，其余按角色取授权 */
+    public List<String> codesOfAccount(String account) {
+        if (account == null || account.isBlank()) {
+            return List.of();
+        }
+        User u = userMapper.selectById(account);
+        if (u == null) {
+            return List.of();
+        }
+        if (BUILTIN_ROLE.equals(u.getRoleCode())) {
+            return PermissionCatalog.allCodes();
+        }
+        return codesOf(u.getRoleCode());
+    }
+
     /** 角色已授权码；从未配置过的角色按「只读最小集」兜底，避免全是空白 */
     public List<String> codesOf(String roleCode) {
         List<String> codes = rolePermMapper.selectList(new LambdaQueryWrapper<RolePermission>()
@@ -156,14 +171,7 @@ public class PermissionService {
         if (BUILTIN_ROLE.equals(roleCode)) {
             return PermissionCatalog.allCodes();
         }
-        List<String> fallback = new ArrayList<>();
-        for (PermissionCatalog.Page p : PermissionCatalog.PAGES) {
-            fallback.add("MENU:" + p.code());
-            fallback.add("BTN:" + p.code() + ":VIEW");
-            if (p.actions().contains(PermissionCatalog.Action.EXPORT)) {
-                fallback.add("BTN:" + p.code() + ":EXPORT");
-            }
-        }
-        return fallback;
+        // 未配置过权限的角色默认无任何菜单/按钮，必须由管理员在权限维护里显式勾选
+        return List.of();
     }
 }

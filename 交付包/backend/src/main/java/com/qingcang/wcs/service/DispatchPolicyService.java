@@ -33,6 +33,9 @@ public class DispatchPolicyService {
 
     private static final String DEFAULT_WH = "WH-01";
 
+    /** 电量类参数：取值必须是 0~100 的整数 */
+    private static final java.util.Set<String> SOC_KEYS = java.util.Set.of("low_battery_soc", "charge_done_soc");
+
     public DispatchPolicyVO get(String whCode) {
         String wh = StringUtils.hasText(whCode) ? whCode : DEFAULT_WH;
         List<DispatchPolicy> rows = policyMapper.selectList(new LambdaQueryWrapper<DispatchPolicy>()
@@ -97,6 +100,23 @@ public class DispatchPolicyService {
             throw BizException.of(ErrCode.PARAM_INVALID, "没有需要保存的参数");
         }
         boolean pushOnly = Boolean.TRUE.equals(req.getPushOnly());
+
+        // 电量类参数一律 0~100：这类值超界没有物理意义，且会让回充判定失真
+        for (String socKey : SOC_KEYS) {
+            String v = items.get(socKey);
+            if (!StringUtils.hasText(v)) {
+                continue;
+            }
+            int n;
+            try {
+                n = Integer.parseInt(v.trim());
+            } catch (NumberFormatException e) {
+                throw BizException.of(ErrCode.PARAM_INVALID, "参数 " + socKey + " 只能填 0~100 的正整数");
+            }
+            if (n < 0 || n > 100) {
+                throw BizException.of(ErrCode.PARAM_INVALID, "参数 " + socKey + " 需在 0~100 之间");
+            }
+        }
 
         if (!pushOnly) {
             policyMapper.delete(new LambdaQueryWrapper<DispatchPolicy>().eq(DispatchPolicy::getWhCode, wh));

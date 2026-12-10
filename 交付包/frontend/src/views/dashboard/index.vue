@@ -247,6 +247,7 @@ const rtTotal = computed(() => periodRt.value.length)
 const RT_ROWS = [
   { k: '已完成', c: '#00b42a' },
   { k: '人工完成', c: '#7b61ff' },
+  { k: '人工取消', c: '#a9aeb8' },
   { k: '已取消', c: '#86909c' },
   { k: '执行中', c: '#1e5eff' },
   { k: '待分派', c: '#ff7d00' },
@@ -622,7 +623,7 @@ watch([range, customFrom, customTo], () => {
           <div class="dh">
             <h3>
               <i class="cbar" />机器人任务
-              <el-tooltip content="已完成 / 人工完成 / 已取消 按区间累计；执行中 / 待分派 / 挂起 为区间内出现的状态" placement="top">
+              <el-tooltip content="已完成 / 人工完成 / 人工取消 / 已取消 按区间累计；执行中 / 待分派 / 挂起 为区间内出现的状态" placement="top">
                 <span class="info">i</span>
               </el-tooltip>
             </h3>

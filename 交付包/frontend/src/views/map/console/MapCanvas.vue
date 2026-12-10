@@ -18,6 +18,10 @@ const props = defineProps<{
   /** 图层面板里被单独关掉的区域编码 / 点位类型 */
   hiddenZones: string[]
   hiddenPointTypes: string[]
+  /** 图层面板里被关掉的线边方向：双向 / 单向 / 禁行 */
+  hiddenLineDirs?: string[]
+  /** 图层面板点击词条形成的高亮焦点（与显隐勾选互相独立） */
+  focus?: { kind: 'zone' | 'pointType' | 'lineDir'; key: string } | null
   selection: { kind: string; code: string } | null
   /** 框选中的点位编码：批量建线边 / 建区域前高亮 */
   multiPoints: string[]
@@ -68,6 +72,14 @@ const visiblePoints = computed(() =>
 const isSel = (kind: string, code: string) =>
   props.selection?.kind === kind && props.selection?.code === code
 
+/** 图层高亮：命中的元素加粗描边，其余元素整体压暗，方便在一堆图形里定位某一类 */
+const hasFocus = computed(() => !!props.focus)
+const isFocus = (kind: 'zone' | 'pointType' | 'lineDir', key: string) =>
+  !!props.focus && props.focus.kind === kind && props.focus.key === key
+/** 有焦点但本条不命中 → 压暗 */
+const isDim = (kind: 'zone' | 'pointType' | 'lineDir', key: string) =>
+  hasFocus.value && !isFocus(kind, key)
+
 const ZONE_CLASS_ORDER = ['巷道', '作业区', '交接区', '充电区', '缓存区', '归巢区']
 const zoneClass = (z: MapConsoleZone) => `z-${ZONE_CLASS_ORDER.indexOf(z.zoneType)}`
 
@@ -109,6 +121,7 @@ const HEADING_GLYPH: Record<string, string> = { 上: '↑', 下: '↓', 左: '�
  */
 const lineViews = computed(() => {
   const size = 8 * screenUnit.value
+  const hiddenDirs = props.hiddenLineDirs ?? []
   return props.lines.flatMap((l) => {
     const c = lineCoord(l)
     if (!c) return []
@@ -118,6 +131,9 @@ const lineViews = computed(() => {
     const uy = (c.y2 - c.y1) / len
     const blocked = !l.forwardOn && !l.backwardOn
     const single = !blocked && l.forwardOn !== l.backwardOn
+    // 图层面板按方向筛掉整类线边
+    const dirKey = blocked ? '禁行' : single ? '单向' : '双向'
+    if (hiddenDirs.includes(dirKey)) return []
     const selected = isSel('line', l.lineCode)
     // 箭头显示规则：编辑态全显示；预览态仅选中显示；短线（<18）不画以免两端重叠
     const showArrow = (props.editing || selected) && !blocked && len >= 18
@@ -148,7 +164,10 @@ const lineViews = computed(() => {
       uy,
       blocked,
       single,
+      dirKey,
       selected,
+      focused: isFocus('lineDir', dirKey),
+      dimmed: isDim('lineDir', dirKey),
       arrows,
       heading,
       headingGlyph: heading ? HEADING_GLYPH[heading] || '' : '',
@@ -240,10 +259,18 @@ const hidePtTip = () => {
       <g ref="rootRef" :transform="`translate(${pan.x} ${pan.y}) scale(${zoom})`">
         <!-- 区域 -->
         <g v-if="layers.zone">
-          <g v-for="z in visibleZones" :key="'z-' + z.code">
+          <g
+            v-for="z in visibleZones" :key="'z-' + z.code"
+            :class="{ 'mc-dim': isDim('zone', z.code) }"
+          >
             <rect
               :x="z.x" :y="z.y" :width="z.w" :height="z.h" rx="8"
-              :class="['zone', zoneClass(z), isSel('zone', z.code) ? 'is-sel' : '']"
+              :class="[
+                'zone',
+                zoneClass(z),
+                isSel('zone', z.code) ? 'is-sel' : '',
+                isFocus('zone', z.code) ? 'is-hl' : ''
+              ]"
               @click.stop="emit('zoneClick', z)"
             />
             <text :x="z.x + 10" :y="z.y + 18" class="zone-label">{{ z.name }}</text>
@@ -253,7 +280,7 @@ const hidePtTip = () => {
 
         <!-- 线边：颜色区分通行能力，方向箭头按「编辑态全显 / 预览态选中才显」 -->
         <g v-if="layers.line">
-          <g v-for="v in lineViews" :key="'l-' + v.l.lineCode">
+          <g v-for="v in lineViews" :key="'l-' + v.l.lineCode" :class="{ 'mc-dim': v.dimmed }">
             <!-- 加宽的透明命中线：1.7px 的线太难点中 -->
             <line
               :x1="v.x1" :y1="v.y1" :x2="v.x2" :y2="v.y2"
@@ -265,7 +292,8 @@ const hidePtTip = () => {
               :class="[
                 'edge',
                 v.blocked ? 'is-blocked' : v.single ? 'dir-single' : 'dir-double',
-                v.selected ? 'is-sel' : ''
+                v.selected ? 'is-sel' : '',
+                v.focused ? 'is-hl' : ''
               ]"
               pointer-events="none"
             >
@@ -303,7 +331,9 @@ const hidePtTip = () => {
               'pt',
               p.disabled ? 'is-disabled' : '',
               isSel('point', p.code) ? 'is-sel' : '',
-              multiPoints.includes(p.code) ? 'is-multi' : ''
+              multiPoints.includes(p.code) ? 'is-multi' : '',
+              isFocus('pointType', p.pointType) ? 'is-hl' : '',
+              isDim('pointType', p.pointType) ? 'mc-dim' : ''
             ]"
             @mousedown.stop="emit('pointDown', $event, p)"
             @click.stop="emit('pointClick', p)"
@@ -416,8 +446,13 @@ const hidePtTip = () => {
 .z-4 { fill: #f3eefc; stroke: #d5c7ee; }
 .z-5 { fill: #eef2f6; stroke: #c9d3de; }
 .zone.is-sel { stroke: #2f6fed; stroke-width: 2; stroke-dasharray: 6 4; }
+/* 图层点词条高亮：加粗描边 + 微提亮，与「选中」的虚线区分开 */
+.zone.is-hl { stroke: #ff7d00; stroke-width: 2.6; }
 .zone-label { font-size: 11px; fill: #64748b; pointer-events: none; }
 .zone-fixed { font-size: 10px; fill: #94a3b8; pointer-events: none; }
+
+/* 图层高亮时，未命中的元素整体压暗 */
+.mc-dim { opacity: .18; }
 
 /* 线边：双向=蓝实线（两端箭头）、单向=橙虚线（单箭头）、禁行=灰点线（无箭头） */
 .edge { stroke-width: 1.8; vector-effect: non-scaling-stroke; fill: none; }
@@ -425,6 +460,8 @@ const hidePtTip = () => {
 .edge.dir-single { stroke: #f59e0b; stroke-dasharray: 7 4; }
 .edge.is-blocked { stroke: #b6c2d1; stroke-dasharray: 2 4; }
 .edge.is-sel { stroke: #1e5eff; stroke-width: 3.2; stroke-dasharray: none; }
+/* 图层点词条高亮：整类线边加粗，配合未命中项压暗 */
+.edge.is-hl { stroke-width: 3.2; }
 .edge-hit { stroke: transparent; stroke-width: 12; vector-effect: non-scaling-stroke; cursor: pointer; }
 .edge-hit:hover + .edge { stroke-width: 3; }
 .edge-arrow { stroke: none; }
@@ -435,6 +472,8 @@ const hidePtTip = () => {
 
 .pt { cursor: pointer; }
 .pt.is-disabled { opacity: .45; }
+/* 图层点类型词条高亮：给点位加一圈橙色虚环 */
+.pt.is-hl > :first-child { filter: drop-shadow(0 0 3px rgba(255, 125, 0, .9)); }
 .pt-sel { fill: none; stroke: #1e5eff; stroke-width: 1.6; stroke-dasharray: 3 3; }
 .pt-multi { fill: rgba(0, 168, 112, .12); stroke: #00a870; stroke-width: 1.6; stroke-dasharray: 3 2; }
 

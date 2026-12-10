@@ -16,6 +16,8 @@ public class MapPointVO {
     private Boolean disabled;
     private Boolean offline;
     private Boolean fault;
+    /** 仅充电桩：充电桩类型编码 → t_pile_type.code，空 = 未设置 */
+    private String pileType;
     /** 由 mapVersionId 回溯，用于跨表联动展示与筛选 */
     private String warehouseCode;
     private String versionNo;

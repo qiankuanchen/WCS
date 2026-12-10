@@ -6,12 +6,14 @@ import { subscribeRealtime } from '@/api/realtime'
 import { robotApi } from '@/api/robot'
 import { robotModelApi } from '@/api/robotModel'
 import { mapPointApi } from '@/api/map'
+import { zoneApi } from '@/api/zone'
 import {
   ROBOT_STATES,
   type MapPoint,
   type Robot,
   type RobotModelVO,
-  type RobotSaveReq
+  type RobotSaveReq,
+  type Zone
 } from '@/types/domain'
 import { useBatchDelete } from '@/composables/useBatchDelete'
 import { useWarehouses } from '@/composables/useOptions'
@@ -97,17 +99,19 @@ const dialog = reactive({ visible: false, mode: 'create' as 'create' | 'edit', c
 const formRef = ref<FormInstance>()
 /** 编辑态回显机器人上报的当前点位（与人工校正值对比展示） */
 const editingPoint = ref('')
+/** 编辑态回显当前运行态（只读展示，不可改） */
+const currentRowState = ref('')
 
 const blank = (): RobotSaveReq => ({
   code: '',
   name: '',
   modelCode: '',
   warehouseCode: '',
+  zoneScope: 'ALL',
   slots: 0,
   serialNo: '',
   ipAddress: '',
   dispatchPriority: 50,
-  runState: '空闲',
   currentPoint: '',
   parkingPoint: '',
   remark: '',
@@ -115,6 +119,55 @@ const blank = (): RobotSaveReq => ({
   online: true
 })
 const form = reactive<RobotSaveReq>(blank())
+
+/* ---------------- 所属库区 ----------------
+   口径：ALL = 全仓通吃；否则只在这些库区作业。
+   库区列表随「所属仓库」联动，跨仓库区不允许选。 */
+const allZones = ref<Zone[]>([])
+const zoneMode = ref<'all' | 'pick'>('all')
+const pickedZones = ref<string[]>([])
+
+async function loadZones() {
+  try {
+    allZones.value = await zoneApi.options()
+  } catch {
+    allZones.value = []
+  }
+}
+
+/** 当前仓库下可选的库区：未挂仓库的库区（历史数据）一并放开，避免选不出来 */
+const zoneOptions = computed(() =>
+  allZones.value.filter((z) => !z.warehouseCode || !form.warehouseCode || z.warehouseCode === form.warehouseCode)
+)
+
+const zoneName = (code: string) => allZones.value.find((z) => z.code === code)?.name || code
+
+/** 库区范围 → 展示文案：ALL 显示「全部库区」，其余列出库区名 */
+function zoneScopeText(scope?: string) {
+  if (!scope || scope === 'ALL') return '全部库区'
+  const names = scope.split(',').filter(Boolean).map(zoneName)
+  return names.length ? names.join('、') : '全部库区'
+}
+
+function applyZoneScope(scope?: string) {
+  if (!scope || scope === 'ALL') {
+    zoneMode.value = 'all'
+    pickedZones.value = []
+    return
+  }
+  zoneMode.value = 'pick'
+  pickedZones.value = scope.split(',').filter(Boolean)
+}
+
+/** 提交前合成 zoneScope；选了「指定库区」但一个没选时拦下来 */
+function composeZoneScope(): string | null {
+  if (zoneMode.value === 'all') return 'ALL'
+  if (!pickedZones.value.length) {
+    ElMessage.warning('已选择「指定库区」，请至少勾选一个库区')
+    return null
+  }
+  return pickedZones.value.join(',')
+}
 
 const rules: FormRules = {
   name: [{ required: true, message: '请输入机器人名称', trigger: 'blur' }],
@@ -150,9 +203,11 @@ function openCreate() {
   dialog.mode = 'create'
   dialog.code = ''
   editingPoint.value = ''
+  currentRowState.value = ''
   Object.assign(form, blank())
   // 默认落到当前筛选仓库或第一个可见仓库，避免空提交
   form.warehouseCode = currentWarehouse.value?.code || ''
+  applyZoneScope('ALL')
   dialog.visible = true
   formRef.value?.clearValidate()
 }
@@ -161,21 +216,23 @@ function openEdit(row: Robot) {
   dialog.mode = 'edit'
   dialog.code = row.code
   editingPoint.value = row.currentPoint ?? ''
+  currentRowState.value = row.runState ?? ''
   Object.assign(form, {
     code: row.code,
     name: row.name,
     modelCode: row.modelCode,
     warehouseCode: row.warehouseCode ?? '',
+    zoneScope: row.zoneScope ?? 'ALL',
     slots: row.slots,
     serialNo: row.serialNo,
     ipAddress: row.ipAddress ?? '',
     dispatchPriority: row.dispatchPriority ?? 50,
-    runState: row.runState,
     currentPoint: row.currentPoint ?? '',
     parkingPoint: row.parkingPoint ?? '',
     remark: row.remark ?? '',
     battery: row.battery
   })
+  applyZoneScope(row.zoneScope)
   dialog.visible = true
   formRef.value?.clearValidate()
 }
@@ -187,6 +244,10 @@ async function submit() {
   if (!valid) return
   saving.value = true
   try {
+    // 库区范围由单选 + 多选合成后提交
+    const scope = composeZoneScope()
+    if (scope === null) return
+    form.zoneScope = scope
     if (dialog.mode === 'create') {
       await robotApi.create({ ...form })
       ElMessage.success('机器人已创建')
@@ -203,20 +264,29 @@ async function submit() {
   }
 }
 
-/* ---------------- 运行状态 ---------------- */
-async function changeState(row: Robot, state: string) {
+/* ---------------- 上线 / 下线 ----------------
+   运行态（空闲 / 调度中 / 作业中 / 充电 / 异常）由机器人上报、任务派发与急停驱动，
+   台账只提供「上线 / 下线」这一种人工干预，避免把状态改乱。 */
+async function toggleOnline(row: Robot) {
+  const toOnline = row.online === false
+  if (!toOnline && (row.runState === '作业中' || row.runState === '调度中')) {
+    ElMessage.warning('机器人正在执行任务，请先结束任务再下线')
+    return
+  }
   try {
-    await ElMessageBox.confirm(`确认将机器人「${row.name}」置为「${state}」？`, '状态流转', {
-      type: 'warning',
-      confirmButtonText: '确认',
-      cancelButtonText: '取消'
-    })
+    await ElMessageBox.confirm(
+      toOnline
+        ? `确认将机器人「${row.name}」上线？上线后接入调度，可参与派单。`
+        : `确认将机器人「${row.name}」下线？下线后退出调度，不再参与派单。`,
+      toOnline ? '机器人上线' : '机器人下线',
+      { type: 'warning', confirmButtonText: '确认', cancelButtonText: '取消' }
+    )
   } catch {
     return
   }
   try {
-    await robotApi.changeRunState(row.code, state)
-    ElMessage.success(`已置为${state}`)
+    await robotApi.command(row.code, toOnline ? '上线' : '下线')
+    ElMessage.success(toOnline ? '已上线，可参与派单' : '已下线，退出调度')
     await load()
   } catch {
     /* 提示已弹出 */
@@ -252,6 +322,7 @@ let unsubscribe: (() => void) | null = null
 
 onMounted(() => {
   loadRefs()
+  loadZones()
   load()
   unsubscribe = subscribeRealtime('robot', (msg) => {
     if (msg.event !== 'status-changed') return
@@ -284,7 +355,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           <b>所属仓库：</b>机器人挂在仓库下，中控地图只画当前地图所属仓库的机器人，
           派单选机接口 <code>/robots/options</code> 也只返回该范围内的「空闲」机器人。<br />
           <b>口径：</b>状态决定是否可被派单（仅「空闲」进入选机池），当前任务由任务系统写入；
-          额定载重 / 充电方式 / 匹配充电桩型号为机型派生字段，随型号带出；本体载货位改由「自身库配置」按型号维护。
+          额定载重 / 充电方式 / 匹配充电桩类型为机型派生字段，随型号带出；本体载货位改由「自身库配置」按型号维护。
           IP 为必填项，是与上位机（RCS / Robot OS）打通的下发与回传入口。<br />
           <b>电量口径：</b>电量由上位机上报，本系统只接收展示；能否接单不在这里判断——有 WCS 时由「充电策略」的低电量阈值控制，
           无 WCS 时由上位机自身的电量管理逻辑控制。序列号为选填的铭牌号，不参与通讯。<br />
@@ -302,8 +373,8 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-button @click="reset">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openCreate">新增机器人</el-button>
-          <el-button type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
+          <el-button v-perm="'BTN:P04:CREATE'" type="primary" @click="openCreate">新增机器人</el-button>
+          <el-button v-perm="'BTN:P04:DELETE'" type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
             批量删除{{ selectedCount ? `（${selectedCount}）` : '' }}
           </el-button>
         </div>
@@ -320,6 +391,12 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-table-column prop="code" label="机器人编码" width="112" fixed="left" />
         <el-table-column prop="name" label="机器人名称" min-width="120" show-overflow-tooltip />
         <el-table-column prop="warehouseCode" label="所属仓库" width="100" />
+        <el-table-column label="所属库区" min-width="170" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span v-if="!row.zoneScope || row.zoneScope === 'ALL'" class="sub">全部库区</span>
+            <span v-else>{{ zoneScopeText(row.zoneScope) }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="modelCode" label="机器人型号" width="110" />
         <el-table-column prop="slots" label="载货位数" width="96" align="right" />
         <el-table-column prop="serialNo" label="序列号" width="150" />
@@ -366,25 +443,22 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         </el-table-column>
         <el-table-column label="操作" width="210" fixed="right">
           <template #default="{ row }">
-            <span class="op-link" @click="openEdit(row)">编辑</span>
+            <span class="op-link" v-perm="'BTN:P04:EDIT'" @click="openEdit(row)">编辑</span>
             <span class="op-divider">|</span>
-            <el-dropdown trigger="click" @command="(s: string) => changeState(row, s)">
-              <span class="op-link" :class="{ 'is-disabled': row.runState === '作业中' }">改状态</span>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item
-                    v-for="s in ROBOT_STATES"
-                    :key="s"
-                    :command="s"
-                    :disabled="s === row.runState || s === '作业中'"
-                  >
-                    置为{{ s }}
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+            <!-- 只给上下线：运行态由上报与任务驱动，不提供人工改状态 -->
+            <span
+              class="op-link"
+              v-perm="'BTN:P04:TOGGLE'"
+              :class="{
+                'is-disabled':
+                  row.online !== false && (row.runState === '作业中' || row.runState === '调度中')
+              }"
+              @click="toggleOnline(row)"
+            >
+              {{ row.online === false ? '上线' : '下线' }}
+            </span>
             <span class="op-divider">|</span>
-            <span class="op-link" @click="remove(row)">删除</span>
+            <span class="op-link" v-perm="'BTN:P04:DELETE'" @click="remove(row)">删除</span>
           </template>
         </el-table-column>
       </el-table>
@@ -447,6 +521,38 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           </el-form-item>
         </div>
 
+        <!-- 所属库区：全部库区 / 指定若干库区，两种口径 -->
+        <el-form-item label="所属库区">
+          <div class="zone-scope">
+            <el-radio-group v-model="zoneMode" size="small">
+              <el-radio-button value="all">全部库区</el-radio-button>
+              <el-radio-button value="pick">指定库区</el-radio-button>
+            </el-radio-group>
+            <el-select
+              v-if="zoneMode === 'pick'"
+              v-model="pickedZones"
+              multiple
+              collapse-tags
+              collapse-tags-tooltip
+              placeholder="选择库区，可多选"
+              style="width: 100%"
+            >
+              <el-option
+                v-for="z in zoneOptions"
+                :key="z.code"
+                :label="`${z.name}（${z.code}）`"
+                :value="z.code"
+              />
+            </el-select>
+            <div class="dlg-hint">
+              <template v-if="zoneMode === 'all'">全仓所有库区都参与调度，未单独指定时默认此项。</template>
+              <template v-else>
+                只在这些库区作业，可多选；库区按「所属仓库」过滤，跨仓库的库区不能选。
+              </template>
+            </div>
+          </div>
+        </el-form-item>
+
         <div class="derived">
           <div class="derived-hd">机型派生（只读）</div>
           <div class="derived-grid">
@@ -463,7 +569,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
               <b>{{ currentModel?.chargeMode || '—' }}</b>
             </div>
             <div class="derived-i">
-              <span>匹配充电桩型号</span>
+              <span>匹配充电桩类型</span>
               <b>{{ currentModel?.fitPileModelName || currentModel?.fitPileModel || '—' }}</b>
             </div>
           </div>
@@ -508,10 +614,18 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           </el-form-item>
         </div>
         <div class="form-grid">
+          <!-- 状态只读：由机器人上报、任务派发与急停驱动，人工只做上下线（列表操作） -->
           <el-form-item label="状态">
-            <el-select v-model="form.runState" style="width: 100%">
-              <el-option v-for="s in ROBOT_STATES" :key="s" :label="s" :value="s" />
-            </el-select>
+            <div class="ro-state">
+              <span v-if="dialog.mode === 'create'" class="sub">新建后为空闲，上线即可参与派单</span>
+              <template v-else>
+                <span class="status">
+                  <i class="dot" :class="stateClass(currentRowState)" />
+                  {{ currentRowState || '—' }}
+                </span>
+                <span class="sub">由上报与任务驱动，不可手工改；上下线在列表操作</span>
+              </template>
+            </div>
           </el-form-item>
           <el-form-item label="电量(%)">
             <el-input-number v-model="form.battery" :min="0" :max="100" style="width: 100%" />
@@ -530,6 +644,25 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
 </template>
 
 <style scoped>
+/* 状态只读展示：状态点 + 说明竖排，说明不挤占标签列 */
+.ro-state {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.5;
+}
+/* 所属库区：单选切换后下拉撑满行宽，提示文案压在下方 */
+.zone-scope {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dlg-hint {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #86909c;
+}
 /* 机型派生只读区：不占表单校验，用浅底块与可编辑字段区分 */
 .derived {
   margin: 2px 0 16px;

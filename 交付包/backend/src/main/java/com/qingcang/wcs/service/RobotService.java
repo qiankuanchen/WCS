@@ -12,11 +12,13 @@ import com.qingcang.wcs.entity.MapPoint;
 import com.qingcang.wcs.entity.Robot;
 import com.qingcang.wcs.entity.RobotTask;
 import com.qingcang.wcs.entity.Warehouse;
+import com.qingcang.wcs.entity.Zone;
 import com.qingcang.wcs.mapper.JobLogMapper;
 import com.qingcang.wcs.mapper.MapPointMapper;
 import com.qingcang.wcs.mapper.RobotMapper;
 import com.qingcang.wcs.mapper.RobotTaskMapper;
 import com.qingcang.wcs.mapper.WarehouseMapper;
+import com.qingcang.wcs.mapper.ZoneMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +40,7 @@ public class RobotService {
     private final JobLogMapper jobLogMapper;
     private final RobotTaskMapper robotTaskMapper;
     private final WarehouseMapper warehouseMapper;
+    private final ZoneMapper zoneMapper;
     private final WarehouseResolver warehouseResolver;
     private final com.qingcang.wcs.realtime.RealtimePublisher realtimePublisher;
 
@@ -201,7 +204,7 @@ public class RobotService {
     private String openRobotTaskNo(String robotCode) {
         RobotTask open = robotTaskMapper.selectOne(new LambdaQueryWrapper<RobotTask>()
                 .eq(RobotTask::getRobotCode, robotCode)
-                .notIn(RobotTask::getStatus, "已完成", "人工完成", "已取消")
+                .notIn(RobotTask::getStatus, "已完成", "人工完成", "已取消", "人工取消")
                 .orderByDesc(RobotTask::getId)
                 .last("limit 1"));
         return open == null ? null : open.getTaskNo();
@@ -278,6 +281,35 @@ public class RobotService {
         s.put("reason", reason);
         skips.add(s);
     }
+    /**
+     * 库区范围归一：空值 / ALL / 全部 → "ALL"；否则校验每个编码存在且属于同仓库，
+     * 去重后按传入顺序拼成逗号串。库区与机器人不在同一仓库视为脏数据，直接拒绝。
+     */
+    private String checkZoneScope(String warehouseCode, String zoneScope) {
+        if (!StringUtils.hasText(zoneScope) || "ALL".equalsIgnoreCase(zoneScope.trim())) {
+            return "ALL";
+        }
+        List<String> codes = java.util.Arrays.stream(zoneScope.split(","))
+                .map(String::trim).filter(StringUtils::hasText).distinct().toList();
+        if (codes.isEmpty()) {
+            return "ALL";
+        }
+        List<Zone> zones = zoneMapper.selectList(new LambdaQueryWrapper<Zone>().in(Zone::getCode, codes));
+        Set<String> found = zones.stream().map(Zone::getCode).collect(java.util.stream.Collectors.toSet());
+        for (String c : codes) {
+            if (!found.contains(c)) {
+                throw BizException.of(ErrCode.PARAM_INVALID, "库区 " + c + " 不存在，请到基础数据维护");
+            }
+        }
+        for (Zone z : zones) {
+            if (StringUtils.hasText(z.getWarehouseCode()) && !z.getWarehouseCode().equals(warehouseCode)) {
+                throw BizException.of(ErrCode.PARAM_INVALID,
+                        "库区 " + z.getCode() + " 属于仓库 " + z.getWarehouseCode() + "，与机器人所属仓库不一致");
+            }
+        }
+        return String.join(",", codes);
+    }
+
     @Transactional
     public Robot create(RobotSaveReq req) {
         if (req.getCode() == null || req.getCode().isBlank()) {
@@ -295,6 +327,7 @@ public class RobotService {
         r.setCode(code);
         fill(r, req);
         r.setWarehouseCode(whCode);
+        r.setZoneScope(checkZoneScope(whCode, req.getZoneScope()));
         robotMapper.insert(r);
         return robotMapper.selectById(code);
     }
@@ -306,15 +339,12 @@ public class RobotService {
         checkParkingPoint(req.getParkingPoint());
         checkCurrentPoint(req.getCurrentPoint());
         String whCode = checkWarehouse(req.getWarehouseCode());
-        if ("作业中".equals(r.getRunState())
-                && (req.getRunState() != null && !"作业中".equals(req.getRunState()))) {
-            throw BizException.of(ErrCode.ROBOT_BUSY, "机器人 " + code + " 正在执行任务，请先结束任务");
-        }
         robotMapper.update(null, new LambdaUpdateWrapper<Robot>()
                 .eq(Robot::getCode, code)
                 .set(Robot::getName, req.getName().trim())
                 .set(Robot::getModelCode, req.getModelCode())
                 .set(Robot::getWarehouseCode, whCode)
+                .set(Robot::getZoneScope, checkZoneScope(whCode, req.getZoneScope()))
                 .set(Robot::getSlots, req.getSlots())
                 .set(Robot::getSerialNo, blankToNull(req.getSerialNo()))
                 .set(Robot::getIpAddress, blankToNull(req.getIpAddress()))
@@ -325,24 +355,8 @@ public class RobotService {
                 .set(req.getOnline() != null, Robot::getOnline, req.getOnline())
                 .set(Robot::getParkingPoint, blankToNull(req.getParkingPoint()))
                 .set(StringUtils.hasText(req.getCurrentPoint()), Robot::getCurrentPoint,
-                        blankToNull(req.getCurrentPoint()))
-                .set(req.getRunState() != null, Robot::getRunState, req.getRunState()));
-        return robotMapper.selectById(code);
-    }
-
-    @Transactional
-    public Robot changeRunState(String code, String runState) {
-        Robot r = mustGet(code);
-        if (!List.of("空闲", "调度中", "作业中", "充电", "离线", "异常").contains(runState)) {
-            throw BizException.of(ErrCode.PARAM_INVALID, "运行态只能是 空闲/调度中/作业中/充电/离线/异常");
-        }
-        if ("作业中".equals(r.getRunState()) && !"作业中".equals(runState)) {
-            throw BizException.of(ErrCode.ROBOT_BUSY, "机器人 " + code + " 正在执行任务，状态由其任务派发变更");
-        }
-        robotMapper.update(null, new LambdaUpdateWrapper<Robot>()
-                .eq(Robot::getCode, code)
-                .set(Robot::getRunState, runState)
-                .set(Robot::getOnline, !"离线".equals(runState)));
+                        blankToNull(req.getCurrentPoint())));
+        // 运行态不随台账编辑改动：由上报、任务派发、急停指令驱动，上下线走 command 接口
         return robotMapper.selectById(code);
     }
 
@@ -439,10 +453,13 @@ public class RobotService {
         r.setName(req.getName().trim());
         r.setModelCode(req.getModelCode());
         r.setWarehouseCode(req.getWarehouseCode());
+        // 未指定时按全部库区，保持老数据的调度口径
+        r.setZoneScope(StringUtils.hasText(req.getZoneScope()) ? req.getZoneScope() : "ALL");
         r.setSlots(req.getSlots());
         r.setSerialNo(blankToNull(req.getSerialNo()));
         r.setIpAddress(blankToNull(req.getIpAddress()));
-        r.setRunState(req.getRunState() == null ? "空闲" : req.getRunState());
+        // 运行态不手工指定：新建默认空闲，操作者显式置离线则记为离线
+        r.setRunState(Boolean.FALSE.equals(req.getOnline()) ? "离线" : "空闲");
         r.setBattery(req.getBattery() == null ? 100 : req.getBattery());
         r.setOnline(req.getOnline() == null ? Boolean.TRUE : req.getOnline());
         r.setDispatchPriority(req.getDispatchPriority() == null ? 50 : req.getDispatchPriority());

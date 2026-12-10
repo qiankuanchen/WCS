@@ -16,6 +16,11 @@ public class Robot {
     private String modelCode;
     /** 所属仓库 → t_warehouse.code，数据范围按此收敛 */
     private String warehouseCode;
+    /**
+     * 库区范围：ALL = 全部库区；否则为逗号分隔的库区编码（t_zone.code）。
+     * 调度候选按此收敛，空值按 ALL 处理。
+     */
+    private String zoneScope;
     private Integer slots;
     private String serialNo;
     /** 设备 IP（非必填，IPv4/IPv6） */

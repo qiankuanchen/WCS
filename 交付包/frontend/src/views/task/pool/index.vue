@@ -185,7 +185,7 @@ function onSelectionChange(rows: TaskVO[]) {
 async function doCancel(row: TaskVO) {
   try {
     await ElMessageBox.confirm(
-      `取消任务 ${row.taskNo}？存在未结束的机器人任务时不允许取消，需先到「机器人任务」人工结束。`,
+      `取消任务 ${row.taskNo}？该订单下未结束的机器人任务会被一并取消（状态记为「已取消」· 系统取消），并自动回报上游系统。`,
       '取消任务',
       { type: 'warning', confirmButtonText: '确认取消', cancelButtonText: '再想想' }
     )
@@ -195,7 +195,7 @@ async function doCancel(row: TaskVO) {
   running.value = row.taskNo
   try {
     await taskApi.cancel(row.taskNo)
-    ElMessage.success('任务已取消')
+    ElMessage.success('任务已取消，机器人任务已同步取消并回报上游')
     await Promise.all([load(), loadDayStats()])
   } catch {
     /* 提示已弹出 */
@@ -204,7 +204,7 @@ async function doCancel(row: TaskVO) {
   }
 }
 
-/** 批量取消：勾选后逐条执行单条取消规则，无可用机器人、尚未拆分的待执行任务可直接取消 */
+/** 批量取消：逐条取消；每条会同步取消其未结束的机器人任务并回报上游，已结束的订单会被跳过 */
 async function batchCancel() {
   if (!selection.value.length) {
     ElMessage.warning('请先勾选要取消的任务')
@@ -215,7 +215,7 @@ async function batchCancel() {
   const more = nos.length > 3 ? ` 等 ${nos.length} 条` : ''
   try {
     await ElMessageBox.confirm(
-      `确认取消 ${nos.length} 条任务（${preview}${more}）？存在未结束机器人任务的行会失败并提示原因，其余照常取消。`,
+      `确认取消 ${nos.length} 条任务（${preview}${more}）？每条都会同步取消其未结束的机器人任务并回报上游；已完成 / 已取消的行会失败并提示原因，其余照常取消。`,
       '批量取消任务',
       { type: 'warning', confirmButtonText: '确认取消', cancelButtonText: '再想想' }
     )
@@ -287,6 +287,7 @@ onMounted(() => {
           <b>优先级：</b>只有「紧急 / 普通」两档，默认普通；派车时紧急优先，同档按 deadline 近、接入时间早排序。<br />
           <b>deadline 与回报：</b>deadline（截止时间）上游 / 导入带值才显示，无值留空；
           回报状态由系统与上游交互后自动维护，失败的重试在「日志管理 → 接口交互记录」里操作。<br />
+          <b>取消：</b>只对未结束的订单开放（待执行 / 执行中）；取消时该订单下未结束的机器人任务会一并置为「已取消」（系统取消，区别于人工点的「人工取消」），随后自动回报上游，失败可在「接口交互记录」里重试。<br />
           <b>整箱 / 整托：</b>承载单位决定可派机型——K200 只做整箱，K1000 等重载机型可整托；整托任务不会被派给只支持整箱的机型。<br />
           <b>数据范围：</b>只显示起点库位属于当前登录人「可见仓库」的订单。<br />
           <b>顶部统计：</b>只统计今日入池（按入池时间）的订单，按任务状态分组，不受下方筛选条件影响。
@@ -351,6 +352,7 @@ onMounted(() => {
             </div>
           </el-popover>
           <el-button
+            v-perm="'BTN:P01:EDIT'"
             type="danger"
             plain
             :disabled="!selection.length"
@@ -442,7 +444,7 @@ onMounted(() => {
         <el-table-column label="操作" width="130" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row)">详情</el-button>
-            <el-button link type="danger" :disabled="row.taskStatus === '已完成' || row.taskStatus === '已取消'" @click="doCancel(row)">
+            <el-button link type="danger" v-perm="'BTN:P01:EDIT'" :disabled="row.taskStatus === '已完成' || row.taskStatus === '已取消'" @click="doCancel(row)">
               取消
             </el-button>
           </template>

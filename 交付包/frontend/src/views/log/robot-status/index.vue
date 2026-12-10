@@ -132,7 +132,7 @@ onMounted(load)
         <el-button @click="reset">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" :loading="exporting" @click="exportLogs">导出日志</el-button>
+          <el-button v-perm="'BTN:P29:EXPORT'" type="primary" :loading="exporting" @click="exportLogs">导出日志</el-button>
         </div>
       </div>
 

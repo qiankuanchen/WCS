@@ -11,7 +11,7 @@ const loading = ref(false)
 const rows = ref<PileType[]>([])
 const query = reactive({ keyword: '', status: '' })
 
-/** 在用桩数：型号下挂的充电桩台数（列表聚合，与删除守卫口径一致） */
+/** 在用桩数：类型下挂的充电桩台数（列表聚合，与删除守卫口径一致） */
 const pileCounts = ref<Record<string, number>>({})
 
 async function loadPileCounts() {
@@ -55,7 +55,7 @@ const form = reactive<PileTypeSaveReq>(blank())
 
 const rules: FormRules = {
   code: [{ pattern: /^PT-[A-Z0-9]{2,8}$/, message: '格式为 PT-大写字母数字，如 PT-S1', trigger: 'blur' }],
-  name: [{ required: true, message: '请输入型号名称', trigger: 'blur' }]
+  name: [{ required: true, message: '请输入类型名称', trigger: 'blur' }]
 }
 
 function openCreate() {
@@ -83,10 +83,10 @@ async function submit() {
   try {
     if (dialog.mode === 'create') {
       await pileTypeApi.create({ ...form })
-      ElMessage.success('充电桩型号已创建')
+      ElMessage.success('充电桩类型已创建')
     } else {
       await pileTypeApi.update(dialog.code, { ...form })
-      ElMessage.success('充电桩型号已更新')
+      ElMessage.success('充电桩类型已更新')
     }
     dialog.visible = false
     await load()
@@ -100,8 +100,8 @@ async function submit() {
 async function remove(row: PileType) {
   try {
     await ElMessageBox.confirm(
-      `确认删除充电桩型号「${row.name}」？已有充电桩引用该型号时会被拒绝（后端 2032）。`,
-      '删除充电桩型号',
+      `确认删除充电桩类型「${row.name}」？已有充电桩引用该类型时会被拒绝（后端 2032）。`,
+      '删除充电桩类型',
       { type: 'warning', confirmButtonText: '确认删除', cancelButtonText: '取消' }
     )
   } catch {
@@ -112,7 +112,7 @@ async function remove(row: PileType) {
   } catch {
     return
   }
-  ElMessage.success('充电桩型号已删除')
+  ElMessage.success('充电桩类型已删除')
   await load()
 }
 
@@ -121,10 +121,10 @@ onMounted(() => {
   loadPileCounts()
 })
 
-/* 批量删除：被充电桩引用的型号会逐条失败，不影响其它行 */
+/* 批量删除：被充电桩引用的类型会逐条失败，不影响其它行 */
 const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDelete<PileType>({
   api: (codes) => pileTypeApi.batchRemove(codes),
-  name: '充电桩型号',
+  name: '充电桩类型',
   onDone: async () => {
     await Promise.all([load(), loadPileCounts()])
   }
@@ -134,12 +134,12 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
 <template>
   <div class="page">
     <div class="page-head">
-      <h1>充电桩型号（策略配置）
+      <h1>充电桩类型
         <PageTip>
-          <b>关联链：</b>充电桩型号（t_pile_type.code）← 充电桩（t_pile.type_code）→ 停靠点位（t_pile.point_code）。
-          删除守卫：型号被充电桩引用时拒绝删除（后端 2032）。
+          <b>关联链：</b>充电桩类型（t_pile_type.code）← 充电桩（t_pile.type_code）→ 停靠点位（t_pile.point_code）。
+          删除守卫：类型被充电桩引用时拒绝删除（后端 2032）。
 
-          充电桩型号决定桩的<b>充电方式、是否需要通讯与充电位数</b>；
+          充电桩类型决定桩的<b>充电方式、是否需要通讯与充电位数</b>；
         电压 / 电流 / 功率属上位机实时上报的实测值，不在这里配置。
         「是否需要通讯」决定这类桩能否上报在线 / 离线与电气参数：走协议对接的选「是」，纯物理桩选「否」。
         </PageTip></h1>
@@ -151,12 +151,12 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           <el-option label="启用" value="启用" />
           <el-option label="停用" value="停用" />
         </el-select>
-        <el-input v-model="query.keyword" placeholder="搜索型号编码 / 名称" clearable style="width: 200px" @clear="load" />
+        <el-input v-model="query.keyword" placeholder="搜索类型编码 / 名称" clearable style="width: 200px" @clear="load" />
         <el-button @click="load">查询</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openCreate">新增型号</el-button>
-          <el-button type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
+          <el-button v-perm="'BTN:P25:CREATE'" type="primary" @click="openCreate">新增类型</el-button>
+          <el-button v-perm="'BTN:P25:DELETE'" type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
             批量删除{{ selectedCount ? `（${selectedCount}）` : '' }}
           </el-button>
         </div>
@@ -170,8 +170,8 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         @selection-change="onSelectionChange"
       >
         <el-table-column type="selection" width="44" />
-        <el-table-column prop="code" label="型号编码" width="110" />
-        <el-table-column prop="name" label="型号名称" min-width="170" show-overflow-tooltip />
+        <el-table-column prop="code" label="类型编码" width="110" />
+        <el-table-column prop="name" label="类型名称" min-width="170" show-overflow-tooltip />
         <el-table-column prop="chargeMode" label="充电方式" width="110" />
         <el-table-column label="需要通讯" width="100">
           <template #default="{ row }">
@@ -202,9 +202,9 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         </el-table-column>
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <span class="op-link" @click="openEdit(row)">编辑</span>
+            <span class="op-link" v-perm="'BTN:P25:EDIT'" @click="openEdit(row)">编辑</span>
             <span class="op-divider">|</span>
-            <span class="op-link" @click="remove(row)">删除</span>
+            <span class="op-link" v-perm="'BTN:P25:DELETE'" @click="remove(row)">删除</span>
           </template>
         </el-table-column>
       </el-table>
@@ -212,15 +212,15 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
 
     <el-dialog
       v-model="dialog.visible"
-      :title="dialog.mode === 'create' ? '新增充电桩型号' : '编辑充电桩型号'"
+      :title="dialog.mode === 'create' ? '新增充电桩类型' : '编辑充电桩类型'"
       width="560px"
       destroy-on-close
     >
       <el-form ref="formRef" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="型号编码" prop="code">
+        <el-form-item label="类型编码" prop="code">
           <el-input v-model="form.code" :disabled="dialog.mode === 'edit'" placeholder="PT-S1" />
         </el-form-item>
-        <el-form-item label="型号名称" prop="name">
+        <el-form-item label="类型名称" prop="name">
           <el-input v-model="form.name" placeholder="如 单枪 3kW 接触式充电桩" />
         </el-form-item>
         <el-form-item label="充电方式">

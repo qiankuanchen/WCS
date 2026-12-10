@@ -24,6 +24,13 @@ public class RobotSaveReq {
     /** 所属仓库：机器人挂在仓库下，数据范围按此收敛 */
     private String warehouseCode;
 
+    /**
+     * 库区范围：ALL（默认）= 全部库区；或逗号分隔的库区编码，表示只在这几个库区作业。
+     * 库区编码必须存在且属于同一仓库。
+     */
+    @Size(max = 255, message = "库区范围不超过 255 字")
+    private String zoneScope;
+
     @NotNull(message = "载货位数不能为空")
     @Min(value = 1, message = "载货位数至少 1")
     @Max(value = 64, message = "载货位数不超过 64")
@@ -45,8 +52,8 @@ public class RobotSaveReq {
     @Max(value = 999, message = "派单优先级不超过 999")
     private Integer dispatchPriority;
 
-    @Pattern(regexp = "空闲|调度中|作业中|充电|离线|异常", message = "运行态只能是 空闲/调度中/作业中/充电/离线/异常")
-    private String runState;
+    // 运行态（空闲 / 调度中 / 作业中 / 充电 / 异常）不在台账里维护：
+    // 由机器人上报、任务派发与急停指令驱动，人工只做「上线 / 下线」。
 
     /** 停放点位 → t_map_point.code，可为空（空表示按空闲调度策略默认分配） */
     @Size(max = 16, message = "停放点位编码不超过 16 字")

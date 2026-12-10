@@ -287,8 +287,8 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-button @click="keyword = ''; query.status = ''; load()">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openImport">导入地图文件</el-button>
-          <el-button type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
+          <el-button v-perm="'BTN:P09:IMPORT'" type="primary" @click="openImport">导入地图文件</el-button>
+          <el-button v-perm="'BTN:P09:DELETE'" type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
             批量删除{{ selectedCount ? `（${selectedCount}）` : '' }}
           </el-button>
         </div>
@@ -321,13 +321,14 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         </el-table-column>
         <el-table-column label="操作" width="190" fixed="right">
           <template #default="{ row }">
-            <span class="op-link" @click="openMap(row)">编辑</span>
+            <span class="op-link" v-perm="'BTN:P09:EDIT'" @click="openMap(row)">编辑</span>
             <span class="op-divider">|</span>
-            <span v-if="row.status === '生效'" class="op-link" @click="deactivate(row)">失效</span>
-            <span v-else class="op-link" @click="activate(row)">启用</span>
+            <span v-if="row.status === '生效'" class="op-link" v-perm="'BTN:P09:TOGGLE'" @click="deactivate(row)">失效</span>
+            <span v-else class="op-link" v-perm="'BTN:P09:TOGGLE'" @click="activate(row)">启用</span>
             <span class="op-divider">|</span>
             <span
               class="op-link"
+              v-perm="'BTN:P09:DELETE'"
               :class="{ 'is-disabled': row.status === '生效' }"
               :title="row.status === '生效' ? '有效版本不可删除，请先「失效」' : '删除该失效版本'"
               @click="remove(row)"
@@ -413,7 +414,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           <span class="dlg-hint">导入后一律以「失效」保存，需在列表点「启用」才生效</span>
           <div>
             <el-button @click="dialog.visible = false">取消</el-button>
-            <el-button type="primary" :loading="importing" @click="submit">导入并置失效</el-button>
+            <el-button v-perm="'BTN:P09:IMPORT'" type="primary" :loading="importing" @click="submit">导入并置失效</el-button>
           </div>
         </div>
       </template>

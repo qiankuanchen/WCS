@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import AppLayout from '@/layout/AppLayout.vue'
 import { getSession, getToken } from '@/api/http'
+import { PAGE_CODES, firstAllowedPath, hasMenu, loadPerms } from '@/perm'
 
 /**
  * 路由骨架：菜单分组与原型一致（仓库 / 库位 / 设备 / 地图 / 系统）。
@@ -216,6 +217,8 @@ const routes: RouteRecordRaw[] = [
       }
     ]
   },
+  { path: '/403', name: 'NoPermission', component: () => import('@/views/error/403.vue'),
+    meta: { title: '无权限', public: true } },
   { path: '/:pathMatch(.*)*', redirect: '/master/warehouse' }
 ]
 
@@ -225,11 +228,23 @@ const router = createRouter({
 })
 
 /** 未登录或令牌过期一律回到登录页，并带上原路径便于登录后跳回 */
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   if (to.meta.public) return true
   // 会话与令牌都要在：令牌过期时 getToken() 会清会话，这里直接跳登录
-  if (getSession() && getToken()) return true
-  return { path: '/login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
+  if (!(getSession() && getToken())) {
+    return { path: '/login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
+  }
+  // 菜单权限：没有该页 MENU:Pxx 的授权时跳到第一个可用页面（全无权限则 403）
+  await loadPerms()
+  const pageCode = PAGE_CODES[to.path]
+  if (pageCode && !hasMenu(pageCode)) {
+    const fallback = firstAllowedPath()
+    if (fallback !== to.path && fallback !== to.fullPath) {
+      return { path: fallback }
+    }
+    return { path: '/403' }
+  }
+  return true
 })
 
 export default router

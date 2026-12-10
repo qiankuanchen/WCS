@@ -608,9 +608,10 @@ async function submitImport() {
         <el-button @click="reset">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openImport">模板导入</el-button>
-          <el-button @click="openManual">手动配置地堆</el-button>
+          <el-button v-perm="'BTN:P28:IMPORT'" type="primary" @click="openImport">模板导入</el-button>
+          <el-button v-perm="'BTN:P28:EDIT'" @click="openManual">手动配置地堆</el-button>
           <el-button
+            v-perm="'BTN:P28:DELETE'"
             type="danger"
             plain
             :disabled="!selection.length"
@@ -685,7 +686,7 @@ async function submitImport() {
       </div>
 
       <div class="gen-tools">
-        <el-button size="small" @click="addRow">+ 添加一行</el-button>
+        <el-button v-perm="'BTN:P28:EDIT'" size="small" @click="addRow">+ 添加一行</el-button>
         <span class="sub ml">共 {{ colCount }} 行</span>
       </div>
 
@@ -758,7 +759,7 @@ async function submitImport() {
 
       <template #footer>
         <el-button @click="genDialog.visible = false">关闭</el-button>
-        <el-button type="primary" :loading="generating" @click="submitGenerate">确认绑定</el-button>
+        <el-button v-perm="'BTN:P28:EDIT'" type="primary" :loading="generating" @click="submitGenerate">确认绑定</el-button>
       </template>
     </el-dialog>
 
@@ -867,6 +868,7 @@ async function submitImport() {
       <template #footer>
         <el-button @click="importDialog.visible = false">关闭</el-button>
         <el-button
+          v-perm="'BTN:P28:IMPORT'"
           type="primary"
           :loading="importing"
           :disabled="!importValidRows.length"

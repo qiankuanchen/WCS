@@ -25,7 +25,7 @@ const query = reactive({
   size: 20
 })
 
-const STATUS = ['待分派', '已分派', '执行中', '已挂起', '已完成', '人工完成', '已取消', '异常']
+const STATUS = ['待分派', '已分派', '执行中', '已挂起', '已完成', '人工完成', '人工取消', '已取消', '异常']
 const TASK_TYPES = ['移动', ...TASK_TYPE_OPTIONS]
 
 const robots = ref<Robot[]>([])
@@ -72,12 +72,13 @@ function statusType(s: string) {
   if (s === '已完成' || s === '人工完成') return 'success'
   if (s === '执行中') return 'primary'
   if (s === '已挂起') return 'warning'
+  if (s === '人工取消' || s === '已取消') return 'info'
   if (s === '异常') return 'danger'
   return 'info'
 }
 
 /** 终态不允许再动作，与后端规则一致 */
-const isTerminal = (s: string) => ['已完成', '人工完成', '已取消'].includes(s)
+const isTerminal = (s: string) => ['已完成', '人工完成', '已取消', '人工取消'].includes(s)
 
 /* ---------------- 状态动作 ---------------- */
 const busy = ref(0)
@@ -132,7 +133,7 @@ function onCommand(cmd: string, row: RobotTaskVO) {
   if (cmd === 'resume') return act(row, '执行中')
   if (cmd === 'dispatch') return openDispatch(row)
   if (cmd === 'manual') return confirmAct(row, '人工完成', '人工完成会按已完成收尾，请确认现场已处理妥当。')
-  if (cmd === 'cancel') return confirmAct(row, '已取消', '人工取消后该机器人任务不再参与调度，且不可恢复。')
+  if (cmd === 'cancel') return confirmAct(row, '人工取消', '人工取消后该机器人任务不再参与调度，且不可恢复。')
 }
 
 /** 顶部统计：当前筛选结果的状态分布 */
@@ -147,16 +148,15 @@ const onSelectionChange = (list: RobotTaskVO[]) => {
 }
 const batchBusy = ref(false)
 
-/** 已结束的任务不能批量操作，勾选里有多少是可操作的 */
-const operableSelection = computed(() => selection.value.filter((r) => !isTerminal(r.status)))
-
-/** 每个动作只接受特定来源状态：挂起→执行中，恢复→已挂起，人工收尾→任意未结束 */
-const SUSPEND_FROM = ['执行中']
+/** 每个动作只接受特定来源状态：挂起→执行中/异常，恢复→已挂起，人工收尾→必须先挂起 */
+const SUSPEND_FROM = ['执行中', '异常']
 const RESUME_FROM = ['已挂起']
-const CLOSE_FROM = ['执行中', '已挂起', '待分派', '已分派', '异常']
+const CLOSE_FROM = ['已挂起']
 const countFrom = (from: string[]) => selection.value.filter((r) => from.includes(r.status)).length
 const suspendCount = computed(() => countFrom(SUSPEND_FROM))
 const resumeCount = computed(() => countFrom(RESUME_FROM))
+/** 已勾选且已挂起、可人工收尾的条数 */
+const closeCount = computed(() => countFrom(CLOSE_FROM))
 
 /** 批量动作：挂起 / 恢复 / 人工完成 / 人工取消 */
 async function batchAct(status: string, label: string, tip: string, from: string[]) {
@@ -213,12 +213,13 @@ onMounted(async () => {
       <h1>机器人任务
         <PageTip>
           机器人任务是调度派给单台设备的执行单元，一个机器人任务可承载多个 WCS 订单。<br />
-          <b>行操作：</b>执行中可「挂起」，已挂起可「恢复」，待分派 / 已分派可「派发」。<br />
+          <b>行操作：</b>执行中 / 异常可「挂起」，已挂起可「恢复」，待分派 / 已分派可「派发」。<br />
           <b>批量操作：</b>勾选多行后可批量挂起 / 恢复 / 人工完成 / 人工取消。
-          各按钮只处理状态匹配的行：挂起仅对「执行中」，恢复仅对「已挂起」，人工完成 / 取消对任意未结束任务；
-          按钮数字是该状态的可处理条数，不匹配的行会自动跳过。<br />
-          <b>更多：</b>仅提供两个人工收尾动作——「人工完成」按已完成收尾；「人工取消」结束该任务且不可恢复。
-          两者都会回写任务池并记一条作业日志。
+          各按钮只处理状态匹配的行：挂起仅对「执行中 / 异常」，恢复仅对「已挂起」，
+          <b>人工完成与人工取消只对「已挂起」生效</b>；按钮数字是该状态的可处理条数，不匹配的行会自动跳过。<br />
+          <b>更多：</b>必须先挂起才能人工收尾——「人工完成」按已完成收尾；「人工取消」结束该任务且不可恢复。
+          两者都会回写任务池并记一条作业日志。<br />
+          <b>状态口径：</b>人工点的取消是「人工取消」，系统侧取消（上游撤单等）是「已取消」，从状态即可区分谁操作的。
         </PageTip></h1>
     </div>
 
@@ -265,6 +266,7 @@ onMounted(async () => {
 
         <div class="action-bar">
           <el-button
+            v-perm="'BTN:P15:EDIT'"
             :disabled="!suspendCount"
             :loading="batchBusy"
             @click="batchAct('已挂起', '挂起', '挂起后机器人停止执行，可再恢复。', SUSPEND_FROM)"
@@ -272,6 +274,7 @@ onMounted(async () => {
             批量挂起{{ suspendCount ? `（${suspendCount}）` : '' }}
           </el-button>
           <el-button
+            v-perm="'BTN:P15:EDIT'"
             :disabled="!resumeCount"
             :loading="batchBusy"
             @click="batchAct('执行中', '恢复', '恢复后任务回到执行中，继续由机器人执行。', RESUME_FROM)"
@@ -279,22 +282,24 @@ onMounted(async () => {
             批量恢复{{ resumeCount ? `（${resumeCount}）` : '' }}
           </el-button>
           <el-button
+            v-perm="'BTN:P15:EDIT'"
             type="primary"
             plain
-            :disabled="!operableSelection.length"
+            :disabled="!closeCount"
             :loading="batchBusy"
-            @click="batchAct('人工完成', '人工完成', '人工完成会按已完成收尾，请确认现场已处理妥当。', CLOSE_FROM)"
+            @click="batchAct('人工完成', '人工完成', '仅对已挂起的任务生效；人工完成会按已完成收尾，请确认现场已处理妥当。', CLOSE_FROM)"
           >
-            批量人工完成
+            批量人工完成{{ closeCount ? `（${closeCount}）` : '' }}
           </el-button>
           <el-button
+            v-perm="'BTN:P15:EDIT'"
             type="danger"
             plain
-            :disabled="!operableSelection.length"
+            :disabled="!closeCount"
             :loading="batchBusy"
-            @click="batchAct('已取消', '人工取消', '人工取消后任务不再参与调度，且不可恢复。', CLOSE_FROM)"
+            @click="batchAct('人工取消', '人工取消', '仅对已挂起的任务生效；人工取消后任务不再参与调度，且不可恢复。', CLOSE_FROM)"
           >
-            批量人工取消
+            批量人工取消{{ closeCount ? `（${closeCount}）` : '' }}
           </el-button>
         </div>
       </div>
@@ -339,27 +344,28 @@ onMounted(async () => {
         <el-table-column label="完成时间" width="140">
           <template #default="{ row }">{{ fmt(row.finishAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="130" fixed="right">
+        <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
             <template v-if="!isTerminal(row.status)">
-              <el-button v-if="row.status === '执行中'" link type="warning" :loading="busy === row.id" @click="onCommand('hang', row)">
+              <el-button v-if="row.status === '执行中' || row.status === '异常'" v-perm="'BTN:P15:EDIT'" link type="warning" :loading="busy === row.id" @click="onCommand('hang', row)">
                 挂起
               </el-button>
-              <el-button v-else-if="row.status === '已挂起'" link type="primary" :loading="busy === row.id" @click="onCommand('resume', row)">
+              <el-button v-else-if="row.status === '已挂起'" v-perm="'BTN:P15:EDIT'" link type="primary" :loading="busy === row.id" @click="onCommand('resume', row)">
                 恢复
               </el-button>
-              <el-button v-else link type="primary" :loading="busy === row.id" @click="onCommand('dispatch', row)">
+              <el-button v-else v-perm="'BTN:P15:EDIT'" link type="primary" :loading="busy === row.id" @click="onCommand('dispatch', row)">
                 派发
               </el-button>
-              <el-dropdown trigger="click" @command="(c: string) => onCommand(c, row)">
+              <el-dropdown v-if="row.status === '已挂起'" trigger="click" @command="(c: string) => onCommand(c, row)">
                 <el-button link type="primary">更多</el-button>
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item command="manual">人工完成</el-dropdown-item>
-                    <el-dropdown-item command="cancel">人工取消</el-dropdown-item>
+                    <el-dropdown-item v-perm="'BTN:P15:EDIT'" command="manual">人工完成</el-dropdown-item>
+                    <el-dropdown-item v-perm="'BTN:P15:EDIT'" command="cancel">人工取消</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
+              <span v-else class="sub">先挂起</span>
             </template>
             <span v-else class="sub">已结束</span>
           </template>
@@ -402,7 +408,7 @@ onMounted(async () => {
       </el-form>
       <template #footer>
         <el-button @click="dispatch.visible = false">取消</el-button>
-        <el-button type="primary" :loading="!!busy" @click="submitDispatch">确认派发</el-button>
+        <el-button v-perm="'BTN:P15:EDIT'" type="primary" :loading="!!busy" @click="submitDispatch">确认派发</el-button>
       </template>
     </el-dialog>
   </div>

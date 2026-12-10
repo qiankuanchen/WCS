@@ -1,16 +1,24 @@
 package com.qingcang.wcs.config;
 
+import com.qingcang.wcs.security.PermInterceptor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * 前后端分离联调的跨域配置。
  * 开发期前端跑在 Vite(5173)，生产同域部署或由网关统一处理时，
  * 可把 allowedOriginPatterns 收窄为具体域名。
+ * <p>
+ * 同时注册按钮级接口鉴权拦截器（写操作 → 权限码，见 PermRules）。
  */
 @Configuration
+@RequiredArgsConstructor
 public class CorsConfig implements WebMvcConfigurer {
+
+    private final PermInterceptor permInterceptor;
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
@@ -26,5 +34,10 @@ public class CorsConfig implements WebMvcConfigurer {
                 .allowedHeaders("*")
                 .allowCredentials(true)
                 .maxAge(3600);
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(permInterceptor).addPathPatterns("/api/**");
     }
 }

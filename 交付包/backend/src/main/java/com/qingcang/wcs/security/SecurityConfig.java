@@ -26,8 +26,8 @@ import java.util.List;
  * 放行：登录、WebSocket 握手、MQTT 端口探测（不经 HTTP）、健康检查。
  * 其余 /api/** 一律要求有效 JWT，未认证返回 401 + 统一 JSON 包体（与前端拦截器约定一致）。
  * <p>
- * 说明：方法级授权（按权限点精确到按钮）不在本阶段铺开，
- * 目前只做"必须登录"，角色已写入 JWT 的 authorities，后续可加 @PreAuthorize。
+ * 说明：本类只负责「必须登录」；按钮级写操作鉴权由 {@link PermInterceptor}
+ * 按 {@link PermRules} 的接口→权限码映射执行（系统管理员内置全量，直接放行）。
  */
 @Configuration
 @EnableWebSecurity

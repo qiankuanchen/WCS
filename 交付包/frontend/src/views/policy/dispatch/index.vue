@@ -204,6 +204,8 @@ onMounted(() => {
                     :model-value="toNum(values[f.key])"
                     :disabled="f.readonly || f.disabled"
                     :controls-position="'right'"
+                    :min="f.min ?? 0"
+                    :max="f.max"
                     :step="f.unit === 'm/s' ? 0.1 : 1"
                     :precision="f.unit === 'm/s' || f.unit === 'm/s²' || f.unit === 's' && f.key === 'dock_settle_s' ? 1 : undefined"
                     class="num"
@@ -246,9 +248,9 @@ onMounted(() => {
           <span v-else class="sub">参数与已保存值一致</span>
         </div>
         <div class="action-bar">
-          <el-button :disabled="loading || saving" @click="reset">恢复基线值</el-button>
-          <el-button :disabled="loading || saving" @click="pushUpper">仅下发上位机策略</el-button>
-          <el-button type="primary" :loading="saving" @click="save">保存并下发</el-button>
+          <el-button v-perm="'BTN:P10:EDIT'" :disabled="loading || saving" @click="reset">恢复基线值</el-button>
+          <el-button v-perm="'BTN:P10:EDIT'" :disabled="loading || saving" @click="pushUpper">仅下发上位机策略</el-button>
+          <el-button v-perm="'BTN:P10:EDIT'" type="primary" :loading="saving" @click="save">保存并下发</el-button>
         </div>
       </div>
     </div>

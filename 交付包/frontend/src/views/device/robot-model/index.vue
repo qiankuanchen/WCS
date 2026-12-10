@@ -185,7 +185,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           <b>当前统计：</b>筛选 {{ summary.total }} 个型号，启用 {{ summary.enabled }} 个；已投产机器人 {{ summary.robots }} 台，
           目标对象配置 {{ summary.targets }} 条。<br />
           <b>关联链：</b>机器人型号（t_robot_model.code）← 机器人（t_robot.model_code）、
-          目标对象配置（t_robot_target.model_code）；型号 → 匹配充电桩型号（fit_pile_model → t_pile_type.code）。<br />
+          目标对象配置（t_robot_target.model_code）；型号 → 匹配充电桩类型（fit_pile_model → t_pile_type.code）。<br />
           <b>口径：</b>型号是机器人台账的规格模板，新建机器人时按型号带出额定载重 / 充电方式等参数，
           并作为「目标对象配置」与调度选车的约束来源。本体载货位（层 × 层内行 × 层内列）不在型号上维护，
           统一在「自身库配置」里按机器人配置。<br />
@@ -207,8 +207,8 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         <el-button @click="reset">重置</el-button>
 
         <div class="action-bar">
-          <el-button type="primary" @click="openCreate">新增型号</el-button>
-          <el-button type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
+          <el-button v-perm="'BTN:P12:CREATE'" type="primary" @click="openCreate">新增型号</el-button>
+          <el-button v-perm="'BTN:P12:DELETE'" type="danger" plain :disabled="!selectedCount" :loading="deleting" @click="batchDelete">
             批量删除{{ selectedCount ? `（${selectedCount}）` : '' }}
           </el-button>
         </div>
@@ -244,7 +244,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         </el-table-column>
         <el-table-column prop="chargeMode" label="充电方式" width="120" />
         <el-table-column prop="chargePosition" label="充电位置" width="110" />
-        <el-table-column label="匹配充电桩型号" min-width="160" show-overflow-tooltip>
+        <el-table-column label="匹配充电桩类型" min-width="160" show-overflow-tooltip>
           <template #default="{ row }">
             {{ row.fitPileModelName || '—' }}
             <span v-if="row.fitPileModel" class="mono">（{{ row.fitPileModel }}）</span>
@@ -271,9 +271,9 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
         </el-table-column>
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <span class="op-link" @click="openEdit(row)">编辑</span>
+            <span class="op-link" v-perm="'BTN:P12:EDIT'" @click="openEdit(row)">编辑</span>
             <span class="op-divider">|</span>
-            <span class="op-link" @click="remove(row)">删除</span>
+            <span class="op-link" v-perm="'BTN:P12:DELETE'" @click="remove(row)">删除</span>
           </template>
         </el-table-column>
       </el-table>
@@ -351,7 +351,7 @@ const { selectedCount, onSelectionChange, batchDelete, deleting } = useBatchDele
           </el-form-item>
         </div>
         <div class="form-grid">
-          <el-form-item label="匹配桩型号">
+          <el-form-item label="匹配桩类型">
             <el-select v-model="form.fitPileModel" clearable placeholder="不指定" style="width: 100%">
               <el-option
                 v-for="p in piles"

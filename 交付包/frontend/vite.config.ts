@@ -13,6 +13,14 @@ const apiProxy = {
     target: 'http://127.0.0.1:8080',
     changeOrigin: true,
     headers: { origin: 'http://localhost:4173' }
+  },
+  // 实时推送：前端连的是 location.host/ws，局域网访问时必须由这里转发到后端，
+  // 否则只有本机能收到 STOMP 消息。Origin 同样改写成本地来源以通过后端校验。
+  '/ws': {
+    target: 'ws://127.0.0.1:8080',
+    ws: true,
+    changeOrigin: true,
+    headers: { origin: 'http://localhost:4173' }
   }
 }
 

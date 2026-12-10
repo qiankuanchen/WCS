@@ -84,7 +84,7 @@ export interface ShelfModelSaveReq {
   status?: SwitchStatus
 }
 
-/* ---------------- 充电桩型号 ---------------- */
+/* ---------------- 充电桩类型 ---------------- */
 export interface PileType {
   code: string
   name: string
@@ -447,6 +447,8 @@ export interface Robot {
   modelCode: string
   /** 所属仓库 */
   warehouseCode?: string
+  /** 库区范围：ALL = 全部库区；否则为逗号分隔的库区编码 */
+  zoneScope?: string
   slots: number
   serialNo: string
   /** 设备 IP（非必填） */
@@ -481,14 +483,15 @@ export interface RobotSaveReq {
   modelCode: string
   /** 所属仓库：机器人挂在仓库下 */
   warehouseCode: string
+  /** 库区范围：ALL = 全部库区；否则为逗号分隔的库区编码 */
+  zoneScope?: string
   slots: number
   /** 序列号：非必填 */
   serialNo?: string
   /** 设备 IP：必填，与上位机通讯用 */
   ipAddress?: string
   dispatchPriority?: number
-  runState?: string
-  /** 当前点位 → t_map_point.code，可编辑（现场校正用） */
+  /** 运行态不随台账提交：由上报 / 任务派发 / 急停驱动，人工只做上下线 */
   currentPoint?: string
   parkingPoint?: string
   remark?: string
@@ -567,6 +570,8 @@ export interface MapPointSaveReq {
   state?: SwitchStatus
   offline?: boolean
   fault?: boolean
+  /** 仅充电桩：充电桩类型编码 → t_pile_type.code，必填 */
+  pileType?: string
 }
 
 /** 可绑定类型：与后端 PointBindRule.BINDABLE_TYPES 严格一致 */
@@ -756,7 +761,7 @@ export const CARGO_TYPES = ['整箱', '整托'] as const
 
 /* ---------------- 机器人型号 / 目标对象（原型 P12 / P27） ---------------- */
 export const WHEEL_TYPES = ['两轮差速', '四轮差速', '麦克纳姆轮'] as const
-/** 机器人补能方式：与充电桩型号的 CHARGE_MODES 不是同一口径（机器人按对接方式细分） */
+/** 机器人补能方式：与充电桩类型的 CHARGE_MODES 不是同一口径（机器人按对接方式细分） */
 export const ROBOT_CHARGE_MODES = ['自动对接接触式', '自动对接无线', '手动插枪', '换电'] as const
 export const CHARGE_POSITIONS = ['侧充', '尾充', '不适用'] as const
 export const AUTO_DISPATCH = ['是', '否'] as const
@@ -980,6 +985,10 @@ export interface MapConsolePoint {
   offline?: boolean
   /** 仅充电桩：人工标记故障 */
   fault?: boolean
+  /** 仅充电桩：充电桩类型编码 → t_pile_type.code，空 = 未设置 */
+  pileType?: string
+  /** 仅充电桩：充电桩类型名称（后端带出，用于详情展示） */
+  pileTypeName?: string
   boundLocCode?: string
   boundLocCount?: number
   taskNo?: string
@@ -1097,6 +1106,10 @@ export interface MapConsole {
 
 export interface MapLayoutSaveReq {
   versionId: number
+  /** 画布宽（px）：不传则沿用版本原值 */
+  canvasW?: number
+  /** 画布高（px） */
+  canvasH?: number
   zones: MapConsoleZone[]
   points: MapConsolePoint[]
   lines: MapConsoleLine[]
@@ -1465,22 +1478,35 @@ export interface ChargeRule {
   ruleCode: string
   ruleName: string
   modelCode?: string
+  /** 适用机器人编号；空数组 = 该机型全部机器人 */
+  robotCodes?: string[]
+  /** 适用机器人展示串 */
+  robotSummary?: string
   triggerSoc?: number | null
   targetSoc?: number | null
   minOrderSoc?: number | null
   /** 触发 → 目标，后端拼好的展示串 */
   triggerTarget?: string
-  pileModelScope?: string
-  pileSelect?: string
-  pileSummary?: string
+  /** 闲时充电 开启 / 关闭 */
+  idleChargeEnabled?: string
+  idleChargeSoc?: number | null
+  idleMinIdleMin?: number | null
+  idleSummary?: string
+  /** 低电量强制回充电量 %，0 表示不强制 */
+  forceChargeSoc?: number | null
+  forceSummary?: string
+  swapLowSoc?: number | null
+  swapGapSoc?: number | null
+  swapSummary?: string
+  /** 充电前是否放下带载物 开启 / 关闭 */
+  unloadBeforeCharge?: string
   maxChargeMin?: number | null
   retryTimes?: number | null
-  retryIntervalMin?: number | null
+  retryIntervalSec?: number | null
   retrySummary?: string
   allowOrderCharging?: string
   preemptRule?: string
   afterFullAction?: string
-  forceCharge?: string
   activePeriod?: string
   status?: string
   remark?: string | null
@@ -1493,18 +1519,23 @@ export interface ChargeRuleSaveReq {
   ruleCode?: string
   ruleName: string
   modelCode?: string
+  robotCodes?: string[]
   triggerSoc?: number | null
   targetSoc?: number | null
   minOrderSoc?: number | null
-  pileModelScope?: string
-  pileSelect?: string
+  idleChargeEnabled?: string
+  idleChargeSoc?: number | null
+  idleMinIdleMin?: number | null
+  forceChargeSoc?: number | null
+  swapLowSoc?: number | null
+  swapGapSoc?: number | null
+  unloadBeforeCharge?: string
   maxChargeMin?: number | null
   retryTimes?: number | null
-  retryIntervalMin?: number | null
+  retryIntervalSec?: number | null
   allowOrderCharging?: string
   preemptRule?: string
   afterFullAction?: string
-  forceCharge?: string
   activePeriod?: string
   status?: string
   remark?: string

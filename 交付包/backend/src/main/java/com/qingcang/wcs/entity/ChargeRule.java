@@ -23,29 +23,47 @@ public class ChargeRule {
 
     private String modelCode;
 
+    /** 适用机器人编号，逗号分隔；空 = 适用机型下全部机器人 */
+    private String robotCodes;
+
     private Integer triggerSoc;
 
     private Integer targetSoc;
 
     private Integer minOrderSoc;
 
-    private String pileModelScope;
+    /** 闲时充电开关：开启 / 关闭 */
+    private String idleChargeEnabled;
 
-    private String pileSelect;
+    /** 闲时充电触发电量 %；0 = 关闭闲时充电 */
+    private Integer idleChargeSoc;
+
+    /** 连续空闲达到该时长(min) 才走闲时充电 */
+    private Integer idleMinIdleMin;
+
+    /** 低电量强制回充电量 % */
+    private Integer forceChargeSoc;
+
+    /** 紧急交换充电：当前机器人电量低于该值 % */
+    private Integer swapLowSoc;
+
+    /** 紧急交换充电：被交换机器人电量需高出该幅度 % */
+    private Integer swapGapSoc;
+
+    /** 充电前是否放下带载物：开启 / 关闭 */
+    private String unloadBeforeCharge;
 
     private Integer maxChargeMin;
 
     private Integer retryTimes;
 
-    private Integer retryIntervalMin;
+    private Integer retryIntervalSec;
 
     private String allowOrderCharging;
 
     private String preemptRule;
 
     private String afterFullAction;
-
-    private String forceCharge;
 
     private String activePeriod;
 

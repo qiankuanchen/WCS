@@ -25,4 +25,8 @@ public class MapVersion {
     private String status;
     /** 地图比例：1 米对应多少画布像素，用于把线边像素距离换算成实际米数 */
     private java.math.BigDecimal pxPerMeter;
+    /** 画布宽（地图坐标 px）：点位坐标超过它就会跑到画布外 */
+    private Integer canvasW;
+    /** 画布高（地图坐标 px） */
+    private Integer canvasH;
 }

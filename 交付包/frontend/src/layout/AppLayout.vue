@@ -5,6 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { clearSession, currentOperator, getSession } from '@/api/http'
 import { connectRealtime, disconnectRealtime } from '@/api/realtime'
 import { userApi } from '@/api/admin'
+import { canOpen, resetPerms } from '@/perm'
 import type { UserVO } from '@/types/domain'
 import brandMark from '@/assets/brand-mark.png'
 
@@ -96,6 +97,7 @@ async function logout() {
     return
   }
   clearSession()
+  resetPerms()
   disconnectRealtime()
   ElMessage.success('已退出登录')
   router.replace('/login')
@@ -126,7 +128,7 @@ interface NavGroup {
  * 菜单树与原型导航一致：一级点击展开，二级可再分组（设备管理 → 机器人 / 充电桩），三级为页面。
  * 只挂已实现的页面，避免死链。
  */
-const menus: NavGroup[] = [
+const allMenus: NavGroup[] = [
   {
     title: '仪表盘',
     children: [{ title: '运营仪表盘', path: '/dashboard' }]
@@ -222,6 +224,17 @@ const isGroup = (n: NavLeaf | NavGroup): n is NavGroup => 'children' in n
 const subsOf = (g: NavGroup) => g.children.filter((c): c is NavGroup => isGroup(c))
 const leavesOf = (g: NavGroup) => g.children.filter((c): c is NavLeaf => !isGroup(c))
 
+/** 按菜单权限过滤：无 MENU:Pxx 的叶子隐藏，整组都无权限时连分组一起隐藏 */
+const visibleMenus = computed<NavGroup[]>(() => {
+  const filter = (g: NavGroup): NavGroup | null => {
+    const children = g.children
+      .map((c) => (isGroup(c) ? filter(c) : canOpen(c.path) ? c : null))
+      .filter((c): c is NavLeaf | NavGroup => !!c)
+    return children.length ? { ...g, children } : null
+  }
+  return allMenus.map(filter).filter((g): g is NavGroup => !!g)
+})
+
 /* 展开状态：默认只展开当前页所在分支，其余收起（不再全铺） */
 const openKeys = reactive(new Set<string>())
 const subKey = (g: NavGroup, s: NavGroup) => `${g.title}/${s.title}`
@@ -234,7 +247,7 @@ const containsPath = (g: NavGroup, path: string): boolean =>
   g.children.some((c) => (isGroup(c) ? leavesOf(c).some((l) => l.path === path) : c.path === path))
 
 function syncOpen(path: string) {
-  for (const g of menus) {
+  for (const g of visibleMenus.value) {
     if (!containsPath(g, path)) continue
     openKeys.add(g.title)
     for (const c of g.children) {
@@ -299,7 +312,7 @@ function openConsole() {
       </a>
 
       <nav class="nav">
-        <template v-for="g in menus" :key="g.title">
+        <template v-for="g in visibleMenus" :key="g.title">
           <el-tooltip
             :content="g.title"
             placement="right"
